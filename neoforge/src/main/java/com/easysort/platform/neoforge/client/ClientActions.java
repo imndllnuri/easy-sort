@@ -43,7 +43,7 @@ public final class ClientActions {
 					new QuickStackWithFavoritesPayload(menu.containerId, favorites), true);
 			case RESTOCK -> sendWithFavorites(new RestockPayload(menu.containerId),
 					new RestockWithFavoritesPayload(menu.containerId, favorites), false);
-			case SETTINGS -> Minecraft.getInstance().setScreen(new EasySortConfigScreen(screen));
+			case SETTINGS -> Minecraft.getInstance().setScreenAndShow(new EasySortConfigScreen(screen));
 			case SORT_INVENTORY -> {
 				if (screen instanceof CreativeModeInventoryScreen) {
 					sortCreativeInventory(sortKey, favorites);

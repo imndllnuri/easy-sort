@@ -11,7 +11,6 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.common.NeoForge;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.EnumMap;
 import java.util.Map;
@@ -41,7 +40,7 @@ public final class EasySortNeoForgeClient {
 
 	private static void registerKeyMappings(RegisterKeyMappingsEvent event) {
 		for (EasySortAction action : EasySortAction.values()) {
-			KeyMapping key = new KeyMapping(action.keyTranslationKey(), GLFW.GLFW_KEY_UNKNOWN, CATEGORY);
+			KeyMapping key = new KeyMapping(action.keyTranslationKey(), InputConstants.UNKNOWN.getValue(), CATEGORY);
 			KEYS.put(action, key);
 			event.register(key);
 		}

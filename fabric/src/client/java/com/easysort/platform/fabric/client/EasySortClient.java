@@ -3,6 +3,7 @@ package com.easysort.platform.fabric.client;
 import com.easysort.core.action.EasySortAction;
 import com.easysort.platform.fabric.EasySort;
 import com.easysort.platform.fabric.client.config.EasySortClientConfig;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
@@ -12,7 +13,6 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.resources.Identifier;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.EnumMap;
 import java.util.Map;
@@ -32,7 +32,7 @@ public final class EasySortClient implements ClientModInitializer {
 
 		for (EasySortAction action : EasySortAction.values()) {
 			KEYS.put(action, KeyMappingHelper.registerKeyMapping(
-					new KeyMapping(action.keyTranslationKey(), GLFW.GLFW_KEY_UNKNOWN, CATEGORY)));
+					new KeyMapping(action.keyTranslationKey(), InputConstants.UNKNOWN.getValue(), CATEGORY)));
 		}
 
 		// These only fire while a container-type screen is open, matching where

@@ -14,11 +14,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Set up JDK 21
+      # The last one listed runs Gradle: Fabric Loom 1.19 needs Java 25.
+      # build-logic still compiles with a Java 21 toolchain.
+      - name: Set up JDK 21 and 25
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 21
+          java-version: |
+            21
+            25
 
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
@@ -96,7 +100,7 @@ jobs:
           # ">=26.1 <26.2" in v1.3.1), not just the single version this was
           # built/tested against.
           game-versions: |
-            26.2
+            26.3
           # Fabric API dependency isn't declared here yet - set it manually on
           # each platform's project settings page for now, or add it here
           # later once the exact `id@version(type)` syntax is confirmed.

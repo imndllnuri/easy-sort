@@ -7,6 +7,7 @@ import com.easysort.platform.common.MenuContainers;
 import com.easysort.platform.fabric.client.ClientActions;
 import com.easysort.platform.fabric.client.ClientFavorites;
 import com.easysort.platform.fabric.client.widget.MiniButton;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Tooltip;
@@ -167,7 +168,7 @@ public abstract class AbstractContainerScreenMixin extends Screen implements Fav
 		if (slot == null) {
 			return;
 		}
-		if (event.button() == 0) {
+		if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
 			ClientFavorites.toggle(this, slot);
 		}
 		// The matching mouse release must not do anything with the slot either.
@@ -176,7 +177,10 @@ public abstract class AbstractContainerScreenMixin extends Screen implements Fav
 		cir.setReturnValue(true);
 	}
 
-	@Inject(method = "slotClicked", at = @At("HEAD"), cancellable = true)
+	// Full descriptor, because there are two methods with this name since 26.3. The
+	// other one only converts the mouse button and calls this one.
+	@Inject(method = "slotClicked(Lnet/minecraft/world/inventory/Slot;IILnet/minecraft/world/inventory/ContainerInput;)V",
+			at = @At("HEAD"), cancellable = true)
 	private void easysort$keepFavoriteOutOfContainer(Slot slot, int slotId, int button, ContainerInput input, CallbackInfo ci) {
 		if (input == ContainerInput.QUICK_MOVE && MenuContainers.isSupported(this.menu) && ClientFavorites.isProtected(this, slot)) {
 			ci.cancel();
