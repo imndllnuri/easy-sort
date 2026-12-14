@@ -1,13 +1,13 @@
 package com.easysort.platform.fabric.mixin.client;
 
 import com.easysort.platform.common.MenuContainers;
+import com.easysort.platform.fabric.client.ClientInventorySort;
 import com.easysort.platform.fabric.client.config.EasySortClientConfig;
 import com.easysort.platform.fabric.client.screen.EasySortConfigScreen;
 import com.easysort.platform.fabric.client.widget.MiniButton;
 import com.easysort.platform.fabric.network.QuickStackPayload;
 import com.easysort.platform.fabric.network.RestockPayload;
 import com.easysort.platform.fabric.network.SortContainerPayload;
-import com.easysort.platform.fabric.network.SortPlayerInventoryPayload;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.minecraft.client.gui.components.Tooltip;
@@ -74,8 +74,7 @@ public abstract class AbstractContainerScreenMixin extends Screen {
 		int inventoryLabelY = this.imageHeight - 94;
 		int inventoryButtonY = this.topPos + inventoryLabelY - (BUTTON_SIZE - 8) / 2 - 1;
 		MiniButton inventoryButton = easysort$button("I", "easy-sort.button.sort_inventory", 0, inventoryButtonY,
-				true, () -> ClientPlayNetworking.send(
-						new SortPlayerInventoryPayload(EasySortClientConfig.getPrimarySortKey())));
+				true, () -> ClientInventorySort.perform(this));
 		this.addRenderableWidget(inventoryButton);
 
 		// CreativeModeInventoryScreen reuses this same screen/widgets across all
