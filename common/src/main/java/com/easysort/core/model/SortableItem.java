@@ -6,7 +6,8 @@ import java.util.Objects;
  * A loader-agnostic view of one item stack, used only by {@code core.sort}.
  * {@code variantKey} distinguishes stacks that share an itemId but must not
  * merge (e.g. differently enchanted books) - it is an opaque identity token
- * supplied by the platform layer, not interpreted here.
+ * supplied by the platform layer, not interpreted here. Equal keys are treated
+ * as "the same item", so it must be exact - never a hash, which can collide.
  */
 public record SortableItem(String itemId, String displayName, int count, int maxStackSize, int stableIndex, long variantKey) {
 
