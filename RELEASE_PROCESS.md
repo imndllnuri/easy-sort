@@ -22,6 +22,21 @@
    (pre-release flag is inferred from the tag containing `-alpha`/`-beta`,
    but double check it landed correctly).
 
+## Store descriptions
+
+The release workflow uploads files only; it does not touch the project
+descriptions. Their source is in this repo, and they are pasted in by hand:
+
+- `media/store/modrinth.md` -> Modrinth project settings, Description
+- `media/store/curseforge.md` -> CurseForge project settings, Description
+  (Markdown mode)
+
+They deliberately name no mod version and no Minecraft version table - both
+stores already show that per file, and the copies went stale. Use full links
+only: relative ones like `ROADMAP.md` do not work on the stores. If a release
+changes a feature, button, hotkey or requirement, update both files and paste
+them again.
+
 ## Cadence
 
 Small, frequent minor releases (roughly every 2-4 weeks once past v1.0) are
