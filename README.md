@@ -3,26 +3,39 @@
 A lightweight, vanilla-feel inventory and chest sorting mod for Minecraft,
 for both Fabric and NeoForge.
 
-One hotkey sorts a container using a stable, configurable ordering and merges
+One click sorts a container using a stable, configurable ordering and merges
 partial stacks — no inventory-management suite bloat, no forced GUI overhaul.
 
 ## Features
 
-- **Sort** ("S") any chest-type container — chest, double chest, barrel,
-  trapped chest, ender chest, minecart with chest, and shulker box
-- **Sort your inventory** ("I", on any container screen, plus a rebindable
-  hotkey) — only ever touches your 36 hotbar+storage slots, never equipped
+- **Sort** (`=` in the container's title row) any chest-type container — chest,
+  double chest, barrel, trapped chest, ender chest, minecart with chest, and
+  shulker box
+- **Sort your inventory** (`=` next to "Inventory", on any container screen) —
+  only ever touches your 27 main storage slots, never your hotbar, equipped
   armor or your offhand item
-- **Quick Stack** ("Q") — moves everything in your inventory that the open
+- **Quick Stack** (up arrow) — moves everything in your inventory that the open
   container already has into it
-- **Restock** ("R") — tops up your existing partial stacks from the open
+- **Restock** (down arrow) — tops up your existing partial stacks from the open
   container, without handing you item types you weren't already carrying
-- **Settings** ("G") — choose your sort order (mod / item ID / count / name);
+- **Settings** (gear) — choose your sort order (mod / item ID / count / name);
   persisted per-player, follows you across servers
+- **Auto-sort on close** (off by default, in Settings) — sorts a container each
+  time you close it, never while it is open or when hoppers move items
+- **Favorite slots** (star) — turn it on and click the items that should stay
+  where they are. Sorting, Quick Stack and shift-click into a container leave
+  them alone; you can still pick them up by hand. Sorting your inventory puts a
+  misplaced favorite back into its slot and fills up its stack, and Restock also gets it from the container
+- **Favorite profiles** (number) — five separate favorite setups per world; click
+  for the next one, right-click for the previous one
+
+Every button also has its own key binding under Controls > Key Binds > Easy
+Sort. All of them start unbound, so the mod never takes a key you already use.
+They work while a container or inventory screen is open.
 
 ## Status
 
-Stable (`1.4.1`). MVP and all post-MVP-so-far features (Restock, Quick
+Stable (`1.6.0`). MVP and all post-MVP-so-far features (Restock, Quick
 Stack, shulker boxes) are complete on both Fabric and NeoForge; see
 [ROADMAP.md](ROADMAP.md) for what's shipped and what's next.
 
@@ -49,13 +62,13 @@ for the other to catch up.
 | Minecraft | Loader | Status |
 |---|---|---|
 | 26.2 | Fabric | Release |
-| 26.2 | NeoForge | Not yet - NeoForge has no stable (non-beta) build for 26.2 |
+| 26.2 | NeoForge | Not yet - a stable NeoForge build for 26.2 exists now, the port is pending |
 | 26.1.2 | NeoForge | Release |
-| 26.1, 26.1.1, 26.1.2 | Fabric | Frozen on [`mc/26.1.x-fabric`](https://github.com/imndllnuri/easy-sort/tree/mc/26.1.x-fabric) (last release: `v1.3.1`) |
-| 1.21.11 | Fabric | Frozen on [`mc/1.21.11`](https://github.com/imndllnuri/easy-sort/tree/mc/1.21.11) (last release: `v1.2.0`) |
-| 1.21.11 | NeoForge | Frozen on [`mc/1.21.11`](https://github.com/imndllnuri/easy-sort/tree/mc/1.21.11) (last release: `v1.2.0`) |
-| 1.21.10 | Fabric | Frozen on [`mc/1.21.x`](https://github.com/imndllnuri/easy-sort/tree/mc/1.21.x) (last release: `v1.1.0`) |
-| 1.21.10 | NeoForge | Frozen on [`mc/1.21.x`](https://github.com/imndllnuri/easy-sort/tree/mc/1.21.x) (last release: `v1.1.0`) |
+| 26.1, 26.1.1, 26.1.2 | Fabric | Frozen on [`mc/26.1.x-fabric`](https://github.com/imndllnuri/easy-sort/tree/mc/26.1.x-fabric) (last release: `v1.3.3`) |
+| 1.21.11 | Fabric | Frozen on [`mc/1.21.11`](https://github.com/imndllnuri/easy-sort/tree/mc/1.21.11) (last release: `v1.2.2`) |
+| 1.21.11 | NeoForge | Frozen on [`mc/1.21.11`](https://github.com/imndllnuri/easy-sort/tree/mc/1.21.11) (last release: `v1.2.2`) |
+| 1.21.10 | Fabric | Frozen on [`mc/1.21.x`](https://github.com/imndllnuri/easy-sort/tree/mc/1.21.x) (last release: `v1.1.2`) |
+| 1.21.10 | NeoForge | Frozen on [`mc/1.21.x`](https://github.com/imndllnuri/easy-sort/tree/mc/1.21.x) (last release: `v1.1.2`) |
 
 Forge support is not currently planned (see [ROADMAP.md](ROADMAP.md)).
 

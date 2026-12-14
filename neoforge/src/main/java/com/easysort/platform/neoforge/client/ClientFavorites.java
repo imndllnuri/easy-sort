@@ -1,0 +1,141 @@
+package com.easysort.platform.neoforge.client;
+
+import com.easysort.core.favorite.FavoriteMarker;
+import com.easysort.core.favorite.FavoriteProfiles;
+import com.easysort.core.favorite.FavoriteSlots;
+import com.easysort.core.favorite.FavoriteStore;
+import com.easysort.platform.common.PlayerFavorites;
+import com.easysort.platform.neoforge.mixin.client.CreativeModeInventoryScreenAccessor;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
+import net.minecraft.client.multiplayer.ServerData;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.CreativeModeTab;
+import net.neoforged.fml.loading.FMLPaths;
+
+/** The favorites of the world or server being played, and how they look on screen. */
+public final class ClientFavorites {
+
+	private static final int COLOR_STAR = 0xFFFFD83D;
+	private static final int COLOR_STAR_MISSING = 0xFFB0B0B0;
+	private static final int COLOR_OUTLINE = 0xFF2B2B2B;
+	private static final int COLOR_SLOT = 0xFF3F7D46;
+	private static final int COLOR_HOLOGRAM_VEIL = 0x783F7D46;
+	private static final int COLOR_MODE_FRAME = 0xFF6BFF7A;
+	private static final int SLOT_SIZE = 16;
+
+	private static final FavoriteStore STORE = new FavoriteStore(FMLPaths.CONFIGDIR.get().resolve("easy-sort-favorites.json"));
+
+	private ClientFavorites() {
+	}
+
+	/** The profile in use. */
+	public static FavoriteSlots current() {
+		return profiles().current();
+	}
+
+	public static int profileNumber() {
+		return profiles().number();
+	}
+
+	public static void switchProfile(int steps) {
+		profiles().switchBy(steps);
+		STORE.save();
+	}
+
+	private static FavoriteProfiles profiles() {
+		Minecraft minecraft = Minecraft.getInstance();
+		ServerData server = minecraft.getCurrentServer();
+		return STORE.forWorld(PlayerFavorites.worldKey(minecraft.getSingleplayerServer(), server == null ? null : server.ip));
+	}
+
+	/** Whether any inventory slot holds its favorite right now. */
+	public static boolean anyInPlace() {
+		return PlayerFavorites.protectedSlots(current(), Minecraft.getInstance().player.getInventory()) != 0;
+	}
+
+	public static boolean isProtected(Screen screen, Slot slot) {
+		int index = inventorySlot(screen, slot);
+		return index >= 0 && current().isProtected(index, PlayerFavorites.itemId(slot.getItem()));
+	}
+
+	public static void toggle(Screen screen, Slot slot) {
+		int index = inventorySlot(screen, slot);
+		if (index >= 0 && current().toggle(index, PlayerFavorites.itemId(slot.getItem()))) {
+			STORE.save();
+		}
+	}
+
+	private static int inventorySlot(Screen screen, Slot slot) {
+		boolean creativeInventoryTab = screen instanceof CreativeModeInventoryScreen
+				&& CreativeModeInventoryScreenAccessor.easysort$getSelectedTab().getType() == CreativeModeTab.Type.INVENTORY;
+		return PlayerFavorites.inventorySlot(slot, Minecraft.getInstance().player, creativeInventoryTab);
+	}
+
+	/**
+	 * Drawn before the items, so they keep their own colors and counts: green behind
+	 * each favorite, and a faded hologram of the missing item in an empty slot. A slot
+	 * in use by something else looks normal, except in favorite mode, which frames
+	 * every favorite.
+	 */
+	public static void extractBackgrounds(GuiGraphicsExtractor graphics, Screen screen, AbstractContainerMenu menu,
+			boolean favoriteMode) {
+		forEachFavorite(screen, menu, (slot, favorite, present) -> {
+			int right = slot.x + SLOT_SIZE;
+			int bottom = slot.y + SLOT_SIZE;
+			if (present || !slot.hasItem()) {
+				graphics.fill(slot.x, slot.y, right, bottom, COLOR_SLOT);
+			}
+			if (!slot.hasItem()) {
+				graphics.fakeItem(PlayerFavorites.itemStack(favorite), slot.x, slot.y);
+				graphics.fill(slot.x, slot.y, right, bottom, COLOR_HOLOGRAM_VEIL);
+			}
+			if (favoriteMode) {
+				graphics.outline(slot.x, slot.y, SLOT_SIZE, SLOT_SIZE, COLOR_MODE_FRAME);
+			}
+		});
+	}
+
+	/** Drawn after the items: a gold star on each favorite, gray while its item is missing. */
+	public static void extractStars(GuiGraphicsExtractor graphics, Screen screen, AbstractContainerMenu menu,
+			boolean favoriteMode) {
+		forEachFavorite(screen, menu, (slot, favorite, present) -> {
+			if (present || favoriteMode || !slot.hasItem()) {
+				extractStar(graphics, slot.x, slot.y, 1, COLOR_OUTLINE);
+				extractStar(graphics, slot.x, slot.y, 0, present ? COLOR_STAR : COLOR_STAR_MISSING);
+			}
+		});
+	}
+
+	private static void forEachFavorite(Screen screen, AbstractContainerMenu menu, FavoriteSlotConsumer consumer) {
+		FavoriteSlots favorites = current();
+		if (favorites.isEmpty()) {
+			return;
+		}
+		for (Slot slot : menu.slots) {
+			int index = slot.isActive() ? inventorySlot(screen, slot) : PlayerFavorites.NOT_AN_INVENTORY_SLOT;
+			String favorite = index < 0 ? null : favorites.favoriteItemId(index);
+			if (favorite != null) {
+				consumer.accept(slot, favorite, favorites.isProtected(index, PlayerFavorites.itemId(slot.getItem())));
+			}
+		}
+	}
+
+	@FunctionalInterface
+	private interface FavoriteSlotConsumer {
+		void accept(Slot slot, String favoriteItemId, boolean present);
+	}
+
+	private static void extractStar(GuiGraphicsExtractor graphics, int left, int top, int grow, int color) {
+		for (int y = 0; y < FavoriteMarker.SIZE; y++) {
+			for (int x = 0; x < FavoriteMarker.SIZE; x++) {
+				if (FavoriteMarker.isFilled(x, y)) {
+					graphics.fill(left + x - grow, top + y - grow, left + x + 1 + grow, top + y + 1 + grow, color);
+				}
+			}
+		}
+	}
+}

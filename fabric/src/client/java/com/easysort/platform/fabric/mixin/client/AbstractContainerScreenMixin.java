@@ -1,28 +1,33 @@
 package com.easysort.platform.fabric.mixin.client;
 
+import com.easysort.core.action.ButtonIcon;
+import com.easysort.core.action.EasySortAction;
+import com.easysort.platform.common.FavoriteModeScreen;
 import com.easysort.platform.common.MenuContainers;
-import com.easysort.platform.fabric.client.config.EasySortClientConfig;
-import com.easysort.platform.fabric.client.screen.EasySortConfigScreen;
+import com.easysort.platform.fabric.client.ClientActions;
+import com.easysort.platform.fabric.client.ClientFavorites;
 import com.easysort.platform.fabric.client.widget.MiniButton;
-import com.easysort.platform.fabric.network.QuickStackPayload;
-import com.easysort.platform.fabric.network.RestockPayload;
-import com.easysort.platform.fabric.network.SortContainerPayload;
-import com.easysort.platform.fabric.network.SortPlayerInventoryPayload;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.CreativeModeTab;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
  * Adds the sort/settings/restock/quick-stack button row to any screen backed
@@ -32,7 +37,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * so this is one of the few mixins the project needs - see ARCHITECTURE.md.
  */
 @Mixin(AbstractContainerScreen.class)
-public abstract class AbstractContainerScreenMixin extends Screen {
+public abstract class AbstractContainerScreenMixin extends Screen implements FavoriteModeScreen {
 
 	private static final int BUTTON_SIZE = 10;
 	private static final int BUTTON_GAP = 1;
@@ -57,6 +62,26 @@ public abstract class AbstractContainerScreenMixin extends Screen {
 	@Shadow
 	protected int titleLabelY;
 
+	@Shadow
+	private boolean skipNextRelease;
+
+	@Shadow
+	private boolean doubleclick;
+
+	@Unique
+	private MiniButton easysort$favoritesButton;
+
+	@Unique
+	private MiniButton easysort$profileButton;
+
+	@Unique
+	private boolean easysort$favoriteMode;
+
+	@Shadow
+	private Slot getHoveredSlot(double x, double y) {
+		throw new AssertionError("Mixin shadow failed");
+	}
+
 	private AbstractContainerScreenMixin(Component title) {
 		super(title);
 	}
@@ -73,19 +98,27 @@ public abstract class AbstractContainerScreenMixin extends Screen {
 		// does - so on shulker boxes that field is stale by a pixel.
 		int inventoryLabelY = this.imageHeight - 94;
 		int inventoryButtonY = this.topPos + inventoryLabelY - (BUTTON_SIZE - 8) / 2 - 1;
-		MiniButton inventoryButton = easysort$button("I", "easy-sort.button.sort_inventory", 0, inventoryButtonY,
-				true, () -> ClientPlayNetworking.send(
-						new SortPlayerInventoryPayload(EasySortClientConfig.getPrimarySortKey())));
+		MiniButton inventoryButton = easysort$button(EasySortAction.SORT_INVENTORY, 0, inventoryButtonY);
 		this.addRenderableWidget(inventoryButton);
+		easysort$favoritesButton = easysort$button(EasySortAction.FAVORITES, 1, inventoryButtonY);
+		easysort$favoritesButton.highlightWhile(this::easysort$isFavoriteMode);
+		this.addRenderableWidget(easysort$favoritesButton);
+		easysort$profileButton = easysort$button(EasySortAction.NEXT_FAVORITE_PROFILE, 2, inventoryButtonY);
+		easysort$profileButton.showIcon(() -> ButtonIcon.digit(ClientFavorites.profileNumber()));
+		easysort$profileButton.onRightClick(() -> ClientFavorites.switchProfile(-1));
+		this.addRenderableWidget(easysort$profileButton);
 
 		// CreativeModeInventoryScreen reuses this same screen/widgets across all
 		// of its item-browsing tabs (switching tabs doesn't call init() again),
 		// so only the one "Inventory" tab that shows real player items should
-		// keep this button visible - re-checked every frame since tab changes
+		// keep these buttons visible - re-checked every frame since tab changes
 		// don't fire any event we can hook once.
-		ScreenEvents.beforeExtract((Screen) (Object) this).register((screen, graphics, mouseX, mouseY, tickDelta) ->
-				inventoryButton.visible = !(screen instanceof CreativeModeInventoryScreen)
-						|| CreativeModeInventoryScreenAccessor.easysort$getSelectedTab().getType() == CreativeModeTab.Type.INVENTORY);
+		ScreenEvents.beforeExtract((Screen) (Object) this).register((screen, graphics, mouseX, mouseY, tickDelta) -> {
+			inventoryButton.visible = !(screen instanceof CreativeModeInventoryScreen)
+					|| CreativeModeInventoryScreenAccessor.easysort$getSelectedTab().getType() == CreativeModeTab.Type.INVENTORY;
+			easysort$favoritesButton.visible = inventoryButton.visible;
+			easysort$profileButton.visible = inventoryButton.visible;
+		});
 
 		if (!MenuContainers.isSupported(this.menu)) {
 			return;
@@ -95,25 +128,80 @@ public abstract class AbstractContainerScreenMixin extends Screen {
 		// matching the compact inline-with-title reference style.
 		int buttonY = this.topPos + this.titleLabelY - (BUTTON_SIZE - 8) / 2 - 1;
 
-		// Left-to-right reading order: S, Q, R, G (indexFromRight counts from
-		// the right edge, so the rightmost button - G - is index 0).
-		this.addRenderableWidget(easysort$button("G", "easy-sort.button.settings", 0, buttonY, true,
-				() -> this.minecraft.setScreenAndShow(new EasySortConfigScreen((Screen) (Object) this))));
-		this.addRenderableWidget(easysort$button("R", "easy-sort.button.restock", 1, buttonY, true,
-				() -> ClientPlayNetworking.send(new RestockPayload(this.menu.containerId))));
-		this.addRenderableWidget(easysort$button("Q", "easy-sort.button.quick_stack", 2, buttonY, true,
-				() -> ClientPlayNetworking.send(new QuickStackPayload(this.menu.containerId))));
-		this.addRenderableWidget(easysort$button("S", "easy-sort.button.sort", 3, buttonY, true,
-				() -> ClientPlayNetworking.send(new SortContainerPayload(this.menu.containerId,
-						EasySortClientConfig.getPrimarySortKey()))));
+		// Left-to-right reading order: sort, quick stack, restock, settings
+		// (indexFromRight counts from the right edge, so settings is index 0).
+		this.addRenderableWidget(easysort$button(EasySortAction.SETTINGS, 0, buttonY));
+		this.addRenderableWidget(easysort$button(EasySortAction.RESTOCK, 1, buttonY));
+		this.addRenderableWidget(easysort$button(EasySortAction.QUICK_STACK, 2, buttonY));
+		this.addRenderableWidget(easysort$button(EasySortAction.SORT_CONTAINER, 3, buttonY));
 	}
 
-	private MiniButton easysort$button(String glyph, String tooltipKey, int indexFromRight, int buttonY,
-			boolean enabled, Runnable onPress) {
-		MiniButton button = new MiniButton(easysort$buttonX(indexFromRight), buttonY, BUTTON_SIZE,
-				Component.literal(glyph), onPress);
-		button.setTooltip(Tooltip.create(Component.translatable(tooltipKey)));
-		button.active = enabled;
+	// Only runs when the player closes the screen (Esc or the inventory key). The
+	// settings screen replacing this one, or the server closing it, do not call it.
+	@Inject(method = "onClose", at = @At("HEAD"))
+	private void easysort$autoSortOnClose(CallbackInfo ci) {
+		ClientActions.onContainerClosing(this, this.menu);
+	}
+
+	@Override
+	public void easysort$toggleFavoriteMode() {
+		easysort$favoriteMode = !easysort$isFavoriteMode() && easysort$favoritesButton.visible;
+	}
+
+	// Switching to a creative tab without the button also leaves the mode, so
+	// there is always a visible way out of it.
+	@Unique
+	private boolean easysort$isFavoriteMode() {
+		return easysort$favoriteMode && easysort$favoritesButton.visible;
+	}
+
+	// Right after the buttons had their chance to use the click. With an item on
+	// the cursor, clicks work as usual: it has to go somewhere first.
+	@Inject(method = "mouseClicked", at = @At(value = "INVOKE",
+			target = "Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;getHoveredSlot(DD)Lnet/minecraft/world/inventory/Slot;"),
+			cancellable = true)
+	private void easysort$markFavorite(MouseButtonEvent event, boolean doubleClick, CallbackInfoReturnable<Boolean> cir) {
+		if (!easysort$isFavoriteMode() || !this.menu.getCarried().isEmpty()) {
+			return;
+		}
+		Slot slot = this.getHoveredSlot(event.x(), event.y());
+		if (slot == null) {
+			return;
+		}
+		if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
+			ClientFavorites.toggle(this, slot);
+		}
+		// The matching mouse release must not do anything with the slot either.
+		this.doubleclick = false;
+		this.skipNextRelease = true;
+		cir.setReturnValue(true);
+	}
+
+	// Full descriptor, because there are two methods with this name since 26.3. The
+	// other one only converts the mouse button and calls this one.
+	@Inject(method = "slotClicked(Lnet/minecraft/world/inventory/Slot;IILnet/minecraft/world/inventory/ContainerInput;)V",
+			at = @At("HEAD"), cancellable = true)
+	private void easysort$keepFavoriteOutOfContainer(Slot slot, int slotId, int button, ContainerInput input, CallbackInfo ci) {
+		if (input == ContainerInput.QUICK_MOVE && MenuContainers.isSupported(this.menu) && ClientFavorites.isProtected(this, slot)) {
+			ci.cancel();
+		}
+	}
+
+	@Inject(method = "extractSlots", at = @At("HEAD"))
+	private void easysort$extractFavoriteBackgrounds(GuiGraphicsExtractor graphics, int mouseX, int mouseY, CallbackInfo ci) {
+		ClientFavorites.extractBackgrounds(graphics, this, this.menu, easysort$isFavoriteMode());
+	}
+
+	@Inject(method = "extractSlots", at = @At("TAIL"))
+	private void easysort$extractFavoriteStars(GuiGraphicsExtractor graphics, int mouseX, int mouseY, CallbackInfo ci) {
+		ClientFavorites.extractStars(graphics, this, this.menu, easysort$isFavoriteMode());
+	}
+
+	private MiniButton easysort$button(EasySortAction action, int indexFromRight, int buttonY) {
+		Component label = Component.translatable(action.buttonTranslationKey());
+		MiniButton button = new MiniButton(easysort$buttonX(indexFromRight), buttonY, BUTTON_SIZE, action.icon(), label,
+				() -> ClientActions.perform(action, this, this.menu));
+		button.setTooltip(Tooltip.create(label));
 		return button;
 	}
 

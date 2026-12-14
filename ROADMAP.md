@@ -2,15 +2,15 @@
 
 ## MVP (targeting v1.0)
 
-- [x] Player inventory sorting (hotkey + in-screen button, "I", available on
-      any container screen - only touches the main 36 hotbar+storage slots,
-      never equipped armor/offhand)
+- [x] Player inventory sorting (hotkey + in-screen button, available on
+      any container screen - only touches the 27 main storage slots, never the
+      hotbar or equipped armor/offhand)
 - [x] Chest sorting, including double chests (button only - also works on
       barrels and ender chests for free, since they share vanilla's `ChestMenu`)
-- [x] Configurable hotkeys - "Sort Inventory" (default `R`) and "Sort
-      Container" (unbound by default), both rebindable under their own
-      "Easy Sort" category in vanilla's Controls menu, each only firing
-      while the relevant screen is open
+- [x] Configurable hotkeys - one for every button (sort container, sort
+      inventory, quick stack, restock, settings), all unbound by default and
+      rebindable under their own "Easy Sort" category in vanilla's Controls
+      menu, each only firing while the relevant screen is open
 - [x] Partial-stack merging
 - [x] Stable, deterministic sort algorithm
 - [x] Configurable sort order (config screen + file) - a "Sort by" preference
@@ -20,11 +20,11 @@
 
 ## Post-MVP (v1.x)
 
-- [x] Restock ("R"): tops up existing partial stacks in the player's
+- [x] Restock: tops up existing partial stacks in the player's
       inventory from the open container - never creates a new stack in an
       empty slot, so it can't hand you item types you weren't already
       carrying.
-- [x] Quick Stack ("Q"): moves everything in the player's inventory that the
+- [x] Quick Stack: moves everything in the player's inventory that the
       open container already has at least one stack of into it, filling
       existing stacks first then the container's empty slots. Won't dump a
       brand-new item type into the container.
@@ -34,9 +34,12 @@
       inventory" from the original wording here didn't correspond to a real
       vanilla interaction.
 - [ ] Bundles (data-component sort, not slot sort)
-- [ ] Locked / ignored slots
-- [ ] Favorites
-- [ ] Opt-in auto-sort on container close / interval
+- [x] Favorite slots: a star button marks inventory/hotbar slots whose item sort,
+      quick stack and shift-click into storage leave alone. Sort and restock put a
+      misplaced favorite back. Five profiles, saved per world/server.
+- [x] Opt-in auto-sort on container close: a switch in the settings screen, off
+      by default. Only when the player closes the container themselves.
+- [ ] Opt-in auto-sort on an interval
 
 ## v2 / stretch
 

@@ -4,11 +4,14 @@ import com.easysort.core.config.SortConfig;
 import com.easysort.platform.common.ContainerAdapter;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.Container;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
@@ -102,5 +105,82 @@ public class ContainerAdapterGameTests {
 				Component.literal("expected dirt sorted first in the main storage grid"));
 
 		helper.succeed();
+	}
+
+	@GameTest
+	public void sortKeepsUnstackableItemsWithCollidingComponentHashes(GameTestHelper helper) {
+		assertSortKeepsBothNames(helper, Items.DIAMOND_SWORD, 1);
+	}
+
+	@GameTest
+	public void sortKeepsStackableItemsWithCollidingComponentHashes(GameTestHelper helper) {
+		assertSortKeepsBothNames(helper, Items.DIRT, 10);
+	}
+
+	private static void assertSortKeepsBothNames(GameTestHelper helper, Item item, int count) {
+		helper.setBlock(1, 1, 1, Blocks.CHEST);
+		ChestBlockEntity chest = helper.getBlockEntity(new BlockPos(1, 1, 1), ChestBlockEntity.class);
+		ItemStack first = named(item, count, "Aa");
+		ItemStack second = named(item, count, "BB");
+		assertHashesCollide(helper, first, second);
+		chest.setItem(0, first);
+		chest.setItem(1, second);
+
+		ContainerAdapter.sort(chest, SortConfig.defaultConfig());
+
+		int aa = countNamed(chest, "Aa");
+		int bb = countNamed(chest, "BB");
+		helper.assertTrue(aa == count && bb == count,
+				Component.literal("expected " + count + " of each name, got Aa=" + aa + " BB=" + bb));
+
+		helper.succeed();
+	}
+
+	@GameTest
+	public void sortLeavesProtectedSlotsExactlyAsTheyAre(GameTestHelper helper) {
+		Inventory inventory = helper.makeMockPlayer(GameType.SURVIVAL).getInventory();
+		inventory.setItem(9, new ItemStack(Items.STONE, 5));
+		inventory.setItem(11, new ItemStack(Items.DIRT, 10));
+		inventory.setItem(20, new ItemStack(Items.DIRT, 20));
+		inventory.setItem(21, new ItemStack(Items.DIAMOND_SWORD));
+		long protectedSlots = 1L << 11 | 1L << 21;
+
+		ContainerAdapter.sort(inventory, Inventory.SELECTION_SIZE, Inventory.INVENTORY_SIZE, protectedSlots,
+				SortConfig.defaultConfig());
+
+		helper.assertTrue(inventory.getItem(11).is(Items.DIRT) && inventory.getItem(11).getCount() == 10,
+				Component.literal("a protected stack must not be moved, merged away or filled"));
+		helper.assertTrue(inventory.getItem(21).is(Items.DIAMOND_SWORD), Component.literal("a protected item must not move"));
+		helper.assertTrue(inventory.getItem(9).is(Items.DIRT) && inventory.getItem(9).getCount() == 20
+						&& inventory.getItem(10).is(Items.STONE) && inventory.getItem(10).getCount() == 5
+						&& inventory.getItem(20).isEmpty(),
+				Component.literal("everything else must be sorted around the protected slots"));
+
+		helper.succeed();
+	}
+
+	private static ItemStack named(Item item, int count, String name) {
+		ItemStack stack = new ItemStack(item, count);
+		stack.set(DataComponents.CUSTOM_NAME, Component.literal(name));
+		return stack;
+	}
+
+	// "Aa" and "BB" have the same String.hashCode(), so these stacks' component
+	// hashes collide too. Checked explicitly so these tests can't silently stop
+	// covering the collision if Minecraft ever changes how it hashes components.
+	private static void assertHashesCollide(GameTestHelper helper, ItemStack a, ItemStack b) {
+		helper.assertTrue(a.getComponents().hashCode() == b.getComponents().hashCode(),
+				Component.literal("test setup: expected both stacks' component hashes to collide"));
+	}
+
+	private static int countNamed(Container container, String name) {
+		int total = 0;
+		for (int i = 0; i < container.getContainerSize(); i++) {
+			ItemStack stack = container.getItem(i);
+			if (!stack.isEmpty() && stack.getHoverName().getString().equals(name)) {
+				total += stack.getCount();
+			}
+		}
+		return total;
 	}
 }

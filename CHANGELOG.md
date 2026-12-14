@@ -9,15 +9,107 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
-- Ported both loaders to Minecraft 26.3 (Fabric API `0.165.0+26.3`, NeoForge
-  `26.3.0.99`), so Fabric and NeoForge target the same Minecraft version again.
-  Compiles and passes the unit tests (28 in `common/`); **not yet tested in the
-  game**. Minecraft 26.3 replaced GLFW with SDL, so the default key bindings now
-  use `InputConstants.KEY_R` / `InputConstants.UNKNOWN` instead of the GLFW
-  constants. NeoForge also picks up the `Minecraft.setScreen` ->
-  `setScreenAndShow` rename that Fabric already had since 1.4.0.
+- Ported both loaders to Minecraft 26.3 (Fabric API `0.169.4+26.3`, NeoForge
+  `26.3.0.119`), so Fabric and NeoForge target the same Minecraft version again.
+  Minecraft 26.3 replaced GLFW with SDL for input; the key bindings use Minecraft's
+  own `InputConstants` instead of GLFW constants. NeoForge also picks up the
+  `Minecraft.setScreen` -> `setScreenAndShow` rename that Fabric already had since
+  1.4.0.
 - Build tooling: Gradle 9.8.2 (Fabric Loom 1.19 needs 9.8 or newer), Fabric Loom
-  1.19.3, ModDevGradle 2.0.148, Fabric Loader 0.20.1.
+  1.19.7, ModDevGradle 2.0.150, Fabric Loader 0.20.1. Gradle itself now has to run
+  on Java 25.
+
+## [1.6.0] - 2026-12-14
+
+### Added
+
+- Auto-sort on close: a new switch in the settings screen (gear button), off by
+  default. When on, every supported container is sorted each time you close it
+  yourself - not while it is open, and not when hoppers move items. It uses the
+  normal sort request, so servers do not need to update for it.
+- Favorite slots: a star button next to the inventory's sort button turns on
+  favorite mode, where clicking an item in your inventory or hotbar ties it to
+  that slot. Sort Inventory and Quick Stack leave it alone, and shift-click does
+  not send it into a storage container. Picking it up with a normal click always
+  works. A favorite is a slot plus an item type: while the item is somewhere else,
+  the slot works like any other. Favorite slots are green, and an empty one shows a
+  faded hologram of its item.
+- Favorites go back to their slots: Sort Inventory swaps a missing favorite from
+  your main inventory into its slot, also in the hotbar (other hotbar slots are
+  still never touched), and adds loose items of the same kind to a favorite stack
+  that is not full. Restock also puts favorites into their slots, and then takes
+  favorites you do not have out of the container. What was in the slot moves to a
+  free inventory slot; without a free one, nothing moves.
+- Five favorite profiles per world and server. The number button next to the star
+  switches to the next one, or to the previous one with a right-click. Saved in
+  `config/easy-sort-favorites.json`.
+- Key bindings for favorite mode ("Favorite Slots") and "Next Favorite Profile",
+  unbound by default.
+
+### Fixed
+
+- **Item duplication and loss in the creative inventory:** after Sort Inventory
+  in the creative inventory screen, taking an item from its new slot could leave a
+  copy behind, and an item held on the cursor was deleted. The creative inventory
+  is controlled by the client, which did not notice a sort done by the server. It
+  is now sorted by the client. Affected every earlier version, only in creative.
+
+### Compatibility
+
+- Favorite slots need this version on the server as well. With an older Easy Sort
+  on the server, Sort Inventory and Quick Stack do nothing and say so in the chat
+  while a favorite is in its slot, instead of moving it, and favorites do not go
+  back to their slots. Everything else keeps working between old and new versions.
+
+## [1.5.0] - 2026-12-14
+
+### Added
+
+- Key bindings for every button: Quick Stack, Restock and Sort Settings join
+  Sort Container and Sort Inventory under Controls > Key Binds > Easy Sort.
+
+### Fixed
+
+- **Item loss/duplication:** sort, quick-stack and restock could replace an
+  item with a copy of a different one of the same type. Items were told apart
+  by a hash of their components, and different components can share a hash -
+  e.g. two swords renamed "Aa" and "BB" became two "Aa" swords. Items are now
+  compared by their actual components. Affected both Fabric and NeoForge; the
+  fix is in `common/`.
+- **Both platforms:** spectators can no longer use Sort, Quick Stack or
+  Restock. Vanilla ignores every container click from a spectator (they may
+  open a chest to look, not touch), but Easy Sort's server handlers had no
+  such check - a spectator could take items out of a chest with Restock.
+  Now all four handlers refuse requests from spectators.
+- **Fabric:** typing a bound letter in the anvil rename box or the creative
+  search box also triggered its action ("r" sorted the inventory by default).
+  Fabric's `afterKeyPress` fires even when the screen already used the key;
+  NeoForge's event does not, so NeoForge was never affected. The hotkeys are
+  now ignored while an editable text box has focus.
+- **NeoForge:** a key bound together with Ctrl, Shift or Alt also fired without
+  that extra key being held.
+- Building from a fresh checkout failed with "Toolchain download
+  repositories have not been configured" on any machine without a JDK 21
+  installed. `build-logic` (an included build) needs Java 21 but had no
+  toolchain resolver of its own, unlike the root build. It now has the same
+  foojay resolver, so Gradle downloads the JDK 21 it needs automatically.
+
+### Known issues
+
+- **Fabric:** typing a bound letter into the recipe book's search box (crafting
+  table, inventory) still triggers its action. Vanilla keeps that box private
+  and always reports it as unfocused, so it cannot be detected without a new
+  mixin. Binding a key that is not a letter avoids it.
+
+### Changed
+
+- The buttons show icons instead of letters: `=` for both sort buttons, an up
+  arrow for Quick Stack, a down arrow for Restock and a gear for settings.
+- All key bindings are unbound by default. "Sort Inventory" used to be `R`.
+  Players who already have the mod keep the key saved in their `options.txt`.
+- `BUILDING.md` / `DEVELOPMENT.md` now say a full JDK 25 is required (not
+  JDK 21, and not a JRE-only install - NeoForge's build tooling needs the
+  Java compiler).
 
 ## [1.4.1] - 2026-07-20
 

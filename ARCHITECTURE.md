@@ -15,6 +15,8 @@ easy-sort/
 ├── common/                    // Gradle module - no loader imports; net.minecraft.* only in platform.common
 │   └── com.easysort
 │       ├── core/                // SortEngine, TransferEngine, SortConfig, SortableItem, ...
+│       │   ├── action/            // the actions: icon, button and key names
+│       │   ├── favorite/          // favorite slots, profiles and their JSON file
 │       │   ├── sort/
 │       │   ├── transfer/          // quick-stack / restock
 │       │   ├── config/
@@ -63,17 +65,24 @@ inventory state:
 3. The server forces a full menu resync (`broadcastFullState()`) back to the
    client, since these mutations bypass the normal slot-click sync path.
 
+One exception: Sort Inventory in the creative inventory screen. Vanilla lets the client
+control that inventory, so the client sorts it and reports the changed slots like any
+other creative click. Sorting it on the server duplicated and deleted items.
+
 Singleplayer runs an internal server and goes through the exact same path — there is
 no separate client-only "just sort locally" shortcut, since that would reopen the
 class of desync/dupe bugs this design avoids.
 
 ## Config management
 
-- `core/config`: plain data classes — sort order, per-feature toggles.
-- `platform/fabric` config binding: a config-screen library generates the in-game
-  UI from the data class and handles persistence. UI-framework annotations stay out
-  of `core/config` (or are confined to a thin adapter) so the data model stays
-  loader-agnostic.
+- `core/config`: plain data classes - `SortConfig` (an ordered list of `SortKey`s).
+- Each platform has a small `EasySortClientConfig` that reads/writes the player's
+  preferences (the primary sort key and auto-sort on close) as JSON with Gson, in `config/easy-sort.json`
+  (with a `configVersion` field for future migrations), and a plain vanilla `Screen`
+  with one button per preference. No config-screen library is used. The sort key is sent with
+  each sort request, so it follows the player across servers. These client classes
+  are near-identical on both loaders (see the duplication note under Module & package
+  structure).
 
 ## Networking
 
@@ -85,6 +94,17 @@ Fabric via `PayloadTypeRegistry`/`ServerPlayNetworking`, NeoForge via
 thread by default - no manual `context.server().execute()` needed there, unlike
 Fabric's handler).
 
+Auto-sort on close has no packet of its own: the client sends the normal sort request
+just before vanilla's close packet. Both loaders handle custom payloads in the same
+queue as vanilla packets, so the sort always runs while the container is still open.
+
+Favorites live only on the client. The requests that involve them carry the profile in
+use (`...WithFavoritesPayload`). The server checks it against the real inventory to see
+what is in its slot and what is not, and never stores it.
+These are separate payloads on purpose: adding a field to an existing one would
+disconnect players whose server has another version. On NeoForge they are registered
+as optional for the same reason.
+
 ## Events, registries, mixins
 
 Prefer each loader's own event hooks over mixins wherever a clean one exists
@@ -95,11 +115,12 @@ screen, on both loaders - and live under `platform/fabric/mixin` and
 `platform/neoforge/mixin` respectively for easy audit on each Minecraft version
 port. Mixin itself works identically on both loaders; the
 two platforms' mixin classes differ only in how they re-check the inventory
-button's per-frame visibility (Fabric: `ScreenEvents.beforeRender`, scoped
+button's per-frame visibility (Fabric: `ScreenEvents.beforeExtract`, scoped
 per-screen-instance by Fabric API; NeoForge: a second `@Inject` into
-`AbstractContainerScreen.render()` HEAD, since `AbstractWidget.render()` is
-`final` and NeoForge's screen render event is a global bus listener that would
-otherwise leak one registration per screen opened).
+`AbstractContainerScreen.extractRenderState()` HEAD, since
+`AbstractWidget.extractRenderState()` is `final` and NeoForge's screen render
+event is a global bus listener that would otherwise leak one registration per
+screen opened).
 
 ## Testing
 
