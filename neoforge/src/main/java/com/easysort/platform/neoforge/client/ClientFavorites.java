@@ -21,8 +21,9 @@ public final class ClientFavorites {
 	private static final int COLOR_STAR = 0xFFFFD83D;
 	private static final int COLOR_STAR_MISSING = 0xFFB0B0B0;
 	private static final int COLOR_OUTLINE = 0xFF2B2B2B;
-	private static final int COLOR_SLOT = 0x60FFD83D;
-	private static final int COLOR_SLOT_MISSING = 0x50FFFFFF;
+	private static final int COLOR_SLOT = 0xFF3F7D46;
+	private static final int COLOR_HOLOGRAM_VEIL = 0x783F7D46;
+	private static final int COLOR_MODE_FRAME = 0xFF6BFF7A;
 	private static final int SLOT_SIZE = 16;
 
 	private static final FavoriteStore STORE = new FavoriteStore(FMLPaths.CONFIGDIR.get().resolve("easy-sort-favorites.json"));
@@ -60,29 +61,57 @@ public final class ClientFavorites {
 	}
 
 	/**
-	 * Marks every favorite slot with a star. Favorite mode also tints them, and
-	 * shows the ones whose item is somewhere else in gray.
+	 * Drawn before the items, so they keep their own colors and counts: green behind
+	 * each favorite, and a faded hologram of the missing item in an empty slot. A slot
+	 * in use by something else looks normal, except in favorite mode, which frames
+	 * every favorite.
 	 */
-	public static void extractMarkers(GuiGraphicsExtractor graphics, Screen screen, AbstractContainerMenu menu,
+	public static void extractBackgrounds(GuiGraphicsExtractor graphics, Screen screen, AbstractContainerMenu menu,
 			boolean favoriteMode) {
+		forEachFavorite(screen, menu, (slot, favorite, present) -> {
+			int right = slot.x + SLOT_SIZE;
+			int bottom = slot.y + SLOT_SIZE;
+			if (present || !slot.hasItem()) {
+				graphics.fill(slot.x, slot.y, right, bottom, COLOR_SLOT);
+			}
+			if (!slot.hasItem()) {
+				graphics.fakeItem(PlayerFavorites.itemStack(favorite), slot.x, slot.y);
+				graphics.fill(slot.x, slot.y, right, bottom, COLOR_HOLOGRAM_VEIL);
+			}
+			if (favoriteMode) {
+				graphics.outline(slot.x, slot.y, SLOT_SIZE, SLOT_SIZE, COLOR_MODE_FRAME);
+			}
+		});
+	}
+
+	/** Drawn after the items: a gold star on each favorite, gray while its item is missing. */
+	public static void extractStars(GuiGraphicsExtractor graphics, Screen screen, AbstractContainerMenu menu,
+			boolean favoriteMode) {
+		forEachFavorite(screen, menu, (slot, favorite, present) -> {
+			if (present || favoriteMode || !slot.hasItem()) {
+				extractStar(graphics, slot.x, slot.y, 1, COLOR_OUTLINE);
+				extractStar(graphics, slot.x, slot.y, 0, present ? COLOR_STAR : COLOR_STAR_MISSING);
+			}
+		});
+	}
+
+	private static void forEachFavorite(Screen screen, AbstractContainerMenu menu, FavoriteSlotConsumer consumer) {
 		FavoriteSlots favorites = current();
 		if (favorites.isEmpty()) {
 			return;
 		}
 		for (Slot slot : menu.slots) {
 			int index = slot.isActive() ? inventorySlot(screen, slot) : PlayerFavorites.NOT_AN_INVENTORY_SLOT;
-			if (index < 0 || !favorites.hasFavorite(index)) {
-				continue;
-			}
-			boolean present = favorites.isProtected(index, PlayerFavorites.itemId(slot.getItem()));
-			if (favoriteMode) {
-				graphics.fill(slot.x, slot.y, slot.x + SLOT_SIZE, slot.y + SLOT_SIZE, present ? COLOR_SLOT : COLOR_SLOT_MISSING);
-			}
-			if (present || favoriteMode) {
-				extractStar(graphics, slot.x, slot.y, 1, COLOR_OUTLINE);
-				extractStar(graphics, slot.x, slot.y, 0, present ? COLOR_STAR : COLOR_STAR_MISSING);
+			String favorite = index < 0 ? null : favorites.favoriteItemId(index);
+			if (favorite != null) {
+				consumer.accept(slot, favorite, favorites.isProtected(index, PlayerFavorites.itemId(slot.getItem())));
 			}
 		}
+	}
+
+	@FunctionalInterface
+	private interface FavoriteSlotConsumer {
+		void accept(Slot slot, String favoriteItemId, boolean present);
 	}
 
 	private static void extractStar(GuiGraphicsExtractor graphics, int left, int top, int grow, int color) {

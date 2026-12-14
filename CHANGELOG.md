@@ -18,8 +18,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   that slot. Sort Inventory and Quick Stack leave it alone, and shift-click does
   not send it into a storage container. Picking it up with a normal click always
   works, and Restock still fills it up. A favorite is a slot plus an item type:
-  while the item is somewhere else, the slot works like any other. Saved per
-  world and server in `config/easy-sort-favorites.json`.
+  while the item is somewhere else, the slot works like any other. Favorite slots
+  are green, and an empty one shows a faded hologram of its item. Saved per world
+  and server in `config/easy-sort-favorites.json`.
 - A key binding for favorite mode ("Favorite Slots"), unbound by default.
 
 ### Compatibility

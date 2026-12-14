@@ -28,10 +28,10 @@ Your settings are saved on your own computer, so they follow you to every world 
 Keep your sword, food or torches where you want them:
 
 1. Click the **star** next to "Inventory".
-2. Click the items that should stay in place. They get a small gold star.
+2. Click the items that should stay in place. They get a green slot and a small star.
 3. Click the star button again to finish.
 
-Sort Inventory, Quick Stack and shift-click into a storage container leave these items alone. You can still pick them up with a normal click, and Restock still fills them up. Favorites are saved for each world and server. Needs version 1.6.0 or newer on both the server and your client.
+Sort Inventory, Quick Stack and shift-click into a storage container leave these items alone. You can still pick them up with a normal click, and Restock still fills them up. An empty favorite slot shows a faded picture of the item that belongs there. Favorites are saved for each world and server. Needs version 1.6.0 or newer on both the server and your client.
 
 ## Auto-sort on close
 

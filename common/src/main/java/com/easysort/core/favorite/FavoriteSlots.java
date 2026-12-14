@@ -32,9 +32,9 @@ public final class FavoriteSlots {
 		return true;
 	}
 
-	/** Whether the slot has a favorite, present or not. */
-	public boolean hasFavorite(int slot) {
-		return itemIds.containsKey(slot);
+	/** The item that belongs in this slot, present or not. Null when the slot has no favorite. */
+	public String favoriteItemId(int slot) {
+		return itemIds.get(slot);
 	}
 
 	/** @param itemId what the slot holds now, or null when it is empty */

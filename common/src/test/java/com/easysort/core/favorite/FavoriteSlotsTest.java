@@ -7,7 +7,9 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class FavoriteSlotsTest {
@@ -24,7 +26,7 @@ class FavoriteSlotsTest {
 		assertFalse(favorites.isProtected(5, DIRT));
 		assertFalse(favorites.isProtected(5, null));
 		assertFalse(favorites.isProtected(6, SWORD));
-		assertTrue(favorites.hasFavorite(5));
+		assertEquals(SWORD, favorites.favoriteItemId(5));
 	}
 
 	@Test
@@ -59,7 +61,7 @@ class FavoriteSlotsTest {
 		FavoriteStore loaded = new FavoriteStore(file);
 		assertTrue(loaded.forWorld("world:A").isProtected(5, SWORD));
 		assertTrue(loaded.forWorld("server:b").isProtected(0, DIRT));
-		assertFalse(loaded.forWorld("world:A").hasFavorite(0));
+		assertNull(loaded.forWorld("world:A").favoriteItemId(0));
 		assertTrue(loaded.forWorld("world:C").isEmpty());
 	}
 

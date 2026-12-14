@@ -185,9 +185,14 @@ public abstract class AbstractContainerScreenMixin extends Screen implements Fav
 		}
 	}
 
+	@Inject(method = "extractSlots", at = @At("HEAD"))
+	private void easysort$extractFavoriteBackgrounds(GuiGraphicsExtractor graphics, int mouseX, int mouseY, CallbackInfo ci) {
+		ClientFavorites.extractBackgrounds(graphics, this, this.menu, easysort$isFavoriteMode());
+	}
+
 	@Inject(method = "extractSlots", at = @At("TAIL"))
-	private void easysort$extractFavoriteMarkers(GuiGraphicsExtractor graphics, int mouseX, int mouseY, CallbackInfo ci) {
-		ClientFavorites.extractMarkers(graphics, this, this.menu, easysort$isFavoriteMode());
+	private void easysort$extractFavoriteStars(GuiGraphicsExtractor graphics, int mouseX, int mouseY, CallbackInfo ci) {
+		ClientFavorites.extractStars(graphics, this, this.menu, easysort$isFavoriteMode());
 	}
 
 	private MiniButton easysort$button(EasySortAction action, int indexFromRight, int buttonY) {

@@ -2,6 +2,7 @@ package com.easysort.platform.common;
 
 import com.easysort.core.favorite.FavoriteSlots;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -20,6 +21,11 @@ public final class PlayerFavorites {
 	/** Null for an empty stack. */
 	public static String itemId(ItemStack stack) {
 		return stack.isEmpty() ? null : BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
+	}
+
+	/** The opposite of {@link #itemId}. Empty when the item no longer exists, e.g. its mod was removed. */
+	public static ItemStack itemStack(String itemId) {
+		return new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.tryParse(itemId)));
 	}
 
 	/** The slots that hold their favorite right now, one bit per inventory slot. */
