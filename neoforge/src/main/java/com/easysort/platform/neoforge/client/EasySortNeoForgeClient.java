@@ -1,19 +1,20 @@
 package com.easysort.platform.neoforge.client;
 
-import com.easysort.platform.common.MenuContainers;
+import com.easysort.core.action.EasySortAction;
 import com.easysort.platform.neoforge.EasySortNeoForge;
 import com.easysort.platform.neoforge.client.config.EasySortClientConfig;
-import com.easysort.platform.neoforge.network.SortContainerPayload;
-import com.easysort.platform.neoforge.network.SortPlayerInventoryPayload;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
-import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.common.NeoForge;
 import org.lwjgl.glfw.GLFW;
+
+import java.util.EnumMap;
+import java.util.Map;
 
 /**
  * Client-only setup. Only ever touched from a Dist.CLIENT-gated branch in
@@ -25,8 +26,9 @@ public final class EasySortNeoForgeClient {
 	private static final KeyMapping.Category CATEGORY =
 			new KeyMapping.Category(Identifier.fromNamespaceAndPath(EasySortNeoForge.MOD_ID, "easy_sort"));
 
-	private static KeyMapping sortInventoryKey;
-	private static KeyMapping sortContainerKey;
+	// All unbound by default, so the mod never takes a key the player already
+	// uses. Players pick their own under Controls > Key Binds > Easy Sort.
+	private static final Map<EasySortAction, KeyMapping> KEYS = new EnumMap<>(EasySortAction.class);
 
 	private EasySortNeoForgeClient() {
 	}
@@ -38,16 +40,14 @@ public final class EasySortNeoForgeClient {
 	}
 
 	private static void registerKeyMappings(RegisterKeyMappingsEvent event) {
-		sortInventoryKey = new KeyMapping("key.easy-sort.sort_inventory", GLFW.GLFW_KEY_R, CATEGORY);
-		event.register(sortInventoryKey);
-
-		// Unbound by default - "S" is movement, and there's no other obviously
-		// safe default key for "sort the container I'm looking at".
-		sortContainerKey = new KeyMapping("key.easy-sort.sort_container", GLFW.GLFW_KEY_UNKNOWN, CATEGORY);
-		event.register(sortContainerKey);
+		for (EasySortAction action : EasySortAction.values()) {
+			KeyMapping key = new KeyMapping(action.keyTranslationKey(), GLFW.GLFW_KEY_UNKNOWN, CATEGORY);
+			KEYS.put(action, key);
+			event.register(key);
+		}
 	}
 
-	// Both only fire while a container-type screen is open, matching where the
+	// These only fire while a container-type screen is open, matching where the
 	// in-screen sort buttons live - not a fully global hotkey (yet).
 	//
 	// KeyMapping.consumeClick() (the previous approach here) is backed by
@@ -60,12 +60,13 @@ public final class EasySortNeoForgeClient {
 		if (!(event.getScreen() instanceof AbstractContainerScreen<?> containerScreen)) {
 			return;
 		}
-		if (sortInventoryKey.matches(event.getKeyEvent())) {
-			ClientPacketDistributor.sendToServer(new SortPlayerInventoryPayload(EasySortClientConfig.getPrimarySortKey()));
-		}
-		if (sortContainerKey.matches(event.getKeyEvent()) && MenuContainers.isSupported(containerScreen.getMenu())) {
-			ClientPacketDistributor.sendToServer(new SortContainerPayload(containerScreen.getMenu().containerId,
-					EasySortClientConfig.getPrimarySortKey()));
-		}
+		// isActiveAndMatches, not matches: NeoForge lets players bind Ctrl/Shift/Alt
+		// combinations, and matches() ignores that part.
+		InputConstants.Key pressed = InputConstants.getKey(event.getKeyEvent());
+		KEYS.forEach((action, key) -> {
+			if (key.isActiveAndMatches(pressed) && ClientActions.isAvailable(action, containerScreen.getMenu())) {
+				ClientActions.perform(action, containerScreen, containerScreen.getMenu());
+			}
+		});
 	}
 }

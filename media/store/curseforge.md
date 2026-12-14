@@ -12,24 +12,23 @@ Easy Sort is a small, vanilla-feel sorting mod for **Fabric** and **NeoForge**. 
 
 | Button | Name | What it does |
 |---|---|---|
-| **S** | Sort | Sorts the open container and merges partial stacks |
-| **I** | Sort Inventory | Sorts your 27 main inventory slots. Your hotbar, armor and offhand are never touched |
-| **Q** | Quick Stack | Moves items from your inventory and hotbar into the container, but only items the container already has |
-| **R** | Restock | Fills up the partial stacks you carry, using items from the container. It never gives you new item types |
-| **G** | Settings | Choose what to sort by: mod, item ID, count or name |
+| `=` in the title row | Sort | Sorts the open container and merges partial stacks |
+| `=` next to "Inventory" | Sort Inventory | Sorts your 27 main inventory slots. Your hotbar, armor and offhand are never touched |
+| Up arrow | Quick Stack | Moves items from your inventory and hotbar into the container, but only items the container already has |
+| Down arrow | Restock | Fills up the partial stacks you carry, using items from the container. It never gives you new item types |
+| Gear | Settings | Choose what to sort by: mod, item ID, count or name |
 
-**Works with:** chests, double chests, trapped chests, barrels, ender chests, placed shulker boxes, and minecarts with chests. The **I** button is on every screen that shows your inventory.
+**Works with:** chests, double chests, trapped chests, barrels, ender chests, placed shulker boxes, and minecarts with chests. The Sort Inventory button is on every screen that shows your inventory.
 
 Your sort setting is saved on your own computer, so it follows you to every world and server.
 
 ## Hotkeys
 
-The letters above are button labels, not keys. The hotkeys work while an inventory or container screen is open:
+Every button also has its own key: Sort Container, Sort Inventory, Quick Stack, Restock and Sort Settings. **No key is set at the start**, so Easy Sort never takes a key you already use.
 
-- **Sort Inventory:** `R` by default
-- **Sort Container:** not set by default
+Choose your keys in **Options > Controls > Key Binds > Easy Sort**. They work while an inventory or container screen is open.
 
-Change them in **Options > Controls > Key Binds > Easy Sort**.
+Versions before 1.5.0 show letters (S, I, Q, R, G) on the buttons and only have keys for the two sort actions.
 
 ## Installation
 

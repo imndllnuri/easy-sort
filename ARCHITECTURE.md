@@ -15,6 +15,7 @@ easy-sort/
 ├── common/                    // Gradle module - no loader imports; net.minecraft.* only in platform.common
 │   └── com.easysort
 │       ├── core/                // SortEngine, TransferEngine, SortConfig, SortableItem, ...
+│       │   ├── action/            // the five actions: icon, button and key names
 │       │   ├── sort/
 │       │   ├── transfer/          // quick-stack / restock
 │       │   ├── config/

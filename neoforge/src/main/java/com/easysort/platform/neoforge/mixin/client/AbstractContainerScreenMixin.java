@@ -1,13 +1,9 @@
 package com.easysort.platform.neoforge.mixin.client;
 
+import com.easysort.core.action.EasySortAction;
 import com.easysort.platform.common.MenuContainers;
-import com.easysort.platform.neoforge.client.config.EasySortClientConfig;
-import com.easysort.platform.neoforge.client.screen.EasySortConfigScreen;
+import com.easysort.platform.neoforge.client.ClientActions;
 import com.easysort.platform.neoforge.client.widget.MiniButton;
-import com.easysort.platform.neoforge.network.QuickStackPayload;
-import com.easysort.platform.neoforge.network.RestockPayload;
-import com.easysort.platform.neoforge.network.SortContainerPayload;
-import com.easysort.platform.neoforge.network.SortPlayerInventoryPayload;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
@@ -16,7 +12,6 @@ import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.CreativeModeTab;
-import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -33,7 +28,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * this is one of the few mixins the project needs - see ARCHITECTURE.md.
  *
  * Mirrors the Fabric platform's AbstractContainerScreenMixin exactly in
- * intent; the "I" button's Creative-tab visibility is re-checked via a
+ * intent; the sort-inventory button's Creative-tab visibility is re-checked via a
  * second inject at extractRenderState() HEAD (scoped to this screen instance,
  * no global listener/leak) instead of Fabric API's per-screen
  * ScreenEvents.beforeExtract, since AbstractWidget.extractRenderState()
@@ -84,9 +79,7 @@ public abstract class AbstractContainerScreenMixin extends Screen {
 		// does - so on shulker boxes that field is stale by a pixel.
 		int inventoryLabelY = this.imageHeight - 94;
 		int inventoryButtonY = this.topPos + inventoryLabelY - (BUTTON_SIZE - 8) / 2 - 1;
-		easysort$inventoryButton = easysort$button("I", "easy-sort.button.sort_inventory", 0, inventoryButtonY,
-				true, () -> ClientPacketDistributor.sendToServer(
-						new SortPlayerInventoryPayload(EasySortClientConfig.getPrimarySortKey())));
+		easysort$inventoryButton = easysort$button(EasySortAction.SORT_INVENTORY, 0, inventoryButtonY);
 		this.addRenderableWidget(easysort$inventoryButton);
 
 		if (!MenuContainers.isSupported(this.menu)) {
@@ -97,17 +90,12 @@ public abstract class AbstractContainerScreenMixin extends Screen {
 		// matching the compact inline-with-title reference style.
 		int buttonY = this.topPos + this.titleLabelY - (BUTTON_SIZE - 8) / 2 - 1;
 
-		// Left-to-right reading order: S, Q, R, G (indexFromRight counts from
-		// the right edge, so the rightmost button - G - is index 0).
-		this.addRenderableWidget(easysort$button("G", "easy-sort.button.settings", 0, buttonY, true,
-				() -> this.minecraft.setScreen(new EasySortConfigScreen((Screen) (Object) this))));
-		this.addRenderableWidget(easysort$button("R", "easy-sort.button.restock", 1, buttonY, true,
-				() -> ClientPacketDistributor.sendToServer(new RestockPayload(this.menu.containerId))));
-		this.addRenderableWidget(easysort$button("Q", "easy-sort.button.quick_stack", 2, buttonY, true,
-				() -> ClientPacketDistributor.sendToServer(new QuickStackPayload(this.menu.containerId))));
-		this.addRenderableWidget(easysort$button("S", "easy-sort.button.sort", 3, buttonY, true,
-				() -> ClientPacketDistributor.sendToServer(new SortContainerPayload(this.menu.containerId,
-						EasySortClientConfig.getPrimarySortKey()))));
+		// Left-to-right reading order: sort, quick stack, restock, settings
+		// (indexFromRight counts from the right edge, so settings is index 0).
+		this.addRenderableWidget(easysort$button(EasySortAction.SETTINGS, 0, buttonY));
+		this.addRenderableWidget(easysort$button(EasySortAction.RESTOCK, 1, buttonY));
+		this.addRenderableWidget(easysort$button(EasySortAction.QUICK_STACK, 2, buttonY));
+		this.addRenderableWidget(easysort$button(EasySortAction.SORT_CONTAINER, 3, buttonY));
 	}
 
 	// CreativeModeInventoryScreen reuses this same screen/widgets across all
@@ -122,12 +110,11 @@ public abstract class AbstractContainerScreenMixin extends Screen {
 				|| CreativeModeInventoryScreenAccessor.easysort$getSelectedTab().getType() == CreativeModeTab.Type.INVENTORY;
 	}
 
-	private MiniButton easysort$button(String glyph, String tooltipKey, int indexFromRight, int buttonY,
-			boolean enabled, Runnable onPress) {
-		MiniButton button = new MiniButton(easysort$buttonX(indexFromRight), buttonY, BUTTON_SIZE,
-				Component.literal(glyph), onPress);
-		button.setTooltip(Tooltip.create(Component.translatable(tooltipKey)));
-		button.active = enabled;
+	private MiniButton easysort$button(EasySortAction action, int indexFromRight, int buttonY) {
+		Component label = Component.translatable(action.buttonTranslationKey());
+		MiniButton button = new MiniButton(easysort$buttonX(indexFromRight), buttonY, BUTTON_SIZE, action.icon(), label,
+				() -> ClientActions.perform(action, this, this.menu));
+		button.setTooltip(Tooltip.create(label));
 		return button;
 	}
 

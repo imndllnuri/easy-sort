@@ -3,26 +3,27 @@
 A lightweight, vanilla-feel inventory and chest sorting mod for Minecraft,
 for both Fabric and NeoForge.
 
-One hotkey sorts a container using a stable, configurable ordering and merges
+One click sorts a container using a stable, configurable ordering and merges
 partial stacks — no inventory-management suite bloat, no forced GUI overhaul.
 
 ## Features
 
-- **Sort** ("S") any chest-type container — chest, double chest, barrel,
-  trapped chest, ender chest, minecart with chest, and shulker box
-- **Sort your inventory** ("I", on any container screen, plus a rebindable
-  hotkey) — only ever touches your 27 main storage slots, never your hotbar,
-  equipped armor or your offhand item
-- **Quick Stack** ("Q") — moves everything in your inventory that the open
+- **Sort** (`=` in the container's title row) any chest-type container — chest,
+  double chest, barrel, trapped chest, ender chest, minecart with chest, and
+  shulker box
+- **Sort your inventory** (`=` next to "Inventory", on any container screen) —
+  only ever touches your 27 main storage slots, never your hotbar, equipped
+  armor or your offhand item
+- **Quick Stack** (up arrow) — moves everything in your inventory that the open
   container already has into it
-- **Restock** ("R") — tops up your existing partial stacks from the open
+- **Restock** (down arrow) — tops up your existing partial stacks from the open
   container, without handing you item types you weren't already carrying
-- **Settings** ("G") — choose your sort order (mod / item ID / count / name);
+- **Settings** (gear) — choose your sort order (mod / item ID / count / name);
   persisted per-player, follows you across servers
 
-The letters in quotes are the labels of the small on-screen buttons. The
-hotkeys are separate and rebindable under Controls > Key Binds > Easy Sort:
-"Sort Inventory" (default `R`) and "Sort Container" (unbound by default).
+Every button also has its own key binding under Controls > Key Binds > Easy
+Sort. All of them start unbound, so the mod never takes a key you already use.
+They work while a container or inventory screen is open.
 
 ## Status
 
