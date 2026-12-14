@@ -11,9 +11,7 @@ import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 /**
  * Bridges a live vanilla {@link Container} to {@code core.sort}/{@code core.transfer}
@@ -38,12 +36,12 @@ public final class ContainerAdapter {
 	 * main inventory grid.
 	 */
 	public static void sort(Container container, int fromSlot, int toSlotExclusive, SortConfig config) {
-		Map<VariantKey, ItemStack> templates = new HashMap<>();
-		List<SortableItem> slots = toSortableItems(container, fromSlot, toSlotExclusive, templates);
+		Variants variants = new Variants();
+		List<SortableItem> slots = toSortableItems(container, fromSlot, toSlotExclusive, variants);
 
 		SortResult result = SortEngine.sort(slots, config);
 
-		writeBack(container, fromSlot, toSlotExclusive, result.items(), templates);
+		writeBack(container, fromSlot, toSlotExclusive, result.items(), variants);
 	}
 
 	/**
@@ -54,14 +52,14 @@ public final class ContainerAdapter {
 	 * @return how many items moved
 	 */
 	public static int quickStack(Container source, int sourceFrom, int sourceToExclusive, Container destination) {
-		Map<VariantKey, ItemStack> templates = new HashMap<>();
-		List<SortableItem> sourceItems = toSortableItems(source, sourceFrom, sourceToExclusive, templates);
-		List<SortableItem> destinationItems = toSortableItems(destination, 0, destination.getContainerSize(), templates);
+		Variants variants = new Variants();
+		List<SortableItem> sourceItems = toSortableItems(source, sourceFrom, sourceToExclusive, variants);
+		List<SortableItem> destinationItems = toSortableItems(destination, 0, destination.getContainerSize(), variants);
 
 		TransferResult result = TransferEngine.quickStack(sourceItems, destinationItems);
 
-		writeBack(source, sourceFrom, sourceToExclusive, result.source(), templates);
-		writeBack(destination, 0, destination.getContainerSize(), result.destination(), templates);
+		writeBack(source, sourceFrom, sourceToExclusive, result.source(), variants);
+		writeBack(destination, 0, destination.getContainerSize(), result.destination(), variants);
 		return result.itemsMoved();
 	}
 
@@ -73,19 +71,19 @@ public final class ContainerAdapter {
 	 * @return how many items moved
 	 */
 	public static int restock(Container source, Container destination, int destinationFrom, int destinationToExclusive) {
-		Map<VariantKey, ItemStack> templates = new HashMap<>();
-		List<SortableItem> sourceItems = toSortableItems(source, 0, source.getContainerSize(), templates);
-		List<SortableItem> destinationItems = toSortableItems(destination, destinationFrom, destinationToExclusive, templates);
+		Variants variants = new Variants();
+		List<SortableItem> sourceItems = toSortableItems(source, 0, source.getContainerSize(), variants);
+		List<SortableItem> destinationItems = toSortableItems(destination, destinationFrom, destinationToExclusive, variants);
 
 		TransferResult result = TransferEngine.restock(sourceItems, destinationItems);
 
-		writeBack(source, 0, source.getContainerSize(), result.source(), templates);
-		writeBack(destination, destinationFrom, destinationToExclusive, result.destination(), templates);
+		writeBack(source, 0, source.getContainerSize(), result.source(), variants);
+		writeBack(destination, destinationFrom, destinationToExclusive, result.destination(), variants);
 		return result.itemsMoved();
 	}
 
 	private static List<SortableItem> toSortableItems(Container container, int fromSlot, int toSlotExclusive,
-			Map<VariantKey, ItemStack> templates) {
+			Variants variants) {
 		List<SortableItem> slots = new ArrayList<>(toSlotExclusive - fromSlot);
 		for (int i = fromSlot; i < toSlotExclusive; i++) {
 			ItemStack stack = container.getItem(i);
@@ -94,8 +92,7 @@ public final class ContainerAdapter {
 				continue;
 			}
 			String itemId = BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
-			long variantKey = stack.getComponents().hashCode();
-			templates.putIfAbsent(new VariantKey(itemId, variantKey), stack);
+			long variantKey = variants.keyOf(stack);
 			slots.add(new SortableItem(itemId, stack.getHoverName().getString(), stack.getCount(),
 					container.getMaxStackSize(stack), i - fromSlot, variantKey));
 		}
@@ -103,7 +100,7 @@ public final class ContainerAdapter {
 	}
 
 	private static void writeBack(Container container, int fromSlot, int toSlotExclusive, List<SortableItem> items,
-			Map<VariantKey, ItemStack> templates) {
+			Variants variants) {
 		int rangeSize = toSlotExclusive - fromSlot;
 		for (int i = 0; i < rangeSize; i++) {
 			int slotIndex = fromSlot + i;
@@ -111,13 +108,35 @@ public final class ContainerAdapter {
 			if (item == null) {
 				container.setItem(slotIndex, ItemStack.EMPTY);
 			} else {
-				ItemStack template = templates.get(new VariantKey(item.itemId(), item.variantKey()));
-				container.setItem(slotIndex, template.copyWithCount(item.count()));
+				container.setItem(slotIndex, variants.templateOf(item.variantKey()).copyWithCount(item.count()));
 			}
 		}
 		container.setChanged();
 	}
 
-	private record VariantKey(String itemId, long variantKey) {
+	/**
+	 * Hands out one key per distinct item + components, by real equality. Never
+	 * use a hash as the key: different components can share one (names "Aa" and
+	 * "BB" do), and writeBack would then overwrite one item with a copy of the
+	 * other. Keys only mean something within one instance, so a transfer must
+	 * share a single instance between its source and destination.
+	 */
+	private static final class Variants {
+		private final List<ItemStack> templates = new ArrayList<>();
+
+		// Linear scan is fine: bounded by the slot count of two containers.
+		long keyOf(ItemStack stack) {
+			for (int i = 0; i < templates.size(); i++) {
+				if (ItemStack.isSameItemSameComponents(templates.get(i), stack)) {
+					return i;
+				}
+			}
+			templates.add(stack);
+			return templates.size() - 1;
+		}
+
+		ItemStack templateOf(long key) {
+			return templates.get((int) key);
+		}
 	}
 }
