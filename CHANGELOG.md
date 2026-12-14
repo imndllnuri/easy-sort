@@ -14,7 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   Minecraft 26.3 replaced GLFW with SDL for input; the key bindings use Minecraft's
   own `InputConstants` instead of GLFW constants. NeoForge also picks up the
   `Minecraft.setScreen` -> `setScreenAndShow` rename that Fabric already had since
-  1.4.0.
+  1.4.0, and the new `iconFile` setting, since the old one shows a warning screen
+  at every start.
 - Build tooling: Gradle 9.8.2 (Fabric Loom 1.19 needs 9.8 or newer), Fabric Loom
   1.19.7, ModDevGradle 2.0.150, Fabric Loader 0.20.1. Gradle itself now has to run
   on Java 25.
