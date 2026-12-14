@@ -35,7 +35,7 @@ They work while a container or inventory screen is open.
 
 ## Status
 
-Stable (`1.6.0`). MVP and all post-MVP-so-far features (Restock, Quick
+Stable (`1.7.0`). MVP and all post-MVP-so-far features (Restock, Quick
 Stack, shulker boxes) are complete on both Fabric and NeoForge; see
 [ROADMAP.md](ROADMAP.md) for what's shipped and what's next.
 

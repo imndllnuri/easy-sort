@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-14
+
 ### Changed
 
 - Ported both loaders to Minecraft 26.3 (Fabric API `0.169.4+26.3`, NeoForge
