@@ -20,6 +20,8 @@ partial stacks — no inventory-management suite bloat, no forced GUI overhaul.
   container, without handing you item types you weren't already carrying
 - **Settings** (gear) — choose your sort order (mod / item ID / count / name);
   persisted per-player, follows you across servers
+- **Auto-sort on close** (off by default, in Settings) — sorts a container each
+  time you close it, never while it is open or when hoppers move items
 
 Every button also has its own key binding under Controls > Key Binds > Easy
 Sort. All of them start unbound, so the mod never takes a key you already use.

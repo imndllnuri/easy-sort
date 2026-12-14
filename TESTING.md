@@ -42,5 +42,6 @@ Run before every tagged release, on every platform being released
 - [ ] Singleplayer: sort player inventory, verify stable/idempotent ordering
 - [ ] Singleplayer: sort a chest and a double chest
 - [ ] Dedicated server: same checks with two connected clients
+- [ ] Auto-sort on close: off leaves a closed chest alone, on sorts it
 - [ ] Config: change sort order, restart client, verify it persisted
 - [ ] Config: corrupt/delete config file, verify the game doesn't crash on load

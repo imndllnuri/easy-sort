@@ -72,9 +72,9 @@ class of desync/dupe bugs this design avoids.
 
 - `core/config`: plain data classes - `SortConfig` (an ordered list of `SortKey`s).
 - Each platform has a small `EasySortClientConfig` that reads/writes the player's
-  one preference (the primary sort key) as JSON with Gson, in `config/easy-sort.json`
+  preferences (the primary sort key and auto-sort on close) as JSON with Gson, in `config/easy-sort.json`
   (with a `configVersion` field for future migrations), and a plain vanilla `Screen`
-  with one cycle button. No config-screen library is used. The key is sent with
+  with one button per preference. No config-screen library is used. The sort key is sent with
   each sort request, so it follows the player across servers. These client classes
   are near-identical on both loaders (see the duplication note under Module & package
   structure).
@@ -88,6 +88,10 @@ Fabric via `PayloadTypeRegistry`/`ServerPlayNetworking`, NeoForge via
 `RegisterPayloadHandlersEvent`/`PayloadRegistrar` (which runs handlers on the main
 thread by default - no manual `context.server().execute()` needed there, unlike
 Fabric's handler).
+
+Auto-sort on close has no packet of its own: the client sends the normal sort request
+just before vanilla's close packet. Both loaders handle custom payloads in the same
+queue as vanilla packets, so the sort always runs while the container is still open.
 
 ## Events, registries, mixins
 

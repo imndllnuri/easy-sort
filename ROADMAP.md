@@ -36,7 +36,9 @@
 - [ ] Bundles (data-component sort, not slot sort)
 - [ ] Locked / ignored slots
 - [ ] Favorites
-- [ ] Opt-in auto-sort on container close / interval
+- [x] Opt-in auto-sort on container close: a switch in the settings screen, off
+      by default. Only when the player closes the container themselves.
+- [ ] Opt-in auto-sort on an interval
 
 ## v2 / stretch
 

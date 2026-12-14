@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- Auto-sort on close: a new switch in the settings screen (gear button), off by
+  default. When on, every supported container is sorted each time you close it
+  yourself - not while it is open, and not when hoppers move items. It uses the
+  normal sort request, so servers do not need to update for it.
+
 ## [1.5.0] - 2026-12-14
 
 ### Added

@@ -34,4 +34,15 @@ public final class ClientActions {
 					new SortPlayerInventoryPayload(EasySortClientConfig.getPrimarySortKey()));
 		}
 	}
+
+	/**
+	 * Called when the player closes a container screen, before the close packet is
+	 * sent: the server only sorts a container that is still open. Nothing else
+	 * (hoppers, other players, opening a chest) ever gets here.
+	 */
+	public static void onContainerClosing(Screen screen, AbstractContainerMenu menu) {
+		if (EasySortClientConfig.isAutoSortOnClose() && MenuContainers.isSupported(menu)) {
+			perform(EasySortAction.SORT_CONTAINER, screen, menu);
+		}
+	}
 }
