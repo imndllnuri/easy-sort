@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-14
+
 ### Added
 
 - Key bindings for every button: Quick Stack, Restock and Sort Settings join
@@ -26,10 +28,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   such check - a spectator could take items out of a chest with Restock.
   Now all four handlers refuse requests from spectators.
 - **Fabric:** typing a bound letter in the anvil rename box or the creative
-  search box also triggered its action ("r" sorted the inventory by default). Fabric's
-  `afterKeyPress` fires even when the screen already used the key; NeoForge's
-  event does not, so NeoForge was never affected. The hotkeys are now ignored
-  while an editable text box has focus.
+  search box also triggered its action ("r" sorted the inventory by default).
+  Fabric's `afterKeyPress` fires even when the screen already used the key;
+  NeoForge's event does not, so NeoForge was never affected. The hotkeys are
+  now ignored while an editable text box has focus.
 - **NeoForge:** a key bound together with Ctrl, Shift or Alt also fired without
   that extra key being held.
 - Building from a fresh checkout failed with "Toolchain download

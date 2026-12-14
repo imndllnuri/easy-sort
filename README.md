@@ -27,7 +27,7 @@ They work while a container or inventory screen is open.
 
 ## Status
 
-Stable (`1.4.1`). MVP and all post-MVP-so-far features (Restock, Quick
+Stable (`1.5.0`). MVP and all post-MVP-so-far features (Restock, Quick
 Stack, shulker boxes) are complete on both Fabric and NeoForge; see
 [ROADMAP.md](ROADMAP.md) for what's shipped and what's next.
 
@@ -56,11 +56,11 @@ for the other to catch up.
 | 26.2 | Fabric | Release |
 | 26.2 | NeoForge | Not yet - a stable NeoForge build for 26.2 exists now, the port is pending |
 | 26.1.2 | NeoForge | Release |
-| 26.1, 26.1.1, 26.1.2 | Fabric | Frozen on [`mc/26.1.x-fabric`](https://github.com/imndllnuri/easy-sort/tree/mc/26.1.x-fabric) (last release: `v1.3.1`) |
-| 1.21.11 | Fabric | Frozen on [`mc/1.21.11`](https://github.com/imndllnuri/easy-sort/tree/mc/1.21.11) (last release: `v1.2.0`) |
-| 1.21.11 | NeoForge | Frozen on [`mc/1.21.11`](https://github.com/imndllnuri/easy-sort/tree/mc/1.21.11) (last release: `v1.2.0`) |
-| 1.21.10 | Fabric | Frozen on [`mc/1.21.x`](https://github.com/imndllnuri/easy-sort/tree/mc/1.21.x) (last release: `v1.1.0`) |
-| 1.21.10 | NeoForge | Frozen on [`mc/1.21.x`](https://github.com/imndllnuri/easy-sort/tree/mc/1.21.x) (last release: `v1.1.0`) |
+| 26.1, 26.1.1, 26.1.2 | Fabric | Frozen on [`mc/26.1.x-fabric`](https://github.com/imndllnuri/easy-sort/tree/mc/26.1.x-fabric) (last release: `v1.3.2`) |
+| 1.21.11 | Fabric | Frozen on [`mc/1.21.11`](https://github.com/imndllnuri/easy-sort/tree/mc/1.21.11) (last release: `v1.2.1`) |
+| 1.21.11 | NeoForge | Frozen on [`mc/1.21.11`](https://github.com/imndllnuri/easy-sort/tree/mc/1.21.11) (last release: `v1.2.1`) |
+| 1.21.10 | Fabric | Frozen on [`mc/1.21.x`](https://github.com/imndllnuri/easy-sort/tree/mc/1.21.x) (last release: `v1.1.1`) |
+| 1.21.10 | NeoForge | Frozen on [`mc/1.21.x`](https://github.com/imndllnuri/easy-sort/tree/mc/1.21.x) (last release: `v1.1.1`) |
 
 Forge support is not currently planned (see [ROADMAP.md](ROADMAP.md)).
 
