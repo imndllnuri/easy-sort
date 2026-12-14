@@ -4,7 +4,6 @@ import com.easysort.platform.common.MenuContainers;
 import com.easysort.platform.fabric.EasySort;
 import com.easysort.platform.fabric.client.config.EasySortClientConfig;
 import com.easysort.platform.fabric.network.SortContainerPayload;
-import com.easysort.platform.fabric.network.SortPlayerInventoryPayload;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -47,7 +46,7 @@ public final class EasySortClient implements ClientModInitializer {
 			}
 			ScreenKeyboardEvents.afterKeyPress(screen).register((s, keyEvent) -> {
 				if (SORT_INVENTORY_KEY.matches(keyEvent)) {
-					ClientPlayNetworking.send(new SortPlayerInventoryPayload(EasySortClientConfig.getPrimarySortKey()));
+					ClientInventorySort.perform(containerScreen);
 				}
 				if (SORT_CONTAINER_KEY.matches(keyEvent) && MenuContainers.isSupported(containerScreen.getMenu())) {
 					ClientPlayNetworking.send(new SortContainerPayload(containerScreen.getMenu().containerId,

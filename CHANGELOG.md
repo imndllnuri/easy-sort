@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.2.2] - 2026-12-14
+
+### Fixed
+
+- **Item duplication and loss in the creative inventory:** after Sort Inventory
+  in the creative inventory screen, taking an item from its new slot could leave a
+  copy behind, and an item held on the cursor was deleted. The creative inventory
+  is controlled by the client, which did not notice a sort done by the server. It
+  is now sorted by the client. Survival was never affected.
+
 ## [1.2.1] - 2026-12-14
 
 ### Fixed
