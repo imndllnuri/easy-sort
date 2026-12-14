@@ -1,10 +1,11 @@
 package com.easysort.platform.neoforge.server;
 
-import com.easysort.platform.common.ContainerAdapter;
+import com.easysort.core.favorite.FavoriteSlots;
 import com.easysort.platform.common.MenuContainers;
+import com.easysort.platform.common.PlayerInventoryActions;
 import com.easysort.platform.neoforge.network.RestockPayload;
+import com.easysort.platform.neoforge.network.RestockWithFavoritesPayload;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
@@ -14,19 +15,26 @@ public final class RestockServerHandler {
 	}
 
 	public static void handle(RestockPayload payload, IPayloadContext context) {
-		ServerPlayer player = (ServerPlayer) context.player();
+		handle((ServerPlayer) context.player(), payload.containerId(), new FavoriteSlots());
+	}
+
+	public static void handle(RestockWithFavoritesPayload payload, IPayloadContext context) {
+		handle((ServerPlayer) context.player(), payload.containerId(), payload.favorites());
+	}
+
+	private static void handle(ServerPlayer player, int containerId, FavoriteSlots favorites) {
 		if (!MenuContainers.canPlayerInteract(player)) {
 			return;
 		}
 		AbstractContainerMenu menu = player.containerMenu;
-		if (menu.containerId != payload.containerId()) {
+		if (menu.containerId != containerId) {
 			return;
 		}
 		if (!MenuContainers.isSupported(menu)) {
 			return;
 		}
 
-		ContainerAdapter.restock(MenuContainers.extractContainer(menu), player.getInventory(), 0, Inventory.INVENTORY_SIZE);
+		PlayerInventoryActions.restock(MenuContainers.extractContainer(menu), player.getInventory(), favorites);
 		menu.broadcastFullState();
 	}
 }

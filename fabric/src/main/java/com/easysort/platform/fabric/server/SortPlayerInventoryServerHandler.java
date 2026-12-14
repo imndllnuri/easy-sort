@@ -1,12 +1,13 @@
 package com.easysort.platform.fabric.server;
 
-import com.easysort.core.config.SortConfig;
-import com.easysort.platform.common.ContainerAdapter;
+import com.easysort.core.favorite.FavoriteSlots;
+import com.easysort.core.sort.SortKey;
 import com.easysort.platform.common.MenuContainers;
+import com.easysort.platform.common.PlayerInventoryActions;
 import com.easysort.platform.fabric.network.SortPlayerInventoryPayload;
+import com.easysort.platform.fabric.network.SortPlayerInventoryWithFavoritesPayload;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.player.Inventory;
 
 public final class SortPlayerInventoryServerHandler {
 
@@ -15,18 +16,16 @@ public final class SortPlayerInventoryServerHandler {
 
 	public static void register() {
 		ServerPlayNetworking.registerGlobalReceiver(SortPlayerInventoryPayload.TYPE, (payload, context) ->
-				context.server().execute(() -> handle(payload, context.player())));
+				context.server().execute(() -> handle(context.player(), payload.primarySortKey(), new FavoriteSlots())));
+		ServerPlayNetworking.registerGlobalReceiver(SortPlayerInventoryWithFavoritesPayload.TYPE, (payload, context) ->
+				context.server().execute(() -> handle(context.player(), payload.primarySortKey(), payload.favorites())));
 	}
 
-	private static void handle(SortPlayerInventoryPayload payload, ServerPlayer player) {
+	private static void handle(ServerPlayer player, SortKey primarySortKey, FavoriteSlots favorites) {
 		if (!MenuContainers.canPlayerInteract(player)) {
 			return;
 		}
-		// Sorts only the 27 main storage slots - never the hotbar (reordering
-		// it mid-use would be jarring/dangerous, e.g. moving your held tool)
-		// and never armor/offhand, which sit past index INVENTORY_SIZE.
-		ContainerAdapter.sort(player.getInventory(), Inventory.SELECTION_SIZE, Inventory.INVENTORY_SIZE,
-				SortConfig.withPrimary(payload.primarySortKey()));
+		PlayerInventoryActions.sort(player.getInventory(), primarySortKey, favorites);
 		player.containerMenu.broadcastFullState();
 	}
 }

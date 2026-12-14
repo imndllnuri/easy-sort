@@ -22,6 +22,12 @@ partial stacks — no inventory-management suite bloat, no forced GUI overhaul.
   persisted per-player, follows you across servers
 - **Auto-sort on close** (off by default, in Settings) — sorts a container each
   time you close it, never while it is open or when hoppers move items
+- **Favorite slots** (star) — turn it on and click the items that should stay
+  where they are. Sorting, Quick Stack and shift-click into a container leave
+  them alone; you can still pick them up by hand. Sorting your inventory puts a
+  misplaced favorite back into its slot and fills up its stack, and Restock also gets it from the container
+- **Favorite profiles** (number) — five separate favorite setups per world; click
+  for the next one, right-click for the previous one
 
 Every button also has its own key binding under Controls > Key Binds > Easy
 Sort. All of them start unbound, so the mod never takes a key you already use.

@@ -1,6 +1,9 @@
 {
 	"easy-sort.button.sort": "Sort this container",
 	"easy-sort.button.sort_inventory": "Sort your inventory",
+	"easy-sort.button.favorites": "Favorite slots: turn on, then click items that should stay in place",
+	"easy-sort.button.favorite_profile": "Favorite profile: click for the next one, right-click for the previous one",
+	"easy-sort.favorites.old_server": "Easy Sort: nothing was moved. This server needs Easy Sort 1.6.0 or newer to keep your favorite items in place.",
 	"easy-sort.button.settings": "Sort settings",
 	"easy-sort.button.restock": "Restock from this container",
 	"easy-sort.button.quick_stack": "Quick Stack into this container",
@@ -9,6 +12,8 @@
 	"key.easy-sort.quick_stack": "Quick Stack",
 	"key.easy-sort.restock": "Restock",
 	"key.easy-sort.settings": "Sort Settings",
+	"key.easy-sort.favorites": "Favorite Slots",
+	"key.easy-sort.next_favorite_profile": "Next Favorite Profile",
 	"key.category.easysort.easy_sort": "Easy Sort",
 	"easy-sort.config.title": "Easy Sort Settings",
 	"easy-sort.config.sort_by": "Sort by: %s",

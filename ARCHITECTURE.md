@@ -15,7 +15,8 @@ easy-sort/
 ├── common/                    // Gradle module - no loader imports; net.minecraft.* only in platform.common
 │   └── com.easysort
 │       ├── core/                // SortEngine, TransferEngine, SortConfig, SortableItem, ...
-│       │   ├── action/            // the five actions: icon, button and key names
+│       │   ├── action/            // the actions: icon, button and key names
+│       │   ├── favorite/          // favorite slots, profiles and their JSON file
 │       │   ├── sort/
 │       │   ├── transfer/          // quick-stack / restock
 │       │   ├── config/
@@ -64,6 +65,10 @@ inventory state:
 3. The server forces a full menu resync (`broadcastFullState()`) back to the
    client, since these mutations bypass the normal slot-click sync path.
 
+One exception: Sort Inventory in the creative inventory screen. Vanilla lets the client
+control that inventory, so the client sorts it and reports the changed slots like any
+other creative click. Sorting it on the server duplicated and deleted items.
+
 Singleplayer runs an internal server and goes through the exact same path — there is
 no separate client-only "just sort locally" shortcut, since that would reopen the
 class of desync/dupe bugs this design avoids.
@@ -92,6 +97,13 @@ Fabric's handler).
 Auto-sort on close has no packet of its own: the client sends the normal sort request
 just before vanilla's close packet. Both loaders handle custom payloads in the same
 queue as vanilla packets, so the sort always runs while the container is still open.
+
+Favorites live only on the client. The requests that involve them carry the profile in
+use (`...WithFavoritesPayload`). The server checks it against the real inventory to see
+what is in its slot and what is not, and never stores it.
+These are separate payloads on purpose: adding a field to an existing one would
+disconnect players whose server has another version. On NeoForge they are registered
+as optional for the same reason.
 
 ## Events, registries, mixins
 
