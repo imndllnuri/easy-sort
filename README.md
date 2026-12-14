@@ -25,7 +25,7 @@ partial stacks — no inventory-management suite bloat, no forced GUI overhaul.
 - **Favorite slots** (star) — turn it on and click the items that should stay
   where they are. Sorting, Quick Stack and shift-click into a container leave
   them alone; you can still pick them up by hand. Sorting your inventory puts a
-  misplaced favorite back into its slot, and Restock also gets it from the container
+  misplaced favorite back into its slot and fills up its stack, and Restock also gets it from the container
 - **Favorite profiles** (number) — five separate favorite setups per world; click
   for the next one, right-click for the previous one
 

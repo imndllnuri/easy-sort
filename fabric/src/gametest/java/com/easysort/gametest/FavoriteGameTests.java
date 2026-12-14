@@ -7,6 +7,7 @@ import com.easysort.platform.common.PlayerInventoryActions;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.Container;
@@ -42,10 +43,46 @@ public class FavoriteGameTests {
 		PlayerInventoryActions.sort(inventory, SortKey.ITEM_ID, new FavoriteSlots(Map.of(0, SWORD, 25, TORCH)));
 
 		expect(helper, inventory, 0, Items.DIAMOND_SWORD, 1);
-		expect(helper, inventory, 25, Items.TORCH, 20);
+		expect(helper, inventory, 25, Items.TORCH, 25);
 		expect(helper, inventory, 1, Items.APPLE, 1);
 		expect(helper, inventory, 9, Items.STONE, 3);
-		expect(helper, inventory, 10, Items.TORCH, 5);
+		helper.assertTrue(inventory.getItem(10).isEmpty(), Component.literal("the other torches must be in the favorite stack"));
+		helper.succeed();
+	}
+
+	@GameTest
+	public void sortFillsUpFavoriteStacksAndSortsTheRest(GameTestHelper helper) {
+		Inventory inventory = inventory(helper);
+		inventory.setItem(20, new ItemStack(Items.CHEST, 10));
+		inventory.setItem(30, new ItemStack(Items.CHEST, 25));
+		inventory.setItem(3, new ItemStack(Items.TORCH, 60));
+		inventory.setItem(15, new ItemStack(Items.TORCH, 10));
+		inventory.setItem(1, new ItemStack(Items.TORCH, 7));
+		FavoriteSlots favorites = new FavoriteSlots(Map.of(20, "minecraft:chest", 3, TORCH));
+
+		PlayerInventoryActions.sort(inventory, SortKey.ITEM_ID, favorites);
+
+		expect(helper, inventory, 20, Items.CHEST, 35);
+		expect(helper, inventory, 3, Items.TORCH, 64);
+		expect(helper, inventory, 9, Items.TORCH, 6);
+		// Not a favorite and in the hotbar: never touched.
+		expect(helper, inventory, 1, Items.TORCH, 7);
+		helper.succeed();
+	}
+
+	@GameTest
+	public void sortNeverMixesDifferentItemsIntoAFavoriteStack(GameTestHelper helper) {
+		Inventory inventory = inventory(helper);
+		ItemStack named = new ItemStack(Items.CHEST, 25);
+		named.set(DataComponents.CUSTOM_NAME, Component.literal("Loot"));
+		inventory.setItem(20, new ItemStack(Items.CHEST, 10));
+		inventory.setItem(30, named);
+
+		PlayerInventoryActions.sort(inventory, SortKey.ITEM_ID, new FavoriteSlots(Map.of(20, "minecraft:chest")));
+
+		expect(helper, inventory, 20, Items.CHEST, 10);
+		expect(helper, inventory, 9, Items.CHEST, 25);
+		helper.assertTrue(inventory.getItem(9).getHoverName().getString().equals("Loot"), Component.literal("the name must survive"));
 		helper.succeed();
 	}
 

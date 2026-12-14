@@ -34,7 +34,7 @@ Keep your sword, food or torches where you want them:
 
 Sort Inventory, Quick Stack and shift-click into a storage container leave these items alone. You can still pick them up with a normal click. An empty favorite slot shows a faded picture of the item that belongs there.
 
-**They find their way back.** Sort Inventory puts a favorite that is in the wrong place back into its slot. Restock also takes it out of the open container. If something else is in the slot, it moves to a free place in your inventory.
+**They find their way back.** Sort Inventory puts a favorite that is in the wrong place back into its slot, and adds more of the same item until the stack is full. Restock also takes it out of the open container. If something else is in the slot, it moves to a free place in your inventory.
 
 **Five profiles.** Use one for mining, one for building, one for fighting. The **number** button switches to the next one, and then one click on Sort Inventory moves your items into place.
 

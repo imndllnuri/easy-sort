@@ -16,13 +16,15 @@ public final class PlayerInventoryActions {
 	}
 
 	/**
-	 * Puts favorites into their slots, then sorts the other main storage slots. The
+	 * Puts favorites into their slots and fills them up, then sorts what is left in the
+	 * main storage. The
 	 * hotbar is never sorted (reordering it mid-use would be jarring/dangerous, e.g.
 	 * moving your held tool); only its favorite slots can change. Armor and offhand sit
 	 * past index INVENTORY_SIZE and are never touched.
 	 */
 	public static void sort(Inventory inventory, SortKey primarySortKey, FavoriteSlots favorites) {
 		placeFavorites(inventory, favorites);
+		fillFavorites(inventory, favorites);
 		ContainerAdapter.sort(inventory, Inventory.SELECTION_SIZE, Inventory.INVENTORY_SIZE,
 				PlayerFavorites.protectedSlots(favorites, inventory), SortConfig.withPrimary(primarySortKey));
 	}
@@ -68,6 +70,24 @@ public final class PlayerInventoryActions {
 		}
 	}
 
+	/** Adds loose stacks from the main storage to the favorite stacks they can merge with. */
+	private static void fillFavorites(Inventory inventory, FavoriteSlots favorites) {
+		for (int slot = 0; slot < Inventory.INVENTORY_SIZE; slot++) {
+			if (!isInPlace(inventory, favorites, slot)) {
+				continue;
+			}
+			for (int source = Inventory.SELECTION_SIZE; source < Inventory.INVENTORY_SIZE; source++) {
+				ItemStack favorite = inventory.getItem(slot);
+				ItemStack loose = inventory.getItem(source);
+				int moved = Math.min(loose.getCount(), inventory.getMaxStackSize(favorite) - favorite.getCount());
+				if (moved > 0 && !isInPlace(inventory, favorites, source) && ItemStack.isSameItemSameComponents(favorite, loose)) {
+					inventory.setItem(slot, favorite.copyWithCount(favorite.getCount() + moved));
+					inventory.setItem(source, loose.copyWithCount(loose.getCount() - moved));
+				}
+			}
+		}
+	}
+
 	/**
 	 * Whatever is in the way moves to a free main storage slot. Without a free one the
 	 * favorite stays in the container: the player's items never go in there unasked.
@@ -95,8 +115,11 @@ public final class PlayerInventoryActions {
 	}
 
 	private static boolean isMissing(Inventory inventory, FavoriteSlots favorites, int slot) {
-		return favorites.favoriteItemId(slot) != null
-				&& !favorites.isProtected(slot, PlayerFavorites.itemId(inventory.getItem(slot)));
+		return favorites.favoriteItemId(slot) != null && !isInPlace(inventory, favorites, slot);
+	}
+
+	private static boolean isInPlace(Inventory inventory, FavoriteSlots favorites, int slot) {
+		return favorites.isProtected(slot, PlayerFavorites.itemId(inventory.getItem(slot)));
 	}
 
 	/** @param favorites when given, stacks that already are in their favorite slot are skipped */
