@@ -23,9 +23,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - Favorites go back to their slots: Sort Inventory swaps a missing favorite from
   your main inventory into its slot, also in the hotbar (other hotbar slots are
   still never touched), and adds loose items of the same kind to a favorite stack
-  that is not full. Restock also puts favorites into their slots and then takes favorites you do not
-  have out of the container. What was in the slot moves to a free inventory slot;
-  without a free one, nothing moves.
+  that is not full. Restock also puts favorites into their slots, and then takes
+  favorites you do not have out of the container. What was in the slot moves to a
+  free inventory slot; without a free one, nothing moves.
 - Five favorite profiles per world and server. The number button next to the star
   switches to the next one, or to the previous one with a right-click. Saved in
   `config/easy-sort-favorites.json`.
