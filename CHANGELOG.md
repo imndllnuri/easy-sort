@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.3.2] - 2026-12-14
+
+### Fixed
+
+- **Item loss/duplication:** sort, quick-stack and restock could replace an
+  item with a copy of a different one of the same type. Items were told apart
+  by a hash of their components, and different components can share a hash -
+  e.g. two swords renamed "Aa" and "BB" became two "Aa" swords. Items are now
+  compared by their actual components. Affected both Fabric and NeoForge; the
+  fix is in `common/`.
+- **Both platforms:** spectators can no longer use Sort, Quick Stack or
+  Restock. Vanilla ignores every container click from a spectator (they may
+  open a chest to look, not touch), but Easy Sort's server handlers had no
+  such check - a spectator could take items out of a chest with Restock.
+  Now all four handlers refuse requests from spectators.
+
 ## [1.3.1] - 2026-07-13
 
 ### Fixed
