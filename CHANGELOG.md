@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- **Item loss/duplication:** sort, quick-stack and restock could replace an
+  item with a copy of a different one of the same type. Items were told apart
+  by a hash of their components, and different components can share a hash -
+  e.g. two swords renamed "Aa" and "BB" became two "Aa" swords. Items are now
+  compared by their actual components. Affected both Fabric and NeoForge; the
+  fix is in `common/`.
+
 ## [1.3.1] - 2026-07-13
 
 ### Fixed
