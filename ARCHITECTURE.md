@@ -65,6 +65,10 @@ inventory state:
 3. The server forces a full menu resync (`broadcastFullState()`) back to the
    client, since these mutations bypass the normal slot-click sync path.
 
+One exception: Sort Inventory in the creative inventory screen. Vanilla lets the client
+control that inventory, so the client sorts it and reports the changed slots like any
+other creative click. Sorting it on the server duplicated and deleted items.
+
 Singleplayer runs an internal server and goes through the exact same path — there is
 no separate client-only "just sort locally" shortcut, since that would reopen the
 class of desync/dupe bugs this design avoids.

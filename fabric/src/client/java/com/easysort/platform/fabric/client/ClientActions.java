@@ -2,6 +2,7 @@ package com.easysort.platform.fabric.client;
 
 import com.easysort.core.action.EasySortAction;
 import com.easysort.core.sort.SortKey;
+import com.easysort.platform.common.ContainerAdapter;
 import com.easysort.platform.common.FavoriteModeScreen;
 import com.easysort.platform.common.MenuContainers;
 import com.easysort.platform.fabric.client.config.EasySortClientConfig;
@@ -15,6 +16,8 @@ import com.easysort.platform.fabric.network.SortPlayerInventoryProtectedPayload;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -43,11 +46,28 @@ public final class ClientActions {
 			case SORT_INVENTORY -> {
 				long protectedSlots = ClientFavorites.protectedSlots();
 				SortKey sortKey = EasySortClientConfig.getPrimarySortKey();
+				if (screen instanceof CreativeModeInventoryScreen) {
+					sortCreativeInventory(sortKey, protectedSlots);
+					return;
+				}
 				sendKeepingFavorites(protectedSlots, new SortPlayerInventoryPayload(sortKey),
 						new SortPlayerInventoryProtectedPayload(sortKey, protectedSlots));
 			}
 			case FAVORITES -> ((FavoriteModeScreen) screen).easysort$toggleFavoriteMode();
 		}
+	}
+
+	/**
+	 * The creative inventory is controlled by the client: it tells the server what is
+	 * in a slot, but only for slots that changed since the last time it did. A sort by
+	 * the server goes unnoticed there, so taking an item from its new slot left a copy
+	 * behind on the server, and the item on the cursor, which the server does not know
+	 * about, was deleted. So sort here and report it like any other creative click.
+	 */
+	private static void sortCreativeInventory(SortKey sortKey, long protectedSlots) {
+		LocalPlayer player = Minecraft.getInstance().player;
+		ContainerAdapter.sortPlayerInventory(player.getInventory(), sortKey, protectedSlots);
+		player.inventoryMenu.broadcastChanges();
 	}
 
 	/**

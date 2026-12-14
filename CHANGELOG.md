@@ -23,6 +23,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   and server in `config/easy-sort-favorites.json`.
 - A key binding for favorite mode ("Favorite Slots"), unbound by default.
 
+### Fixed
+
+- **Item duplication and loss in the creative inventory:** after Sort Inventory
+  in the creative inventory screen, taking an item from its new slot could leave a
+  copy behind, and an item held on the cursor was deleted. The creative inventory
+  is controlled by the client, which did not notice a sort done by the server. It
+  is now sorted by the client. Affected every earlier version, only in creative.
+
 ### Compatibility
 
 - Favorite slots need this version on the server as well. With an older Easy Sort

@@ -1,6 +1,5 @@
 package com.easysort.platform.fabric.server;
 
-import com.easysort.core.config.SortConfig;
 import com.easysort.core.sort.SortKey;
 import com.easysort.platform.common.ContainerAdapter;
 import com.easysort.platform.common.MenuContainers;
@@ -8,7 +7,6 @@ import com.easysort.platform.fabric.network.SortPlayerInventoryPayload;
 import com.easysort.platform.fabric.network.SortPlayerInventoryProtectedPayload;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.player.Inventory;
 
 public final class SortPlayerInventoryServerHandler {
 
@@ -26,11 +24,7 @@ public final class SortPlayerInventoryServerHandler {
 		if (!MenuContainers.canPlayerInteract(player)) {
 			return;
 		}
-		// Sorts only the 27 main storage slots - never the hotbar (reordering
-		// it mid-use would be jarring/dangerous, e.g. moving your held tool)
-		// and never armor/offhand, which sit past index INVENTORY_SIZE.
-		ContainerAdapter.sort(player.getInventory(), Inventory.SELECTION_SIZE, Inventory.INVENTORY_SIZE,
-				protectedSlots, SortConfig.withPrimary(primarySortKey));
+		ContainerAdapter.sortPlayerInventory(player.getInventory(), primarySortKey, protectedSlots);
 		player.containerMenu.broadcastFullState();
 	}
 }
