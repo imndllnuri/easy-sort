@@ -1,5 +1,6 @@
 package com.easysort.platform.neoforge.mixin.client;
 
+import com.easysort.core.action.ButtonIcon;
 import com.easysort.core.action.EasySortAction;
 import com.easysort.platform.common.FavoriteModeScreen;
 import com.easysort.platform.common.MenuContainers;
@@ -76,6 +77,9 @@ public abstract class AbstractContainerScreenMixin extends Screen implements Fav
 	private MiniButton easysort$favoritesButton;
 
 	@Unique
+	private MiniButton easysort$profileButton;
+
+	@Unique
 	private boolean easysort$favoriteMode;
 
 	@Shadow
@@ -107,6 +111,10 @@ public abstract class AbstractContainerScreenMixin extends Screen implements Fav
 		easysort$favoritesButton = easysort$button(EasySortAction.FAVORITES, 1, inventoryButtonY);
 		easysort$favoritesButton.highlightWhile(this::easysort$isFavoriteMode);
 		this.addRenderableWidget(easysort$favoritesButton);
+		easysort$profileButton = easysort$button(EasySortAction.NEXT_FAVORITE_PROFILE, 2, inventoryButtonY);
+		easysort$profileButton.showIcon(() -> ButtonIcon.digit(ClientFavorites.profileNumber()));
+		easysort$profileButton.onRightClick(() -> ClientFavorites.switchProfile(-1));
+		this.addRenderableWidget(easysort$profileButton);
 
 		if (!MenuContainers.isSupported(this.menu)) {
 			return;
@@ -135,6 +143,7 @@ public abstract class AbstractContainerScreenMixin extends Screen implements Fav
 		easysort$inventoryButton.visible = !((Object) this instanceof CreativeModeInventoryScreen)
 				|| CreativeModeInventoryScreenAccessor.easysort$getSelectedTab().getType() == CreativeModeTab.Type.INVENTORY;
 		easysort$favoritesButton.visible = easysort$inventoryButton.visible;
+		easysort$profileButton.visible = easysort$inventoryButton.visible;
 	}
 
 	// Only runs when the player closes the screen (Esc or the inventory key). The

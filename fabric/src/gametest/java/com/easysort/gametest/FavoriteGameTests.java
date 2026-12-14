@@ -1,0 +1,187 @@
+package com.easysort.gametest;
+
+import com.easysort.core.favorite.FavoriteSlots;
+import com.easysort.core.sort.SortKey;
+import com.easysort.platform.common.FavoritesCodec;
+import com.easysort.platform.common.PlayerInventoryActions;
+import io.netty.buffer.ByteBuf;
+import io.netty.buffer.Unpooled;
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.Container;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
+
+/** Favorites finding their way back to their slots, in a real player inventory. */
+public class FavoriteGameTests {
+
+	private static final String SWORD = "minecraft:diamond_sword";
+	private static final String TORCH = "minecraft:torch";
+	private static final String DIRT = "minecraft:dirt";
+
+	@GameTest
+	public void sortPutsFavoritesIntoEmptyAndOccupiedSlots(GameTestHelper helper) {
+		Inventory inventory = inventory(helper);
+		inventory.setItem(9, new ItemStack(Items.DIAMOND_SWORD));
+		inventory.setItem(10, new ItemStack(Items.TORCH, 5));
+		inventory.setItem(11, new ItemStack(Items.TORCH, 20));
+		inventory.setItem(0, new ItemStack(Items.STONE, 3));
+		inventory.setItem(1, new ItemStack(Items.APPLE, 1));
+
+		// Hotbar slot 0 holds something else, main slot 25 is empty.
+		PlayerInventoryActions.sort(inventory, SortKey.ITEM_ID, new FavoriteSlots(Map.of(0, SWORD, 25, TORCH)));
+
+		expect(helper, inventory, 0, Items.DIAMOND_SWORD, 1);
+		expect(helper, inventory, 25, Items.TORCH, 20);
+		expect(helper, inventory, 1, Items.APPLE, 1);
+		expect(helper, inventory, 9, Items.STONE, 3);
+		expect(helper, inventory, 10, Items.TORCH, 5);
+		helper.succeed();
+	}
+
+	@GameTest
+	public void sortPutsFavoritesThatBlockEachOtherIntoPlace(GameTestHelper helper) {
+		Inventory inventory = inventory(helper);
+		inventory.setItem(0, new ItemStack(Items.DIRT, 2));
+		inventory.setItem(20, new ItemStack(Items.DIAMOND_SWORD));
+		inventory.setItem(30, new ItemStack(Items.TORCH, 4));
+
+		PlayerInventoryActions.sort(inventory, SortKey.ITEM_ID, new FavoriteSlots(Map.of(0, SWORD, 20, TORCH, 30, DIRT)));
+
+		expect(helper, inventory, 0, Items.DIAMOND_SWORD, 1);
+		expect(helper, inventory, 20, Items.TORCH, 4);
+		expect(helper, inventory, 30, Items.DIRT, 2);
+		helper.succeed();
+	}
+
+	@GameTest
+	public void sortNeverTakesAFavoriteOutOfItsSlotForAnother(GameTestHelper helper) {
+		Inventory inventory = inventory(helper);
+		inventory.setItem(20, new ItemStack(Items.DIAMOND_SWORD));
+		inventory.setItem(2, new ItemStack(Items.DIAMOND_SWORD));
+
+		// Slot 0 wants a sword too, but the only others are a favorite and in the hotbar.
+		PlayerInventoryActions.sort(inventory, SortKey.ITEM_ID, new FavoriteSlots(Map.of(0, SWORD, 20, SWORD)));
+
+		expect(helper, inventory, 20, Items.DIAMOND_SWORD, 1);
+		expect(helper, inventory, 2, Items.DIAMOND_SWORD, 1);
+		helper.assertTrue(inventory.getItem(0).isEmpty(), Component.literal("slot 0 must stay empty"));
+		helper.succeed();
+	}
+
+	@GameTest
+	public void restockTakesMissingFavoritesFromTheContainer(GameTestHelper helper) {
+		Inventory inventory = inventory(helper);
+		Container chest = new SimpleContainer(27);
+		chest.setItem(3, new ItemStack(Items.DIAMOND_SWORD));
+		chest.setItem(4, new ItemStack(Items.TORCH, 10));
+		chest.setItem(5, new ItemStack(Items.TORCH, 30));
+		inventory.setItem(0, new ItemStack(Items.STONE, 3));
+
+		PlayerInventoryActions.restock(chest, inventory, new FavoriteSlots(Map.of(0, SWORD, 25, TORCH)));
+
+		expect(helper, inventory, 0, Items.DIAMOND_SWORD, 1);
+		expect(helper, inventory, 25, Items.TORCH, 40);
+		expect(helper, inventory, 9, Items.STONE, 3);
+		helper.assertTrue(chest.isEmpty(), Component.literal("everything taken must be gone from the chest"));
+		helper.succeed();
+	}
+
+	@GameTest
+	public void restockLeavesTheFavoriteWhenThereIsNoRoomForWhatIsInItsSlot(GameTestHelper helper) {
+		Inventory inventory = inventory(helper);
+		for (int i = 0; i < Inventory.INVENTORY_SIZE; i++) {
+			inventory.setItem(i, new ItemStack(Items.STONE, 64));
+		}
+		Container chest = new SimpleContainer(27);
+		chest.setItem(3, new ItemStack(Items.DIAMOND_SWORD));
+
+		PlayerInventoryActions.restock(chest, inventory, new FavoriteSlots(Map.of(0, SWORD)));
+
+		expect(helper, inventory, 0, Items.STONE, 64);
+		expect(helper, chest, 3, Items.DIAMOND_SWORD, 1);
+		helper.succeed();
+	}
+
+	@GameTest
+	public void noActionEverCreatesOrLosesItems(GameTestHelper helper) {
+		Random random = new Random(42);
+		List<Item> items = List.of(Items.DIRT, Items.TORCH, Items.DIAMOND_SWORD, Items.STONE, Items.APPLE);
+		List<String> ids = List.of(DIRT, TORCH, SWORD, "minecraft:stone", "minecraft:apple");
+		for (int round = 0; round < 2000; round++) {
+			Inventory inventory = inventory(helper);
+			Container chest = new SimpleContainer(27);
+			fill(inventory, Inventory.INVENTORY_SIZE, items, random);
+			fill(chest, 27, items, random);
+			Map<Integer, String> favorites = new HashMap<>();
+			for (int i = random.nextInt(12); i > 0; i--) {
+				favorites.put(random.nextInt(Inventory.INVENTORY_SIZE), ids.get(random.nextInt(ids.size())));
+			}
+			FavoriteSlots slots = new FavoriteSlots(favorites);
+			Map<Item, Integer> before = count(inventory, chest);
+			for (int step = 0; step < 4; step++) {
+				switch (random.nextInt(3)) {
+					case 0 -> PlayerInventoryActions.sort(inventory, SortKey.ITEM_ID, slots);
+					case 1 -> PlayerInventoryActions.quickStack(inventory, chest, slots);
+					default -> PlayerInventoryActions.restock(chest, inventory, slots);
+				}
+				helper.assertTrue(before.equals(count(inventory, chest)),
+						Component.literal("items changed in round " + round + " with favorites " + favorites));
+			}
+		}
+		helper.succeed();
+	}
+
+	@GameTest
+	public void favoritesSurviveTheNetwork(GameTestHelper helper) {
+		ByteBuf buffer = Unpooled.buffer();
+		FavoritesCodec.CODEC.encode(buffer, new FavoriteSlots(Map.of(0, SWORD, 35, TORCH)));
+		helper.assertTrue(FavoritesCodec.CODEC.decode(buffer).asMap().equals(Map.of(0, SWORD, 35, TORCH)),
+				Component.literal("favorites must arrive unchanged"));
+		helper.succeed();
+	}
+
+	private static Inventory inventory(GameTestHelper helper) {
+		return helper.makeMockPlayer(GameType.SURVIVAL).getInventory();
+	}
+
+	private static void fill(Container container, int size, List<Item> items, Random random) {
+		int density = random.nextInt(4) + 1;
+		for (int i = 0; i < size; i++) {
+			if (random.nextInt(4) < density) {
+				ItemStack stack = new ItemStack(items.get(random.nextInt(items.size())));
+				stack.setCount(1 + random.nextInt(stack.getMaxStackSize()));
+				container.setItem(i, stack);
+			}
+		}
+	}
+
+	private static Map<Item, Integer> count(Container... containers) {
+		Map<Item, Integer> counts = new HashMap<>();
+		for (Container container : containers) {
+			for (int i = 0; i < container.getContainerSize(); i++) {
+				ItemStack stack = container.getItem(i);
+				if (!stack.isEmpty()) {
+					counts.merge(stack.getItem(), stack.getCount(), Integer::sum);
+				}
+			}
+		}
+		return counts;
+	}
+
+	private static void expect(GameTestHelper helper, Container container, int slot, Item item, int count) {
+		ItemStack stack = container.getItem(slot);
+		helper.assertTrue(stack.is(item) && stack.getCount() == count,
+				Component.literal("slot " + slot + ": expected " + count + " " + item + ", got " + stack));
+	}
+}

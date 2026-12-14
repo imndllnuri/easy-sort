@@ -1,11 +1,11 @@
 package com.easysort.platform.neoforge.server;
 
-import com.easysort.platform.common.ContainerAdapter;
+import com.easysort.core.favorite.FavoriteSlots;
 import com.easysort.platform.common.MenuContainers;
+import com.easysort.platform.common.PlayerInventoryActions;
 import com.easysort.platform.neoforge.network.QuickStackPayload;
-import com.easysort.platform.neoforge.network.QuickStackProtectedPayload;
+import com.easysort.platform.neoforge.network.QuickStackWithFavoritesPayload;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
@@ -15,14 +15,14 @@ public final class QuickStackServerHandler {
 	}
 
 	public static void handle(QuickStackPayload payload, IPayloadContext context) {
-		handle((ServerPlayer) context.player(), payload.containerId(), 0);
+		handle((ServerPlayer) context.player(), payload.containerId(), new FavoriteSlots());
 	}
 
-	public static void handle(QuickStackProtectedPayload payload, IPayloadContext context) {
-		handle((ServerPlayer) context.player(), payload.containerId(), payload.protectedSlots());
+	public static void handle(QuickStackWithFavoritesPayload payload, IPayloadContext context) {
+		handle((ServerPlayer) context.player(), payload.containerId(), payload.favorites());
 	}
 
-	private static void handle(ServerPlayer player, int containerId, long protectedSlots) {
+	private static void handle(ServerPlayer player, int containerId, FavoriteSlots favorites) {
 		if (!MenuContainers.canPlayerInteract(player)) {
 			return;
 		}
@@ -34,8 +34,7 @@ public final class QuickStackServerHandler {
 			return;
 		}
 
-		ContainerAdapter.quickStack(player.getInventory(), 0, Inventory.INVENTORY_SIZE, protectedSlots,
-				MenuContainers.extractContainer(menu));
+		PlayerInventoryActions.quickStack(player.getInventory(), MenuContainers.extractContainer(menu), favorites);
 		menu.broadcastFullState();
 	}
 }

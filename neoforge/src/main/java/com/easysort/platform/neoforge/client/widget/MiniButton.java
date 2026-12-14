@@ -1,13 +1,17 @@
 package com.easysort.platform.neoforge.client.widget;
 
 import com.easysort.core.action.ButtonIcon;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.InputWithModifiers;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.network.chat.Component;
 
 import java.util.function.BooleanSupplier;
+import java.util.function.Supplier;
 
 /**
  * A flat, text-height icon button meant to sit inline with a screen's title row.
@@ -23,13 +27,14 @@ public final class MiniButton extends AbstractButton {
 	private static final int COLOR_ICON = 0xFFFFFFFF;
 	private static final int COLOR_ICON_DISABLED = 0xFF707070;
 
-	private final ButtonIcon icon;
+	private Supplier<ButtonIcon> icon;
+	private Runnable onRightClick;
 	private final Runnable onPress;
 	private BooleanSupplier selected = () -> false;
 
 	public MiniButton(int x, int y, int size, ButtonIcon icon, Component message, Runnable onPress) {
 		super(x, y, size, size, message);
-		this.icon = icon;
+		this.icon = () -> icon;
 		this.onPress = onPress;
 	}
 
@@ -38,9 +43,31 @@ public final class MiniButton extends AbstractButton {
 		this.selected = condition;
 	}
 
+	/** For buttons whose icon shows a value that can change. */
+	public void showIcon(Supplier<ButtonIcon> currentIcon) {
+		this.icon = currentIcon;
+	}
+
+	public void onRightClick(Runnable action) {
+		this.onRightClick = action;
+	}
+
+	@Override
+	protected boolean isValidClickButton(MouseButtonInfo button) {
+		return super.isValidClickButton(button) || isRightClick(button.button());
+	}
+
 	@Override
 	public void onPress(InputWithModifiers input) {
-		this.onPress.run();
+		if (input instanceof MouseButtonEvent event && isRightClick(event.button())) {
+			this.onRightClick.run();
+		} else {
+			this.onPress.run();
+		}
+	}
+
+	private boolean isRightClick(int button) {
+		return this.onRightClick != null && button == InputConstants.MOUSE_BUTTON_RIGHT;
 	}
 
 	@Override
@@ -54,12 +81,13 @@ public final class MiniButton extends AbstractButton {
 		graphics.fill(getX(), getY(), getX() + getWidth(), getY() + getHeight(), COLOR_BORDER);
 		graphics.fill(getX() + 1, getY() + 1, getX() + getWidth() - 1, getY() + getHeight() - 1, background);
 
+		ButtonIcon currentIcon = this.icon.get();
 		int color = this.active ? COLOR_ICON : COLOR_ICON_DISABLED;
 		int left = getX() + (getWidth() - ButtonIcon.SIZE) / 2;
 		int top = getY() + (getHeight() - ButtonIcon.SIZE) / 2;
 		for (int y = 0; y < ButtonIcon.SIZE; y++) {
 			for (int x = 0; x < ButtonIcon.SIZE; x++) {
-				if (icon.isFilled(x, y)) {
+				if (currentIcon.isFilled(x, y)) {
 					graphics.fill(left + x, top + y, left + x + 1, top + y + 1, color);
 				}
 			}

@@ -15,6 +15,7 @@ Easy Sort is a small, vanilla-feel sorting mod for **Fabric** and **NeoForge**. 
 | `=` in the title row | Sort | Sorts the open container and merges partial stacks |
 | `=` next to "Inventory" | Sort Inventory | Sorts your 27 main inventory slots. Your hotbar, armor and offhand are never touched |
 | Star | Favorite Slots | Choose items that stay in their slot. See below |
+| Number | Favorite Profile | Switch between five favorite setups. Right-click goes back |
 | Up arrow | Quick Stack | Moves items from your inventory and hotbar into the container, but only items the container already has |
 | Down arrow | Restock | Fills up the partial stacks you carry, using items from the container. It never gives you new item types |
 | Gear | Settings | Choose what to sort by (mod, item ID, count or name) and turn auto-sort on or off |
@@ -31,7 +32,13 @@ Keep your sword, food or torches where you want them:
 2. Click the items that should stay in place. They get a green slot and a small star.
 3. Click the star button again to finish.
 
-Sort Inventory, Quick Stack and shift-click into a storage container leave these items alone. You can still pick them up with a normal click, and Restock still fills them up. An empty favorite slot shows a faded picture of the item that belongs there. Favorites are saved for each world and server. Needs version 1.6.0 or newer on both the server and your client.
+Sort Inventory, Quick Stack and shift-click into a storage container leave these items alone. You can still pick them up with a normal click. An empty favorite slot shows a faded picture of the item that belongs there.
+
+**They find their way back.** Sort Inventory puts a favorite that is in the wrong place back into its slot. Restock also takes it out of the open container. If something else is in the slot, it moves to a free place in your inventory.
+
+**Five profiles.** Use one for mining, one for building, one for fighting. The **number** button switches to the next one, and then one click on Sort Inventory moves your items into place.
+
+Favorites are saved for each world and server. Needs version 1.6.0 or newer on both the server and your client.
 
 ## Auto-sort on close
 
@@ -39,7 +46,7 @@ Turn it on with the gear button, and Easy Sort sorts a chest or other storage **
 
 ## Hotkeys
 
-Every button also has its own key: Sort Container, Sort Inventory, Quick Stack, Restock, Favorite Slots and Sort Settings. **No key is set at the start**, so Easy Sort never takes a key you already use.
+Every button also has its own key: Sort Container, Sort Inventory, Quick Stack, Restock, Favorite Slots, Next Favorite Profile and Sort Settings. **No key is set at the start**, so Easy Sort never takes a key you already use.
 
 Choose your keys in **Options > Controls > Key Binds > Easy Sort**. They work while an inventory or container screen is open.
 

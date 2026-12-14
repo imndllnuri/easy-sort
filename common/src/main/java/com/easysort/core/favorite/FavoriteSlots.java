@@ -1,11 +1,12 @@
 package com.easysort.core.favorite;
 
+import java.util.Collections;
 import java.util.Map;
 import java.util.Objects;
 import java.util.TreeMap;
 
 /**
- * The favorites of one world or server: inventory slot -> item id. A slot is
+ * One favorite setup: inventory slot -> item id. A slot is
  * only protected while it really holds its favorite item, so an empty slot, or
  * one with something else in it, behaves like any other slot.
  */
@@ -16,8 +17,12 @@ public final class FavoriteSlots {
 	public FavoriteSlots() {
 	}
 
-	FavoriteSlots(Map<Integer, String> itemIds) {
-		this.itemIds.putAll(itemIds);
+	public FavoriteSlots(Map<Integer, String> itemIds) {
+		itemIds.forEach((slot, itemId) -> {
+			if (itemId != null) {
+				this.itemIds.put(slot, itemId);
+			}
+		});
 	}
 
 	/**
@@ -46,7 +51,7 @@ public final class FavoriteSlots {
 		return itemIds.isEmpty();
 	}
 
-	Map<Integer, String> asMap() {
-		return itemIds;
+	public Map<Integer, String> asMap() {
+		return Collections.unmodifiableMap(itemIds);
 	}
 }

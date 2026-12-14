@@ -11,7 +11,8 @@ public enum EasySortAction {
 	RESTOCK("restock", "restock", ButtonIcon.ARROW_DOWN, true),
 	SETTINGS("settings", "settings", ButtonIcon.GEAR, true),
 	SORT_INVENTORY("sort_inventory", "sort_inventory", ButtonIcon.EQUALS, false),
-	FAVORITES("favorites", "favorites", ButtonIcon.STAR, false);
+	FAVORITES("favorites", "favorites", ButtonIcon.STAR, false),
+	NEXT_FAVORITE_PROFILE("next_favorite_profile", "favorite_profile", ButtonIcon.DIGIT_1, false);
 
 	private final String keyId;
 	private final String buttonId;

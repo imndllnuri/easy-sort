@@ -1,11 +1,12 @@
 package com.easysort.platform.fabric;
 
 import com.easysort.platform.fabric.network.QuickStackPayload;
-import com.easysort.platform.fabric.network.QuickStackProtectedPayload;
+import com.easysort.platform.fabric.network.QuickStackWithFavoritesPayload;
 import com.easysort.platform.fabric.network.RestockPayload;
+import com.easysort.platform.fabric.network.RestockWithFavoritesPayload;
 import com.easysort.platform.fabric.network.SortContainerPayload;
 import com.easysort.platform.fabric.network.SortPlayerInventoryPayload;
-import com.easysort.platform.fabric.network.SortPlayerInventoryProtectedPayload;
+import com.easysort.platform.fabric.network.SortPlayerInventoryWithFavoritesPayload;
 import com.easysort.platform.fabric.server.QuickStackServerHandler;
 import com.easysort.platform.fabric.server.RestockServerHandler;
 import com.easysort.platform.fabric.server.SortContainerServerHandler;
@@ -24,12 +25,13 @@ public final class EasySort implements ModInitializer {
 		SortContainerPayload.register();
 		SortContainerServerHandler.register();
 		SortPlayerInventoryPayload.register();
-		SortPlayerInventoryProtectedPayload.register();
+		SortPlayerInventoryWithFavoritesPayload.register();
 		SortPlayerInventoryServerHandler.register();
 		QuickStackPayload.register();
-		QuickStackProtectedPayload.register();
+		QuickStackWithFavoritesPayload.register();
 		QuickStackServerHandler.register();
 		RestockPayload.register();
+		RestockWithFavoritesPayload.register();
 		RestockServerHandler.register();
 	}
 }

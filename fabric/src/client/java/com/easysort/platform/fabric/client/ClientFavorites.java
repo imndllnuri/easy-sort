@@ -1,6 +1,7 @@
 package com.easysort.platform.fabric.client;
 
 import com.easysort.core.favorite.FavoriteMarker;
+import com.easysort.core.favorite.FavoriteProfiles;
 import com.easysort.core.favorite.FavoriteSlots;
 import com.easysort.core.favorite.FavoriteStore;
 import com.easysort.platform.common.PlayerFavorites;
@@ -31,15 +32,29 @@ public final class ClientFavorites {
 	private ClientFavorites() {
 	}
 
-	private static FavoriteSlots current() {
+	/** The profile in use. */
+	public static FavoriteSlots current() {
+		return profiles().current();
+	}
+
+	public static int profileNumber() {
+		return profiles().number();
+	}
+
+	public static void switchProfile(int steps) {
+		profiles().switchBy(steps);
+		STORE.save();
+	}
+
+	private static FavoriteProfiles profiles() {
 		Minecraft minecraft = Minecraft.getInstance();
 		ServerData server = minecraft.getCurrentServer();
 		return STORE.forWorld(PlayerFavorites.worldKey(minecraft.getSingleplayerServer(), server == null ? null : server.ip));
 	}
 
-	/** One bit per inventory slot that holds its favorite right now. */
-	public static long protectedSlots() {
-		return PlayerFavorites.protectedSlots(current(), Minecraft.getInstance().player.getInventory());
+	/** Whether any inventory slot holds its favorite right now. */
+	public static boolean anyInPlace() {
+		return PlayerFavorites.protectedSlots(current(), Minecraft.getInstance().player.getInventory()) != 0;
 	}
 
 	public static boolean isProtected(Screen screen, Slot slot) {

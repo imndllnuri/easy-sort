@@ -3,13 +3,11 @@ package com.easysort.platform.common;
 import com.easysort.core.config.SortConfig;
 import com.easysort.core.model.SortableItem;
 import com.easysort.core.sort.SortEngine;
-import com.easysort.core.sort.SortKey;
 import com.easysort.core.sort.SortResult;
 import com.easysort.core.transfer.TransferEngine;
 import com.easysort.core.transfer.TransferResult;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.Container;
-import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
@@ -53,15 +51,6 @@ public final class ContainerAdapter {
 		SortResult result = SortEngine.sort(toSortableItems(container, slots, variants), config);
 
 		writeBack(container, slots, result.items(), variants);
-	}
-
-	/**
-	 * Sorts only the 27 main storage slots - never the hotbar (reordering it mid-use
-	 * would be jarring/dangerous, e.g. moving your held tool) and never armor/offhand,
-	 * which sit past index INVENTORY_SIZE.
-	 */
-	public static void sortPlayerInventory(Inventory inventory, SortKey primarySortKey, long protectedSlots) {
-		sort(inventory, Inventory.SELECTION_SIZE, Inventory.INVENTORY_SIZE, protectedSlots, SortConfig.withPrimary(primarySortKey));
 	}
 
 	/**

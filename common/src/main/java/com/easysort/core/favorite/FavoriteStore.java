@@ -10,11 +10,12 @@ import java.io.Reader;
 import java.io.Writer;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
 /**
- * Every world's and server's {@link FavoriteSlots}, kept in one client-side
+ * Every world's and server's {@link FavoriteProfiles}, kept in one client-side
  * JSON file. Separate per world, since the same slot holds different things in
  * each of them.
  */
@@ -25,15 +26,15 @@ public final class FavoriteStore {
 	private static final int CURRENT_VERSION = 1;
 
 	private final Path file;
-	private final Map<String, FavoriteSlots> worlds = new TreeMap<>();
+	private final Map<String, FavoriteProfiles> worlds = new TreeMap<>();
 
 	public FavoriteStore(Path file) {
 		this.file = file;
 		load();
 	}
 
-	public FavoriteSlots forWorld(String world) {
-		return worlds.computeIfAbsent(world, key -> new FavoriteSlots());
+	public FavoriteProfiles forWorld(String world) {
+		return worlds.computeIfAbsent(world, key -> new FavoriteProfiles());
 	}
 
 	private void load() {
@@ -43,7 +44,9 @@ public final class FavoriteStore {
 		try (Reader reader = Files.newBufferedReader(file)) {
 			Data data = GSON.fromJson(reader, Data.class);
 			if (data != null && data.configVersion == CURRENT_VERSION && data.worlds != null) {
-				data.worlds.forEach((world, slots) -> worlds.put(world, new FavoriteSlots(slots)));
+				data.worlds.forEach((world, saved) -> worlds.put(world, new FavoriteProfiles(saved.activeProfile,
+						saved.profiles == null ? List.of() : saved.profiles.stream()
+								.map(slots -> slots == null ? new FavoriteSlots() : new FavoriteSlots(slots)).toList())));
 			}
 		} catch (IOException | RuntimeException e) {
 			LOGGER.warn("Failed to load Easy Sort favorites, starting without any", e);
@@ -55,9 +58,12 @@ public final class FavoriteStore {
 		Data data = new Data();
 		data.configVersion = CURRENT_VERSION;
 		data.worlds = new TreeMap<>();
-		worlds.forEach((world, slots) -> {
-			if (!slots.isEmpty()) {
-				data.worlds.put(world, slots.asMap());
+		worlds.forEach((world, profiles) -> {
+			if (!profiles.isDefault()) {
+				WorldData saved = new WorldData();
+				saved.activeProfile = profiles.number() - 1;
+				saved.profiles = profiles.all().stream().map(FavoriteSlots::asMap).toList();
+				data.worlds.put(world, saved);
 			}
 		});
 		try {
@@ -72,6 +78,11 @@ public final class FavoriteStore {
 
 	private static final class Data {
 		int configVersion;
-		Map<String, Map<Integer, String>> worlds;
+		Map<String, WorldData> worlds;
+	}
+
+	private static final class WorldData {
+		int activeProfile;
+		List<Map<Integer, String>> profiles;
 	}
 }

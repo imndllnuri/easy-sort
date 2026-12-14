@@ -16,7 +16,7 @@ easy-sort/
 │   └── com.easysort
 │       ├── core/                // SortEngine, TransferEngine, SortConfig, SortableItem, ...
 │       │   ├── action/            // the actions: icon, button and key names
-│       │   ├── favorite/          // favorite slots and their JSON file
+│       │   ├── favorite/          // favorite slots, profiles and their JSON file
 │       │   ├── sort/
 │       │   ├── transfer/          // quick-stack / restock
 │       │   ├── config/
@@ -98,8 +98,9 @@ Auto-sort on close has no packet of its own: the client sends the normal sort re
 just before vanilla's close packet. Both loaders handle custom payloads in the same
 queue as vanilla packets, so the sort always runs while the container is still open.
 
-Favorites live only on the client. The requests that could move one carry a bit mask
-of the slots to leave alone (`...ProtectedPayload`), and the server never stores it.
+Favorites live only on the client. The requests that involve them carry the profile in
+use (`...WithFavoritesPayload`). The server checks it against the real inventory to see
+what is in its slot and what is not, and never stores it.
 These are separate payloads on purpose: adding a field to an existing one would
 disconnect players whose server has another version. On NeoForge they are registered
 as optional for the same reason.

@@ -9,7 +9,6 @@ import java.nio.file.Path;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class FavoriteSlotsTest {
@@ -51,25 +50,49 @@ class FavoriteSlotsTest {
 	}
 
 	@Test
+	void profilesAreSeparateAndSwitchingGoesAround() {
+		FavoriteProfiles profiles = new FavoriteProfiles();
+		profiles.current().toggle(5, SWORD);
+		profiles.switchBy(1);
+		assertEquals(2, profiles.number());
+		assertTrue(profiles.current().isEmpty());
+
+		profiles.switchBy(-2);
+		assertEquals(FavoriteProfiles.COUNT, profiles.number());
+		profiles.switchBy(1);
+		assertEquals(1, profiles.number());
+		assertTrue(profiles.current().isProtected(5, SWORD));
+	}
+
+	@Test
 	void survivesARestartAndKeepsWorldsApart(@TempDir Path dir) {
 		Path file = dir.resolve("config/favorites.json");
 		FavoriteStore store = new FavoriteStore(file);
-		store.forWorld("world:A").toggle(5, SWORD);
-		store.forWorld("server:b").toggle(0, DIRT);
+		store.forWorld("world:A").current().toggle(5, SWORD);
+		store.forWorld("world:A").switchBy(2);
+		store.forWorld("world:A").current().toggle(7, DIRT);
+		store.forWorld("server:b").current().toggle(0, DIRT);
 		store.save();
 
 		FavoriteStore loaded = new FavoriteStore(file);
-		assertTrue(loaded.forWorld("world:A").isProtected(5, SWORD));
-		assertTrue(loaded.forWorld("server:b").isProtected(0, DIRT));
-		assertNull(loaded.forWorld("world:A").favoriteItemId(0));
-		assertTrue(loaded.forWorld("world:C").isEmpty());
+		FavoriteProfiles worldA = loaded.forWorld("world:A");
+		assertEquals(3, worldA.number());
+		assertTrue(worldA.current().isProtected(7, DIRT));
+		worldA.switchBy(-2);
+		assertTrue(worldA.current().isProtected(5, SWORD));
+		assertTrue(loaded.forWorld("server:b").current().isProtected(0, DIRT));
+		assertTrue(loaded.forWorld("world:C").current().isEmpty());
 	}
 
 	@Test
 	void brokenFileMeansNoFavoritesInsteadOfACrash(@TempDir Path dir) throws IOException {
 		Path file = dir.resolve("favorites.json");
 		Files.writeString(file, "{ \"configVersion\": 1, \"worlds\": { \"a\": { \"x\": 1 } ");
+		assertTrue(new FavoriteStore(file).forWorld("a").current().isEmpty());
 
-		assertTrue(new FavoriteStore(file).forWorld("a").isEmpty());
+		Files.writeString(file, "{\"configVersion\":1,\"worlds\":{\"a\":{\"activeProfile\":99,\"profiles\":[null,{\"3\":\"minecraft:dirt\"}]}}}");
+		FavoriteProfiles profiles = new FavoriteStore(file).forWorld("a");
+		assertEquals(99 % FavoriteProfiles.COUNT + 1, profiles.number());
+		assertTrue(profiles.current().isEmpty());
 	}
 }

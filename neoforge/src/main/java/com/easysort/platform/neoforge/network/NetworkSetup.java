@@ -22,7 +22,8 @@ public final class NetworkSetup {
 		// Added in 1.6.0. Optional, because NeoForge refuses the connection when the
 		// other side is missing a payload that is not.
 		PayloadRegistrar optional = registrar.optional();
-		SortPlayerInventoryProtectedPayload.register(optional, SortPlayerInventoryServerHandler::handle);
-		QuickStackProtectedPayload.register(optional, QuickStackServerHandler::handle);
+		SortPlayerInventoryWithFavoritesPayload.register(optional, SortPlayerInventoryServerHandler::handle);
+		QuickStackWithFavoritesPayload.register(optional, QuickStackServerHandler::handle);
+		RestockWithFavoritesPayload.register(optional, RestockServerHandler::handle);
 	}
 }

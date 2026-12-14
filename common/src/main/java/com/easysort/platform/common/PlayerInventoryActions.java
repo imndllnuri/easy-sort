@@ -1,0 +1,129 @@
+package com.easysort.platform.common;
+
+import com.easysort.core.config.SortConfig;
+import com.easysort.core.favorite.FavoriteSlots;
+import com.easysort.core.sort.SortKey;
+import net.minecraft.world.Container;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.ItemStack;
+
+/** The actions that involve the player's own inventory, and how they treat favorites. */
+public final class PlayerInventoryActions {
+
+	private static final int NONE = -1;
+
+	private PlayerInventoryActions() {
+	}
+
+	/**
+	 * Puts favorites into their slots, then sorts the other main storage slots. The
+	 * hotbar is never sorted (reordering it mid-use would be jarring/dangerous, e.g.
+	 * moving your held tool); only its favorite slots can change. Armor and offhand sit
+	 * past index INVENTORY_SIZE and are never touched.
+	 */
+	public static void sort(Inventory inventory, SortKey primarySortKey, FavoriteSlots favorites) {
+		placeFavorites(inventory, favorites);
+		ContainerAdapter.sort(inventory, Inventory.SELECTION_SIZE, Inventory.INVENTORY_SIZE,
+				PlayerFavorites.protectedSlots(favorites, inventory), SortConfig.withPrimary(primarySortKey));
+	}
+
+	/** Moves matching items into the container, except favorites that are in their slot. */
+	public static void quickStack(Inventory inventory, Container container, FavoriteSlots favorites) {
+		ContainerAdapter.quickStack(inventory, 0, Inventory.INVENTORY_SIZE,
+				PlayerFavorites.protectedSlots(favorites, inventory), container);
+	}
+
+	/**
+	 * Puts favorites into their slots, gets the ones the player does not have from the
+	 * container, then tops up all partial stacks.
+	 */
+	public static void restock(Container container, Inventory inventory, FavoriteSlots favorites) {
+		placeFavorites(inventory, favorites);
+		takeMissingFavorites(container, inventory, favorites);
+		ContainerAdapter.restock(container, inventory, 0, Inventory.INVENTORY_SIZE);
+	}
+
+	/**
+	 * Swaps each missing favorite from the main storage into its slot. Repeated until
+	 * nothing changes, because what comes out of a slot can be another slot's favorite.
+	 * That ends: every swap fills one more favorite slot and never empties one.
+	 */
+	private static void placeFavorites(Inventory inventory, FavoriteSlots favorites) {
+		boolean changed = !favorites.isEmpty();
+		while (changed) {
+			changed = false;
+			for (int slot = 0; slot < Inventory.INVENTORY_SIZE; slot++) {
+				if (!isMissing(inventory, favorites, slot)) {
+					continue;
+				}
+				int source = largestStack(inventory, Inventory.SELECTION_SIZE, Inventory.INVENTORY_SIZE,
+						favorites.favoriteItemId(slot), favorites);
+				if (source != NONE) {
+					ItemStack displaced = inventory.getItem(slot);
+					inventory.setItem(slot, inventory.getItem(source));
+					inventory.setItem(source, displaced);
+					changed = true;
+				}
+			}
+		}
+	}
+
+	/**
+	 * Whatever is in the way moves to a free main storage slot. Without a free one the
+	 * favorite stays in the container: the player's items never go in there unasked.
+	 */
+	private static void takeMissingFavorites(Container container, Inventory inventory, FavoriteSlots favorites) {
+		for (int slot = 0; slot < Inventory.INVENTORY_SIZE; slot++) {
+			if (!isMissing(inventory, favorites, slot)) {
+				continue;
+			}
+			int source = largestStack(container, 0, container.getContainerSize(), favorites.favoriteItemId(slot), null);
+			if (source == NONE) {
+				continue;
+			}
+			ItemStack displaced = inventory.getItem(slot);
+			if (!displaced.isEmpty()) {
+				int free = freeSlot(inventory, favorites);
+				if (free == NONE) {
+					continue;
+				}
+				inventory.setItem(free, displaced);
+			}
+			inventory.setItem(slot, container.getItem(source));
+			container.setItem(source, ItemStack.EMPTY);
+		}
+	}
+
+	private static boolean isMissing(Inventory inventory, FavoriteSlots favorites, int slot) {
+		return favorites.favoriteItemId(slot) != null
+				&& !favorites.isProtected(slot, PlayerFavorites.itemId(inventory.getItem(slot)));
+	}
+
+	/** @param favorites when given, stacks that already are in their favorite slot are skipped */
+	private static int largestStack(Container container, int from, int toExclusive, String itemId, FavoriteSlots favorites) {
+		int best = NONE;
+		for (int i = from; i < toExclusive; i++) {
+			ItemStack stack = container.getItem(i);
+			if (itemId.equals(PlayerFavorites.itemId(stack))
+					&& (favorites == null || !favorites.isProtected(i, itemId))
+					&& (best == NONE || stack.getCount() > container.getItem(best).getCount())) {
+				best = i;
+			}
+		}
+		return best;
+	}
+
+	/** Prefers a slot that is not waiting for a favorite of its own. */
+	private static int freeSlot(Inventory inventory, FavoriteSlots favorites) {
+		int fallback = NONE;
+		for (int i = Inventory.SELECTION_SIZE; i < Inventory.INVENTORY_SIZE; i++) {
+			if (inventory.getItem(i).isEmpty()) {
+				if (favorites.favoriteItemId(i) == null) {
+					return i;
+				}
+				fallback = fallback == NONE ? i : fallback;
+			}
+		}
+		return fallback;
+	}
+}

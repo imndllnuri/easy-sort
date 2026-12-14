@@ -45,5 +45,9 @@ Run before every tagged release, on every platform being released
 - [ ] Auto-sort on close: off leaves a closed chest alone, on sorts it
 - [ ] Favorites: mark a main and a hotbar slot (survival and creative), then Sort
       Inventory, Quick Stack and shift-click into a chest must leave them alone
+- [ ] Favorites: misplaced ones go back with Sort Inventory, ones in the chest with
+      Restock; switching profiles changes which slots are green
+- [ ] Creative inventory: sort, then pick up an item from its new slot and put it
+      elsewhere. Reopen the inventory: no copies, nothing missing
 - [ ] Config: change sort order, restart client, verify it persisted
 - [ ] Config: corrupt/delete config file, verify the game doesn't crash on load
