@@ -1,13 +1,13 @@
 package com.easysort.platform.neoforge.mixin.client;
 
 import com.easysort.platform.common.MenuContainers;
+import com.easysort.platform.neoforge.client.ClientInventorySort;
 import com.easysort.platform.neoforge.client.config.EasySortClientConfig;
 import com.easysort.platform.neoforge.client.screen.EasySortConfigScreen;
 import com.easysort.platform.neoforge.client.widget.MiniButton;
 import com.easysort.platform.neoforge.network.QuickStackPayload;
 import com.easysort.platform.neoforge.network.RestockPayload;
 import com.easysort.platform.neoforge.network.SortContainerPayload;
-import com.easysort.platform.neoforge.network.SortPlayerInventoryPayload;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
@@ -85,8 +85,7 @@ public abstract class AbstractContainerScreenMixin extends Screen {
 		int inventoryLabelY = this.imageHeight - 94;
 		int inventoryButtonY = this.topPos + inventoryLabelY - (BUTTON_SIZE - 8) / 2 - 1;
 		easysort$inventoryButton = easysort$button("I", "easy-sort.button.sort_inventory", 0, inventoryButtonY,
-				true, () -> ClientPacketDistributor.sendToServer(
-						new SortPlayerInventoryPayload(EasySortClientConfig.getPrimarySortKey())));
+				true, () -> ClientInventorySort.perform(this));
 		this.addRenderableWidget(easysort$inventoryButton);
 
 		if (!MenuContainers.isSupported(this.menu)) {
