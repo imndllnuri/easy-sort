@@ -126,6 +126,24 @@ public class TransferGameTests {
 		helper.succeed();
 	}
 
+	@GameTest
+	public void quickStackTakesNothingFromProtectedSlots(GameTestHelper helper) {
+		helper.setBlock(1, 1, 1, Blocks.CHEST);
+		ChestBlockEntity chest = helper.getBlockEntity(new BlockPos(1, 1, 1), ChestBlockEntity.class);
+		chest.setItem(0, new ItemStack(Items.DIRT, 1));
+		Inventory inventory = helper.makeMockPlayer(GameType.SURVIVAL).getInventory();
+		inventory.setItem(0, new ItemStack(Items.DIRT, 5));
+		inventory.setItem(35, new ItemStack(Items.DIRT, 7));
+
+		int moved = ContainerAdapter.quickStack(inventory, 0, Inventory.INVENTORY_SIZE, 1L << 35, chest);
+
+		helper.assertTrue(moved == 5 && inventory.getItem(0).isEmpty() && chest.getItem(0).getCount() == 6,
+				Component.literal("the unprotected stack must move"));
+		helper.assertTrue(inventory.getItem(35).getCount() == 7, Component.literal("the protected stack must stay"));
+
+		helper.succeed();
+	}
+
 	private static ItemStack named(Item item, int count, String name) {
 		ItemStack stack = new ItemStack(item, count);
 		stack.set(DataComponents.CUSTOM_NAME, Component.literal(name));

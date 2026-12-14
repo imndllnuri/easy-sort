@@ -136,6 +136,29 @@ public class ContainerAdapterGameTests {
 		helper.succeed();
 	}
 
+	@GameTest
+	public void sortLeavesProtectedSlotsExactlyAsTheyAre(GameTestHelper helper) {
+		Inventory inventory = helper.makeMockPlayer(GameType.SURVIVAL).getInventory();
+		inventory.setItem(9, new ItemStack(Items.STONE, 5));
+		inventory.setItem(11, new ItemStack(Items.DIRT, 10));
+		inventory.setItem(20, new ItemStack(Items.DIRT, 20));
+		inventory.setItem(21, new ItemStack(Items.DIAMOND_SWORD));
+		long protectedSlots = 1L << 11 | 1L << 21;
+
+		ContainerAdapter.sort(inventory, Inventory.SELECTION_SIZE, Inventory.INVENTORY_SIZE, protectedSlots,
+				SortConfig.defaultConfig());
+
+		helper.assertTrue(inventory.getItem(11).is(Items.DIRT) && inventory.getItem(11).getCount() == 10,
+				Component.literal("a protected stack must not be moved, merged away or filled"));
+		helper.assertTrue(inventory.getItem(21).is(Items.DIAMOND_SWORD), Component.literal("a protected item must not move"));
+		helper.assertTrue(inventory.getItem(9).is(Items.DIRT) && inventory.getItem(9).getCount() == 20
+						&& inventory.getItem(10).is(Items.STONE) && inventory.getItem(10).getCount() == 5
+						&& inventory.getItem(20).isEmpty(),
+				Component.literal("everything else must be sorted around the protected slots"));
+
+		helper.succeed();
+	}
+
 	private static ItemStack named(Item item, int count, String name) {
 		ItemStack stack = new ItemStack(item, count);
 		stack.set(DataComponents.CUSTOM_NAME, Component.literal(name));

@@ -13,6 +13,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   default. When on, every supported container is sorted each time you close it
   yourself - not while it is open, and not when hoppers move items. It uses the
   normal sort request, so servers do not need to update for it.
+- Favorite slots: a star button next to the inventory's sort button turns on
+  favorite mode, where clicking an item in your inventory or hotbar keeps it in
+  that slot. Sort Inventory and Quick Stack leave it alone, and shift-click does
+  not send it into a storage container. Picking it up with a normal click always
+  works, and Restock still fills it up. A favorite is a slot plus an item type:
+  while the item is somewhere else, the slot works like any other. Saved per
+  world and server in `config/easy-sort-favorites.json`.
+- A key binding for favorite mode ("Favorite Slots"), unbound by default.
+
+### Compatibility
+
+- Favorite slots need this version on the server as well. With an older Easy Sort
+  on the server, Sort Inventory and Quick Stack do nothing and say so in the chat
+  while you carry a favorite, instead of moving it. Everything else keeps working
+  between old and new versions.
 
 ## [1.5.0] - 2026-12-14
 

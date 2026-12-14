@@ -34,8 +34,8 @@
       inventory" from the original wording here didn't correspond to a real
       vanilla interaction.
 - [ ] Bundles (data-component sort, not slot sort)
-- [ ] Locked / ignored slots
-- [ ] Favorites
+- [x] Favorite slots: a star button marks inventory/hotbar slots whose item sort,
+      quick stack and shift-click into storage leave alone. Saved per world/server.
 - [x] Opt-in auto-sort on container close: a switch in the settings screen, off
       by default. Only when the player closes the container themselves.
 - [ ] Opt-in auto-sort on an interval

@@ -7,6 +7,8 @@ import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.network.chat.Component;
 
+import java.util.function.BooleanSupplier;
+
 /**
  * A flat, text-height icon button meant to sit inline with a screen's title row.
  * Vanilla's Button uses a beveled 3-slice texture that reads as too heavy at
@@ -17,16 +19,23 @@ public final class MiniButton extends AbstractButton {
 	private static final int COLOR_BORDER = 0xFF373737;
 	private static final int COLOR_BACKGROUND = 0xFF8B8B8B;
 	private static final int COLOR_BACKGROUND_HOVERED = 0xFFA0A0A0;
+	private static final int COLOR_BACKGROUND_SELECTED = 0xFFC79A1E;
 	private static final int COLOR_ICON = 0xFFFFFFFF;
 	private static final int COLOR_ICON_DISABLED = 0xFF707070;
 
 	private final ButtonIcon icon;
 	private final Runnable onPress;
+	private BooleanSupplier selected = () -> false;
 
 	public MiniButton(int x, int y, int size, ButtonIcon icon, Component message, Runnable onPress) {
 		super(x, y, size, size, message);
 		this.icon = icon;
 		this.onPress = onPress;
+	}
+
+	/** Draws the button highlighted while the given condition holds, for buttons that switch a mode. */
+	public void highlightWhile(BooleanSupplier condition) {
+		this.selected = condition;
 	}
 
 	@Override
@@ -36,7 +45,12 @@ public final class MiniButton extends AbstractButton {
 
 	@Override
 	protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-		int background = this.active && this.isHovered() ? COLOR_BACKGROUND_HOVERED : COLOR_BACKGROUND;
+		int background = COLOR_BACKGROUND;
+		if (this.selected.getAsBoolean()) {
+			background = COLOR_BACKGROUND_SELECTED;
+		} else if (this.active && this.isHovered()) {
+			background = COLOR_BACKGROUND_HOVERED;
+		}
 		graphics.fill(getX(), getY(), getX() + getWidth(), getY() + getHeight(), COLOR_BORDER);
 		graphics.fill(getX() + 1, getY() + 1, getX() + getWidth() - 1, getY() + getHeight() - 1, background);
 

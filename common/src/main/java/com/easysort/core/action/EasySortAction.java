@@ -10,7 +10,8 @@ public enum EasySortAction {
 	QUICK_STACK("quick_stack", "quick_stack", ButtonIcon.ARROW_UP, true),
 	RESTOCK("restock", "restock", ButtonIcon.ARROW_DOWN, true),
 	SETTINGS("settings", "settings", ButtonIcon.GEAR, true),
-	SORT_INVENTORY("sort_inventory", "sort_inventory", ButtonIcon.EQUALS, false);
+	SORT_INVENTORY("sort_inventory", "sort_inventory", ButtonIcon.EQUALS, false),
+	FAVORITES("favorites", "favorites", ButtonIcon.STAR, false);
 
 	private final String keyId;
 	private final String buttonId;

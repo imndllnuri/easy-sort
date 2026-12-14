@@ -12,6 +12,7 @@ import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.IntStream;
 
 /**
  * Bridges a live vanilla {@link Container} to {@code core.sort}/{@code core.transfer}
@@ -36,12 +37,20 @@ public final class ContainerAdapter {
 	 * main inventory grid.
 	 */
 	public static void sort(Container container, int fromSlot, int toSlotExclusive, SortConfig config) {
+		sort(container, fromSlot, toSlotExclusive, 0, config);
+	}
+
+	/**
+	 * @param protectedSlots bit i set = slot i of the container is neither moved,
+	 *     merged nor filled
+	 */
+	public static void sort(Container container, int fromSlot, int toSlotExclusive, long protectedSlots, SortConfig config) {
 		Variants variants = new Variants();
-		List<SortableItem> slots = toSortableItems(container, fromSlot, toSlotExclusive, variants);
+		int[] slots = slots(fromSlot, toSlotExclusive, protectedSlots);
 
-		SortResult result = SortEngine.sort(slots, config);
+		SortResult result = SortEngine.sort(toSortableItems(container, slots, variants), config);
 
-		writeBack(container, fromSlot, toSlotExclusive, result.items(), variants);
+		writeBack(container, slots, result.items(), variants);
 	}
 
 	/**
@@ -52,14 +61,25 @@ public final class ContainerAdapter {
 	 * @return how many items moved
 	 */
 	public static int quickStack(Container source, int sourceFrom, int sourceToExclusive, Container destination) {
+		return quickStack(source, sourceFrom, sourceToExclusive, 0, destination);
+	}
+
+	/**
+	 * @param protectedSourceSlots bit i set = nothing is taken from slot i of source
+	 * @return how many items moved
+	 */
+	public static int quickStack(Container source, int sourceFrom, int sourceToExclusive, long protectedSourceSlots,
+			Container destination) {
 		Variants variants = new Variants();
-		List<SortableItem> sourceItems = toSortableItems(source, sourceFrom, sourceToExclusive, variants);
-		List<SortableItem> destinationItems = toSortableItems(destination, 0, destination.getContainerSize(), variants);
+		int[] sourceSlots = slots(sourceFrom, sourceToExclusive, protectedSourceSlots);
+		int[] destinationSlots = slots(0, destination.getContainerSize(), 0);
+		List<SortableItem> sourceItems = toSortableItems(source, sourceSlots, variants);
+		List<SortableItem> destinationItems = toSortableItems(destination, destinationSlots, variants);
 
 		TransferResult result = TransferEngine.quickStack(sourceItems, destinationItems);
 
-		writeBack(source, sourceFrom, sourceToExclusive, result.source(), variants);
-		writeBack(destination, 0, destination.getContainerSize(), result.destination(), variants);
+		writeBack(source, sourceSlots, result.source(), variants);
+		writeBack(destination, destinationSlots, result.destination(), variants);
 		return result.itemsMoved();
 	}
 
@@ -72,38 +92,44 @@ public final class ContainerAdapter {
 	 */
 	public static int restock(Container source, Container destination, int destinationFrom, int destinationToExclusive) {
 		Variants variants = new Variants();
-		List<SortableItem> sourceItems = toSortableItems(source, 0, source.getContainerSize(), variants);
-		List<SortableItem> destinationItems = toSortableItems(destination, destinationFrom, destinationToExclusive, variants);
+		int[] sourceSlots = slots(0, source.getContainerSize(), 0);
+		int[] destinationSlots = slots(destinationFrom, destinationToExclusive, 0);
+		List<SortableItem> sourceItems = toSortableItems(source, sourceSlots, variants);
+		List<SortableItem> destinationItems = toSortableItems(destination, destinationSlots, variants);
 
 		TransferResult result = TransferEngine.restock(sourceItems, destinationItems);
 
-		writeBack(source, 0, source.getContainerSize(), result.source(), variants);
-		writeBack(destination, destinationFrom, destinationToExclusive, result.destination(), variants);
+		writeBack(source, sourceSlots, result.source(), variants);
+		writeBack(destination, destinationSlots, result.destination(), variants);
 		return result.itemsMoved();
 	}
 
-	private static List<SortableItem> toSortableItems(Container container, int fromSlot, int toSlotExclusive,
-			Variants variants) {
-		List<SortableItem> slots = new ArrayList<>(toSlotExclusive - fromSlot);
-		for (int i = fromSlot; i < toSlotExclusive; i++) {
-			ItemStack stack = container.getItem(i);
+	/** The slots to work on, in order. Protected ones are left out, so nothing can read or write them. */
+	private static int[] slots(int fromSlot, int toSlotExclusive, long protectedSlots) {
+		return IntStream.range(fromSlot, toSlotExclusive)
+				.filter(slot -> slot >= Long.SIZE || (protectedSlots & (1L << slot)) == 0)
+				.toArray();
+	}
+
+	private static List<SortableItem> toSortableItems(Container container, int[] slots, Variants variants) {
+		List<SortableItem> items = new ArrayList<>(slots.length);
+		for (int i = 0; i < slots.length; i++) {
+			ItemStack stack = container.getItem(slots[i]);
 			if (stack.isEmpty()) {
-				slots.add(null);
+				items.add(null);
 				continue;
 			}
 			String itemId = BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
 			long variantKey = variants.keyOf(stack);
-			slots.add(new SortableItem(itemId, stack.getHoverName().getString(), stack.getCount(),
-					container.getMaxStackSize(stack), i - fromSlot, variantKey));
+			items.add(new SortableItem(itemId, stack.getHoverName().getString(), stack.getCount(),
+					container.getMaxStackSize(stack), i, variantKey));
 		}
-		return slots;
+		return items;
 	}
 
-	private static void writeBack(Container container, int fromSlot, int toSlotExclusive, List<SortableItem> items,
-			Variants variants) {
-		int rangeSize = toSlotExclusive - fromSlot;
-		for (int i = 0; i < rangeSize; i++) {
-			int slotIndex = fromSlot + i;
+	private static void writeBack(Container container, int[] slots, List<SortableItem> items, Variants variants) {
+		for (int i = 0; i < slots.length; i++) {
+			int slotIndex = slots[i];
 			SortableItem item = i < items.size() ? items.get(i) : null;
 			if (item == null) {
 				container.setItem(slotIndex, ItemStack.EMPTY);

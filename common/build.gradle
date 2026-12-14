@@ -17,6 +17,9 @@ dependencies {
 	testImplementation platform("org.junit:junit-bom:5.11.0")
 	testImplementation "org.junit.jupiter:junit-jupiter"
 	testRuntimeOnly "org.junit.platform:junit-platform-launcher"
+	// Minecraft brings these along in the game, but is not on the test classpath.
+	testRuntimeOnly "com.google.code.gson:gson:2.13.2"
+	testRuntimeOnly "org.slf4j:slf4j-api:2.0.17"
 }
 
 test {

@@ -15,7 +15,8 @@ easy-sort/
 ├── common/                    // Gradle module - no loader imports; net.minecraft.* only in platform.common
 │   └── com.easysort
 │       ├── core/                // SortEngine, TransferEngine, SortConfig, SortableItem, ...
-│       │   ├── action/            // the five actions: icon, button and key names
+│       │   ├── action/            // the actions: icon, button and key names
+│       │   ├── favorite/          // favorite slots and their JSON file
 │       │   ├── sort/
 │       │   ├── transfer/          // quick-stack / restock
 │       │   ├── config/
@@ -92,6 +93,12 @@ Fabric's handler).
 Auto-sort on close has no packet of its own: the client sends the normal sort request
 just before vanilla's close packet. Both loaders handle custom payloads in the same
 queue as vanilla packets, so the sort always runs while the container is still open.
+
+Favorites live only on the client. The requests that could move one carry a bit mask
+of the slots to leave alone (`...ProtectedPayload`), and the server never stores it.
+These are separate payloads on purpose: adding a field to an existing one would
+disconnect players whose server has another version. On NeoForge they are registered
+as optional for the same reason.
 
 ## Events, registries, mixins
 

@@ -1,16 +1,22 @@
 package com.easysort.platform.fabric.client;
 
 import com.easysort.core.action.EasySortAction;
+import com.easysort.core.sort.SortKey;
+import com.easysort.platform.common.FavoriteModeScreen;
 import com.easysort.platform.common.MenuContainers;
 import com.easysort.platform.fabric.client.config.EasySortClientConfig;
 import com.easysort.platform.fabric.client.screen.EasySortConfigScreen;
 import com.easysort.platform.fabric.network.QuickStackPayload;
+import com.easysort.platform.fabric.network.QuickStackProtectedPayload;
 import com.easysort.platform.fabric.network.RestockPayload;
 import com.easysort.platform.fabric.network.SortContainerPayload;
 import com.easysort.platform.fabric.network.SortPlayerInventoryPayload;
+import com.easysort.platform.fabric.network.SortPlayerInventoryProtectedPayload;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 
 /** What each action does on the client. Shared by the buttons and the key bindings. */
@@ -27,11 +33,34 @@ public final class ClientActions {
 		switch (action) {
 			case SORT_CONTAINER -> ClientPlayNetworking.send(
 					new SortContainerPayload(menu.containerId, EasySortClientConfig.getPrimarySortKey()));
-			case QUICK_STACK -> ClientPlayNetworking.send(new QuickStackPayload(menu.containerId));
+			case QUICK_STACK -> {
+				long protectedSlots = ClientFavorites.protectedSlots();
+				sendKeepingFavorites(protectedSlots, new QuickStackPayload(menu.containerId),
+						new QuickStackProtectedPayload(menu.containerId, protectedSlots));
+			}
 			case RESTOCK -> ClientPlayNetworking.send(new RestockPayload(menu.containerId));
 			case SETTINGS -> Minecraft.getInstance().setScreenAndShow(new EasySortConfigScreen(screen));
-			case SORT_INVENTORY -> ClientPlayNetworking.send(
-					new SortPlayerInventoryPayload(EasySortClientConfig.getPrimarySortKey()));
+			case SORT_INVENTORY -> {
+				long protectedSlots = ClientFavorites.protectedSlots();
+				SortKey sortKey = EasySortClientConfig.getPrimarySortKey();
+				sendKeepingFavorites(protectedSlots, new SortPlayerInventoryPayload(sortKey),
+						new SortPlayerInventoryProtectedPayload(sortKey, protectedSlots));
+			}
+			case FAVORITES -> ((FavoriteModeScreen) screen).easysort$toggleFavoriteMode();
+		}
+	}
+
+	/**
+	 * Servers older than 1.6.0 only know the plain request, which is fine as long as
+	 * there is nothing to protect. Otherwise do nothing rather than move a favorite.
+	 */
+	private static void sendKeepingFavorites(long protectedSlots, CustomPacketPayload plain, CustomPacketPayload payload) {
+		if (protectedSlots == 0) {
+			ClientPlayNetworking.send(plain);
+		} else if (ClientPlayNetworking.canSend(payload.type())) {
+			ClientPlayNetworking.send(payload);
+		} else {
+			Minecraft.getInstance().player.sendSystemMessage(Component.translatable("easy-sort.favorites.old_server"));
 		}
 	}
 

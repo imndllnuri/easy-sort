@@ -14,6 +14,7 @@ Easy Sort is a small, vanilla-feel sorting mod for **Fabric** and **NeoForge**. 
 |---|---|---|
 | `=` in the title row | Sort | Sorts the open container and merges partial stacks |
 | `=` next to "Inventory" | Sort Inventory | Sorts your 27 main inventory slots. Your hotbar, armor and offhand are never touched |
+| Star | Favorite Slots | Choose items that stay in their slot. See below |
 | Up arrow | Quick Stack | Moves items from your inventory and hotbar into the container, but only items the container already has |
 | Down arrow | Restock | Fills up the partial stacks you carry, using items from the container. It never gives you new item types |
 | Gear | Settings | Choose what to sort by (mod, item ID, count or name) and turn auto-sort on or off |
@@ -22,13 +23,23 @@ Easy Sort is a small, vanilla-feel sorting mod for **Fabric** and **NeoForge**. 
 
 Your settings are saved on your own computer, so they follow you to every world and server.
 
+## Favorite slots
+
+Keep your sword, food or torches where you want them:
+
+1. Click the **star** next to "Inventory".
+2. Click the items that should stay in place. They get a small gold star.
+3. Click the star button again to finish.
+
+Sort Inventory, Quick Stack and shift-click into a storage container leave these items alone. You can still pick them up with a normal click, and Restock still fills them up. Favorites are saved for each world and server. Needs version 1.6.0 or newer on both the server and your client.
+
 ## Auto-sort on close
 
 Turn it on with the gear button, and Easy Sort sorts a chest or other storage **each time you close it**. It never sorts while the chest is open, and hoppers do not trigger it. It is **off** until you turn it on. You need version 1.6.0 or newer on your client.
 
 ## Hotkeys
 
-Every button also has its own key: Sort Container, Sort Inventory, Quick Stack, Restock and Sort Settings. **No key is set at the start**, so Easy Sort never takes a key you already use.
+Every button also has its own key: Sort Container, Sort Inventory, Quick Stack, Restock, Favorite Slots and Sort Settings. **No key is set at the start**, so Easy Sort never takes a key you already use.
 
 Choose your keys in **Options > Controls > Key Binds > Easy Sort**. They work while an inventory or container screen is open.
 

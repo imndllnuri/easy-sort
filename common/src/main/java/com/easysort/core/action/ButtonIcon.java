@@ -41,7 +41,16 @@ public enum ButtonIcon {
 			"###..###",
 			"..####..",
 			".#.##.#.",
-			"...##...");
+			"...##..."),
+	STAR(
+			"...##...",
+			"...##...",
+			"########",
+			".######.",
+			"..####..",
+			".######.",
+			".##..##.",
+			"........");
 
 	/** Width and height of every icon, in GUI pixels. */
 	public static final int SIZE = 8;

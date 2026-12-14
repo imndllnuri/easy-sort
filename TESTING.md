@@ -43,5 +43,7 @@ Run before every tagged release, on every platform being released
 - [ ] Singleplayer: sort a chest and a double chest
 - [ ] Dedicated server: same checks with two connected clients
 - [ ] Auto-sort on close: off leaves a closed chest alone, on sorts it
+- [ ] Favorites: mark a main and a hotbar slot (survival and creative), then Sort
+      Inventory, Quick Stack and shift-click into a chest must leave them alone
 - [ ] Config: change sort order, restart client, verify it persisted
 - [ ] Config: corrupt/delete config file, verify the game doesn't crash on load
