@@ -4,7 +4,6 @@ import com.easysort.platform.common.MenuContainers;
 import com.easysort.platform.neoforge.EasySortNeoForge;
 import com.easysort.platform.neoforge.client.config.EasySortClientConfig;
 import com.easysort.platform.neoforge.network.SortContainerPayload;
-import com.easysort.platform.neoforge.network.SortPlayerInventoryPayload;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.resources.Identifier;
@@ -61,7 +60,7 @@ public final class EasySortNeoForgeClient {
 			return;
 		}
 		if (sortInventoryKey.matches(event.getKeyEvent())) {
-			ClientPacketDistributor.sendToServer(new SortPlayerInventoryPayload(EasySortClientConfig.getPrimarySortKey()));
+			ClientInventorySort.perform(containerScreen);
 		}
 		if (sortContainerKey.matches(event.getKeyEvent()) && MenuContainers.isSupported(containerScreen.getMenu())) {
 			ClientPacketDistributor.sendToServer(new SortContainerPayload(containerScreen.getMenu().containerId,
