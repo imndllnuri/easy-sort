@@ -59,6 +59,8 @@ jobs:
         with:
           files: release-artifacts/*.jar
           generate_release_notes: true
+          # Backport branch: the newest release from main stays "Latest".
+          make_latest: false
           prerelease: ${{ contains(github.ref_name, '-alpha') || contains(github.ref_name, '-beta') }}
 
       - name: Publish Fabric build to Modrinth & CurseForge
@@ -74,7 +76,7 @@ jobs:
           version-type: ${{ steps.channel.outputs.value }}
           changelog-file: CHANGELOG.md
           loaders: fabric
-          game-versions: 1.21.10
+          game-versions: 1.21.11
           # Fabric API dependency isn't declared here yet - set it manually on
           # each platform's project settings page for now, or add it here
           # later once the exact `id@version(type)` syntax is confirmed.
@@ -92,4 +94,4 @@ jobs:
           version-type: ${{ steps.channel.outputs.value }}
           changelog-file: CHANGELOG.md
           loaders: neoforge
-          game-versions: 1.21.10
+          game-versions: 1.21.11
