@@ -1,0 +1,47 @@
+package com.easysort.core.action;
+
+/**
+ * Everything the player can trigger. Each action has one on-screen button and
+ * one key binding; both platforms build both from this list, so a button and
+ * its key can't drift apart.
+ */
+public enum EasySortAction {
+	SORT_CONTAINER("sort_container", "sort", ButtonIcon.EQUALS, true),
+	QUICK_STACK("quick_stack", "quick_stack", ButtonIcon.ARROW_UP, true),
+	RESTOCK("restock", "restock", ButtonIcon.ARROW_DOWN, true),
+	SETTINGS("settings", "settings", ButtonIcon.GEAR, true),
+	SORT_INVENTORY("sort_inventory", "sort_inventory", ButtonIcon.EQUALS, false);
+
+	private final String keyId;
+	private final String buttonId;
+	private final ButtonIcon icon;
+	private final boolean needsContainer;
+
+	EasySortAction(String keyId, String buttonId, ButtonIcon icon, boolean needsContainer) {
+		this.keyId = keyId;
+		this.buttonId = buttonId;
+		this.icon = icon;
+		this.needsContainer = needsContainer;
+	}
+
+	/**
+	 * Name of the key binding. Minecraft also saves the player's chosen key under
+	 * this name in options.txt, so changing one resets that key for everybody.
+	 */
+	public String keyTranslationKey() {
+		return "key.easy-sort." + keyId;
+	}
+
+	public String buttonTranslationKey() {
+		return "easy-sort.button." + buttonId;
+	}
+
+	public ButtonIcon icon() {
+		return icon;
+	}
+
+	/** Whether this only works in a supported storage screen (chest, shulker box, ...). */
+	public boolean needsContainer() {
+		return needsContainer;
+	}
+}

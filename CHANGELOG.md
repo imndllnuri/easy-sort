@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- Key bindings for every button: Quick Stack, Restock and Sort Settings join
+  Sort Container and Sort Inventory under Controls > Key Binds > Easy Sort.
+
 ### Fixed
 
 - **Item loss/duplication:** sort, quick-stack and restock could replace an
@@ -20,11 +25,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   open a chest to look, not touch), but Easy Sort's server handlers had no
   such check - a spectator could take items out of a chest with Restock.
   Now all four handlers refuse requests from spectators.
-- **Fabric:** typing "r" in the anvil rename box or the creative search box
-  also triggered "Sort Inventory" (default key `R`). Fabric's
+- **Fabric:** typing a bound letter in the anvil rename box or the creative
+  search box also triggered its action ("r" sorted the inventory by default). Fabric's
   `afterKeyPress` fires even when the screen already used the key; NeoForge's
   event does not, so NeoForge was never affected. The hotkeys are now ignored
   while an editable text box has focus.
+- **NeoForge:** a key bound together with Ctrl, Shift or Alt also fired without
+  that extra key being held.
 - Building from a fresh checkout failed with "Toolchain download
   repositories have not been configured" on any machine without a JDK 21
   installed. `build-logic` (an included build) needs Java 21 but had no
@@ -33,13 +40,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Known issues
 
-- **Fabric:** typing "r" into the recipe book's search box (crafting table,
-  inventory) still triggers "Sort Inventory". Vanilla keeps that box private
+- **Fabric:** typing a bound letter into the recipe book's search box (crafting
+  table, inventory) still triggers its action. Vanilla keeps that box private
   and always reports it as unfocused, so it cannot be detected without a new
-  mixin. Rebinding "Sort Inventory" avoids it.
+  mixin. Binding a key that is not a letter avoids it.
 
 ### Changed
 
+- The buttons show icons instead of letters: `=` for both sort buttons, an up
+  arrow for Quick Stack, a down arrow for Restock and a gear for settings.
+- All key bindings are unbound by default. "Sort Inventory" used to be `R`.
+  Players who already have the mod keep the key saved in their `options.txt`.
 - `BUILDING.md` / `DEVELOPMENT.md` now say a full JDK 25 is required (not
   JDK 21, and not a JRE-only install - NeoForge's build tooling needs the
   Java compiler).

@@ -1,7 +1,6 @@
 package com.easysort.platform.neoforge.client.widget;
 
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
+import com.easysort.core.action.ButtonIcon;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
@@ -9,7 +8,7 @@ import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.network.chat.Component;
 
 /**
- * A flat, text-height button meant to sit inline with a screen's title row.
+ * A flat, text-height icon button meant to sit inline with a screen's title row.
  * Vanilla's Button uses a beveled 3-slice texture that reads as too heavy at
  * that size/position, so this draws a plain filled rectangle instead.
  */
@@ -18,14 +17,15 @@ public final class MiniButton extends AbstractButton {
 	private static final int COLOR_BORDER = 0xFF373737;
 	private static final int COLOR_BACKGROUND = 0xFF8B8B8B;
 	private static final int COLOR_BACKGROUND_HOVERED = 0xFFA0A0A0;
-	private static final int COLOR_TEXT = 0xFFFFFFFF;
-	private static final int COLOR_TEXT_DISABLED = 0xFF707070;
-	private static final float TEXT_SCALE = 0.75f;
+	private static final int COLOR_ICON = 0xFFFFFFFF;
+	private static final int COLOR_ICON_DISABLED = 0xFF707070;
 
+	private final ButtonIcon icon;
 	private final Runnable onPress;
 
-	public MiniButton(int x, int y, int size, Component message, Runnable onPress) {
+	public MiniButton(int x, int y, int size, ButtonIcon icon, Component message, Runnable onPress) {
 		super(x, y, size, size, message);
+		this.icon = icon;
 		this.onPress = onPress;
 	}
 
@@ -40,15 +40,16 @@ public final class MiniButton extends AbstractButton {
 		graphics.fill(getX(), getY(), getX() + getWidth(), getY() + getHeight(), COLOR_BORDER);
 		graphics.fill(getX() + 1, getY() + 1, getX() + getWidth() - 1, getY() + getHeight() - 1, background);
 
-		Font font = Minecraft.getInstance().font;
-		int textColor = this.active ? COLOR_TEXT : COLOR_TEXT_DISABLED;
-		int textWidth = font.width(getMessage());
-
-		graphics.pose().pushMatrix();
-		graphics.pose().translate(getX() + getWidth() / 2f, getY() + getHeight() / 2f);
-		graphics.pose().scale(TEXT_SCALE, TEXT_SCALE);
-		graphics.text(font, getMessage(), -textWidth / 2, -4, textColor);
-		graphics.pose().popMatrix();
+		int color = this.active ? COLOR_ICON : COLOR_ICON_DISABLED;
+		int left = getX() + (getWidth() - ButtonIcon.SIZE) / 2;
+		int top = getY() + (getHeight() - ButtonIcon.SIZE) / 2;
+		for (int y = 0; y < ButtonIcon.SIZE; y++) {
+			for (int x = 0; x < ButtonIcon.SIZE; x++) {
+				if (icon.isFilled(x, y)) {
+					graphics.fill(left + x, top + y, left + x + 1, top + y + 1, color);
+				}
+			}
+		}
 	}
 
 	@Override
