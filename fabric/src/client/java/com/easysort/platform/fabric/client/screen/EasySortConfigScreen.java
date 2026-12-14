@@ -3,7 +3,9 @@ package com.easysort.platform.fabric.client.screen;
 import com.easysort.core.sort.SortKey;
 import com.easysort.platform.fabric.client.config.EasySortClientConfig;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 
 import java.util.Locale;
@@ -12,11 +14,13 @@ public final class EasySortConfigScreen extends Screen {
 
 	private final Screen parent;
 	private SortKey primarySortKey;
+	private boolean autoSortOnClose;
 
 	public EasySortConfigScreen(Screen parent) {
 		super(Component.translatable("easy-sort.config.title"));
 		this.parent = parent;
 		this.primarySortKey = EasySortClientConfig.getPrimarySortKey();
+		this.autoSortOnClose = EasySortClientConfig.isAutoSortOnClose();
 	}
 
 	@Override
@@ -25,14 +29,22 @@ public final class EasySortConfigScreen extends Screen {
 					primarySortKey = next(primarySortKey);
 					button.setMessage(sortByLabel());
 				})
-				.bounds(this.width / 2 - 100, this.height / 2 - 20, 200, 20)
+				.bounds(this.width / 2 - 100, this.height / 2 - 34, 200, 20)
+				.build());
+
+		this.addRenderableWidget(Button.builder(autoSortLabel(), button -> {
+					autoSortOnClose = !autoSortOnClose;
+					button.setMessage(autoSortLabel());
+				})
+				.tooltip(Tooltip.create(Component.translatable("easy-sort.config.auto_sort_on_close.tooltip")))
+				.bounds(this.width / 2 - 100, this.height / 2 - 10, 200, 20)
 				.build());
 
 		this.addRenderableWidget(Button.builder(Component.translatable("gui.done"), button -> {
-					EasySortClientConfig.setPrimarySortKey(primarySortKey);
+					EasySortClientConfig.update(primarySortKey, autoSortOnClose);
 					this.onClose();
 				})
-				.bounds(this.width / 2 - 100, this.height / 2 + 10, 200, 20)
+				.bounds(this.width / 2 - 100, this.height / 2 + 20, 200, 20)
 				.build());
 	}
 
@@ -43,6 +55,10 @@ public final class EasySortConfigScreen extends Screen {
 
 	private Component sortByLabel() {
 		return Component.translatable("easy-sort.config.sort_by", Component.translatable(keyTranslationKey(primarySortKey)));
+	}
+
+	private Component autoSortLabel() {
+		return CommonComponents.optionStatus(Component.translatable("easy-sort.config.auto_sort_on_close"), autoSortOnClose);
 	}
 
 	private static SortKey next(SortKey key) {

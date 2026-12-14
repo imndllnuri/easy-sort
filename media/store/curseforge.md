@@ -16,11 +16,15 @@ Easy Sort is a small, vanilla-feel sorting mod for **Fabric** and **NeoForge**. 
 | `=` next to "Inventory" | Sort Inventory | Sorts your 27 main inventory slots. Your hotbar, armor and offhand are never touched |
 | Up arrow | Quick Stack | Moves items from your inventory and hotbar into the container, but only items the container already has |
 | Down arrow | Restock | Fills up the partial stacks you carry, using items from the container. It never gives you new item types |
-| Gear | Settings | Choose what to sort by: mod, item ID, count or name |
+| Gear | Settings | Choose what to sort by (mod, item ID, count or name) and turn auto-sort on or off |
 
 **Works with:** chests, double chests, trapped chests, barrels, ender chests, placed shulker boxes, and minecarts with chests. The Sort Inventory button is on every screen that shows your inventory.
 
-Your sort setting is saved on your own computer, so it follows you to every world and server.
+Your settings are saved on your own computer, so they follow you to every world and server.
+
+## Auto-sort on close
+
+Turn it on with the gear button, and Easy Sort sorts a chest or other storage **each time you close it**. It never sorts while the chest is open, and hoppers do not trigger it. It is **off** until you turn it on. You need version 1.6.0 or newer on your client.
 
 ## Hotkeys
 

@@ -13,9 +13,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 /**
- * Per-player sort preference, persisted client-side. Sent along with each
- * sort request rather than read server-side, so the preference follows the
- * player across servers instead of being a per-server/global setting.
+ * Per-player preferences, persisted client-side. The sort key is sent along
+ * with each sort request and auto-sort is triggered by the client, so both
+ * follow the player across servers instead of being per-server settings.
  */
 public final class EasySortClientConfig {
 
@@ -24,6 +24,7 @@ public final class EasySortClientConfig {
 	private static final int CURRENT_VERSION = 1;
 
 	private static SortKey primarySortKey = SortKey.MOD_ID;
+	private static boolean autoSortOnClose = false;
 
 	private EasySortClientConfig() {
 	}
@@ -32,8 +33,13 @@ public final class EasySortClientConfig {
 		return primarySortKey;
 	}
 
-	public static void setPrimarySortKey(SortKey key) {
-		primarySortKey = key;
+	public static boolean isAutoSortOnClose() {
+		return autoSortOnClose;
+	}
+
+	public static void update(SortKey newPrimarySortKey, boolean newAutoSortOnClose) {
+		primarySortKey = newPrimarySortKey;
+		autoSortOnClose = newAutoSortOnClose;
 		save();
 	}
 
@@ -43,8 +49,12 @@ public final class EasySortClientConfig {
 		}
 		try (Reader reader = Files.newBufferedReader(FILE)) {
 			Data data = GSON.fromJson(reader, Data.class);
-			if (data != null && data.configVersion == CURRENT_VERSION && data.primarySortKey != null) {
-				primarySortKey = SortKey.valueOf(data.primarySortKey);
+			if (data != null && data.configVersion == CURRENT_VERSION) {
+				// Missing in files written before auto-sort existed, which reads as false.
+				autoSortOnClose = data.autoSortOnClose;
+				if (data.primarySortKey != null) {
+					primarySortKey = SortKey.valueOf(data.primarySortKey);
+				}
 			}
 		} catch (IOException | RuntimeException e) {
 			EasySort.LOGGER.warn("Failed to load Easy Sort config, using defaults", e);
@@ -57,6 +67,7 @@ public final class EasySortClientConfig {
 			Data data = new Data();
 			data.configVersion = CURRENT_VERSION;
 			data.primarySortKey = primarySortKey.name();
+			data.autoSortOnClose = autoSortOnClose;
 			try (Writer writer = Files.newBufferedWriter(FILE)) {
 				GSON.toJson(data, writer);
 			}
@@ -68,5 +79,6 @@ public final class EasySortClientConfig {
 	private static final class Data {
 		int configVersion;
 		String primarySortKey;
+		boolean autoSortOnClose;
 	}
 }

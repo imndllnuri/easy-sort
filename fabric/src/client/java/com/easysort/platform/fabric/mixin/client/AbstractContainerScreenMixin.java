@@ -96,6 +96,13 @@ public abstract class AbstractContainerScreenMixin extends Screen {
 		this.addRenderableWidget(easysort$button(EasySortAction.SORT_CONTAINER, 3, buttonY));
 	}
 
+	// Only runs when the player closes the screen (Esc or the inventory key). The
+	// settings screen replacing this one, or the server closing it, do not call it.
+	@Inject(method = "onClose", at = @At("HEAD"))
+	private void easysort$autoSortOnClose(CallbackInfo ci) {
+		ClientActions.onContainerClosing(this, this.menu);
+	}
+
 	private MiniButton easysort$button(EasySortAction action, int indexFromRight, int buttonY) {
 		Component label = Component.translatable(action.buttonTranslationKey());
 		MiniButton button = new MiniButton(easysort$buttonX(indexFromRight), buttonY, BUTTON_SIZE, action.icon(), label,
