@@ -53,6 +53,12 @@ Generator and power cables, the Organiser and the Magic Chest.
 - [ ] Save and reload: chest settings, links and the "show area" buttons.
 - [ ] Power to and from another mod's blocks, and a land-claim mod.
 
+#### Test feedback, to fix
+
+- [ ] Generator **Links: ON** also marks the organiser's linked chests. It should
+      mark only the cables and the machines it powers, either touching its sides
+      or joined by cable. The organiser's own **Chests** button shows its chests.
+
 ### 2. Item cables (planned, not approved yet)
 
 Each cable end is set to Pull or Push by right-clicking it. No power needed.
