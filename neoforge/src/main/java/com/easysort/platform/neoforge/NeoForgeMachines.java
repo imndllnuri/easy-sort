@@ -27,6 +27,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.material.MapColor;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
@@ -84,8 +85,9 @@ final class NeoForgeMachines {
 				MachineContent.generatorType, (entity, side) -> new BufferHandler(entity, entity.power(), false)));
 		modEventBus.addListener((RegisterCapabilitiesEvent event) -> event.registerBlockEntity(Capabilities.Energy.BLOCK,
 				MachineContent.organiserType, (entity, side) -> new BufferHandler(entity, entity.power(), true)));
-		NeoForge.EVENT_BUS.addListener((PlayerInteractEvent.RightClickBlock event) -> {
-			if (event.getEntity() instanceof ServerPlayer user && event.getHand() == InteractionHand.MAIN_HAND
+		// Low priority, so a claim or protection mod can refuse the click first.
+		NeoForge.EVENT_BUS.addListener(EventPriority.LOW, (PlayerInteractEvent.RightClickBlock event) -> {
+			if (!event.getUseBlock().isFalse() && event.getEntity() instanceof ServerPlayer user && event.getHand() == InteractionHand.MAIN_HAND
 					&& Linking.onUseBlock(user, event.getPos())) {
 				event.setCancellationResult(InteractionResult.SUCCESS);
 				event.setCanceled(true);

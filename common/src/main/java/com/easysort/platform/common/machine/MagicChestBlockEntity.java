@@ -43,6 +43,8 @@ public final class MagicChestBlockEntity extends BaseContainerBlockEntity {
 	private int size = MachineRules.chestSlots(0);
 	private int reach = MachineRules.chestReach(0);
 	private int age;
+	// Ticks to wait after finding no home, so a stray item is not searched for all day.
+	private int quiet;
 
 	public MagicChestBlockEntity(BlockPos pos, BlockState state) {
 		super(MachineContent.magicChestType, pos, state);
@@ -86,14 +88,24 @@ public final class MagicChestBlockEntity extends BaseContainerBlockEntity {
 			return;
 		}
 		readUpgrades(server);
-		if (!isEmpty()) {
-			deliver(server);
+		if (quiet > 0) {
+			quiet -= 10;
+		} else if (!isEmpty() && !deliver(server)) {
+			quiet = 100;
 		}
 	}
 
+	/** New contents are looked at straight away. */
+	@Override
+	public void setChanged() {
+		super.setChanged();
+		quiet = 0;
+	}
+
 	/** Sends on everything that has a home in reach. */
-	public void deliver(ServerLevel server) {
+	public boolean deliver(ServerLevel server) {
 		List<Container> homes = null;
+		boolean moved = false;
 		for (int slot = 0; slot < getContainerSize(); slot++) {
 			if (getItem(slot).isEmpty()) {
 				continue;
@@ -103,13 +115,14 @@ public final class MagicChestBlockEntity extends BaseContainerBlockEntity {
 			}
 			for (Container home : homes) {
 				if (Stores.holds(home, getItem(slot))) {
-					Stores.move(this, slot, home);
+					moved |= Stores.move(this, slot, home) > 0;
 					if (getItem(slot).isEmpty()) {
 						break;
 					}
 				}
 			}
 		}
+		return moved;
 	}
 
 	/** The chests in reach that are loaded, nearest first. */

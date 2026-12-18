@@ -11,6 +11,7 @@ import com.easysort.platform.common.machine.MagicChestBlockEntity;
 import com.easysort.platform.common.machine.OrganiserBlock;
 import com.easysort.platform.common.machine.OrganiserBlockEntity;
 import com.easysort.platform.common.machine.OrganiserMenu;
+import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -64,7 +65,10 @@ final class FabricMachines {
 				new MenuType<>(OrganiserMenu::new, FeatureFlags.VANILLA_SET));
 		EnergyStorage.SIDED.registerForBlockEntity((entity, side) -> new BufferStorage(entity, entity.power(), true),
 				MachineContent.organiserType);
-		UseBlockCallback.EVENT.register((player, level, hand, hit) -> player instanceof ServerPlayer user
+		// After the default phase, so a claim or protection mod can refuse the click first.
+		Identifier linking = id("linking");
+		UseBlockCallback.EVENT.addPhaseOrdering(Event.DEFAULT_PHASE, linking);
+		UseBlockCallback.EVENT.register(linking, (player, level, hand, hit) -> player instanceof ServerPlayer user
 				&& hand == InteractionHand.MAIN_HAND && Linking.onUseBlock(user, hit.getBlockPos())
 						? InteractionResult.SUCCESS : InteractionResult.PASS);
 

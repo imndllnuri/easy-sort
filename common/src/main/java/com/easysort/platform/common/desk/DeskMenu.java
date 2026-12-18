@@ -157,7 +157,7 @@ public final class DeskMenu extends AbstractContainerMenu {
 	/** Pays for and hands out a machine part. */
 	private void craft(ServerPlayer user, PlayerTalents talents, Talent talent) {
 		CoreCost cost = CoreCost.of(talent);
-		if (cost == null || !talents.knows(talent) || !canPay(user, cost.xpLevels(), cost.materials())) {
+		if (cost == null || !TalentRules.allows(user, talent) || !canPay(user, cost.xpLevels(), cost.materials())) {
 			return;
 		}
 		pay(user, cost.xpLevels(), cost.materials());
@@ -310,8 +310,10 @@ public final class DeskMenu extends AbstractContainerMenu {
 		int learned = 0;
 		int active = 0;
 		for (Talent talent : Talent.values()) {
-			learned |= talents.knows(talent) ? 1 << talent.ordinal() : 0;
-			active |= talents.activeIds().contains(talent.id()) || !talent.needsSlot() && talents.knows(talent) ? 1 << talent.ordinal() : 0;
+			// With scrolls not required, or in creative, machine parts need no learning.
+			boolean free = !talent.needsSlot() && TalentRules.allows(serverPlayer, talent);
+			learned |= talents.knows(talent) || free ? 1 << talent.ordinal() : 0;
+			active |= talents.activeIds().contains(talent.id()) || free ? 1 << talent.ordinal() : 0;
 		}
 		data.set(LEARNED, learned);
 		data.set(ACTIVE, active);

@@ -44,12 +44,17 @@ final class PowerNetwork {
 						cables++;
 						open.add(next);
 					}
-				} else if (seen.add(next)) {
+				} else if (seen.add(next) && takes(level, next, direction.getOpposite())) {
 					targets.add(new Target(next, direction.getOpposite()));
 				}
 			}
 		}
 		return targets;
+	}
+
+	private static boolean takes(Level level, BlockPos pos, Direction side) {
+		return level.getBlockEntity(pos) instanceof PowerHolder holder ? holder.takesPower()
+				: MachineContent.foreignPower.connects(level, pos, side);
 	}
 
 	/** Gives up to {@code limit} of the source's power away. */

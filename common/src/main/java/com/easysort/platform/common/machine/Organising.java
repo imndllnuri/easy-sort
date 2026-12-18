@@ -3,8 +3,11 @@ package com.easysort.platform.common.machine;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 
-import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.function.Predicate;
 
 /** Brings equal items together: each goes to the container that has the most of it. */
@@ -20,25 +23,43 @@ public final class Organising {
 	 * @return how many stacks moved
 	 */
 	public static int run(List<Container> stores, Predicate<ItemStack> skip, int limit) {
-		int moved = 0;
-		List<ItemStack> done = new ArrayList<>();
+		// Only an item that is in two or more places needs any work.
+		Map<Kind, Integer> places = new LinkedHashMap<>();
 		for (Container store : stores) {
+			Set<Kind> here = new HashSet<>();
 			for (int slot = 0; slot < store.getContainerSize(); slot++) {
 				ItemStack found = store.getItem(slot);
-				if (moved >= limit) {
-					return moved;
-				}
 				// Shulker boxes stay where their owner put them.
-				if (found.isEmpty() || !found.getItem().canFitInsideContainerItems() || skip.test(found)
-						|| done.stream().anyMatch(each -> ItemStack.isSameItemSameComponents(each, found))) {
-					continue;
+				if (!found.isEmpty() && found.getItem().canFitInsideContainerItems() && !skip.test(found)) {
+					here.add(new Kind(found.copyWithCount(1)));
 				}
-				ItemStack kind = found.copyWithCount(1);
-				done.add(kind);
-				moved += gather(stores, kind, limit - moved);
+			}
+			here.forEach(kind -> places.merge(kind, 1, Integer::sum));
+		}
+		int moved = 0;
+		for (var entry : places.entrySet()) {
+			if (moved >= limit) {
+				break;
+			}
+			if (entry.getValue() > 1) {
+				moved += gather(stores, entry.getKey().stack(), limit - moved);
 			}
 		}
 		return moved;
+	}
+
+	/** Equal when the item and everything written on it are. */
+	private record Kind(ItemStack stack) {
+
+		@Override
+		public boolean equals(Object other) {
+			return other instanceof Kind kind && ItemStack.isSameItemSameComponents(stack, kind.stack);
+		}
+
+		@Override
+		public int hashCode() {
+			return ItemStack.hashItemAndComponents(stack);
+		}
 	}
 
 	private static int gather(List<Container> stores, ItemStack kind, int limit) {
