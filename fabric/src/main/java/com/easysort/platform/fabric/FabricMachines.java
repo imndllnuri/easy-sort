@@ -1,0 +1,91 @@
+package com.easysort.platform.fabric;
+
+import com.easysort.platform.common.machine.CableBlock;
+import com.easysort.platform.common.machine.ForeignPower;
+import com.easysort.platform.common.machine.GeneratorBlock;
+import com.easysort.platform.common.machine.GeneratorBlockEntity;
+import com.easysort.platform.common.machine.GeneratorMenu;
+import com.easysort.platform.common.machine.MachineContent;
+import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
+import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.flag.FeatureFlags;
+import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.MapColor;
+import team.reborn.energy.api.EnergyStorage;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Function;
+import java.util.function.UnaryOperator;
+
+/** Registers the machines on Fabric. */
+final class FabricMachines {
+
+	private FabricMachines() {
+	}
+
+	/** @return the items, for the creative tab */
+	static List<Item> register() {
+		List<Item> items = new ArrayList<>();
+		Block generator = block(MachineContent.GENERATOR, GeneratorBlock::new,
+				properties -> properties.mapColor(MapColor.METAL).strength(3.5F).sound(SoundType.METAL), items);
+		block(MachineContent.CABLE, CableBlock::new,
+				properties -> properties.mapColor(MapColor.METAL).strength(0.5F).sound(SoundType.METAL).noOcclusion(), items);
+
+		MachineContent.generatorType = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id(MachineContent.GENERATOR),
+				FabricBlockEntityTypeBuilder.create(GeneratorBlockEntity::new, generator).build());
+		MachineContent.generatorMenu = Registry.register(BuiltInRegistries.MENU, id(MachineContent.GENERATOR),
+				new MenuType<>(GeneratorMenu::new, FeatureFlags.VANILLA_SET));
+
+		EnergyStorage.SIDED.registerForBlockEntity((entity, side) -> new BufferStorage(entity, entity.power(), false),
+				MachineContent.generatorType);
+		MachineContent.foreignPower = new ForeignPower() {
+			@Override
+			public boolean connects(Level level, BlockPos pos, Direction side) {
+				return EnergyStorage.SIDED.find(level, pos, side) != null;
+			}
+
+			@Override
+			public int insert(Level level, BlockPos pos, Direction side, int offered) {
+				EnergyStorage storage = EnergyStorage.SIDED.find(level, pos, side);
+				if (storage == null || !storage.supportsInsertion()) {
+					return 0;
+				}
+				try (Transaction transaction = Transaction.openOuter()) {
+					int taken = (int) storage.insert(offered, transaction);
+					transaction.commit();
+					return taken;
+				}
+			}
+		};
+		return items;
+	}
+
+	private static Identifier id(String name) {
+		return Identifier.fromNamespaceAndPath("easysort", name);
+	}
+
+	private static Block block(String name, Function<BlockBehaviour.Properties, Block> factory,
+			UnaryOperator<BlockBehaviour.Properties> properties, List<Item> items) {
+		ResourceKey<Block> blockKey = ResourceKey.create(Registries.BLOCK, id(name));
+		Block block = Registry.register(BuiltInRegistries.BLOCK, blockKey,
+				factory.apply(properties.apply(BlockBehaviour.Properties.of()).setId(blockKey)));
+		ResourceKey<Item> itemKey = ResourceKey.create(Registries.ITEM, id(name));
+		items.add(Registry.register(BuiltInRegistries.ITEM, itemKey,
+				new BlockItem(block, new Item.Properties().setId(itemKey).useBlockDescriptionPrefix())));
+		return block;
+	}
+}

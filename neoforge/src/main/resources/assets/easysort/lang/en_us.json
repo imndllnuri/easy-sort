@@ -1,4 +1,7 @@
 {
+	"block.easysort.generator": "Coal Generator",
+	"block.easysort.cable": "Power Cable",
+	"easy-sort.machine.power": "Power: %1$s / %2$s RF",
 	"easy-sort.button.sort": "Sort this container",
 	"easy-sort.button.sort_inventory": "Sort your inventory",
 	"easy-sort.button.favorites": "Favorite slots: turn on, then click items that should stay in place. Right-click a starred slot to keep it full",

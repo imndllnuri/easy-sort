@@ -1,0 +1,36 @@
+package com.easysort.platform.common.machine;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+
+/**
+ * What both loaders register for the machines. The types are created by each loader,
+ * whose way of making them differs.
+ */
+public final class MachineContent {
+
+	public static final String GENERATOR = "generator";
+	public static final String CABLE = "cable";
+
+	public static BlockEntityType<GeneratorBlockEntity> generatorType;
+	public static MenuType<GeneratorMenu> generatorMenu;
+
+	/** Replaced by each loader. */
+	public static ForeignPower foreignPower = new ForeignPower() {
+		@Override
+		public boolean connects(Level level, BlockPos pos, Direction side) {
+			return false;
+		}
+
+		@Override
+		public int insert(Level level, BlockPos pos, Direction side, int offered) {
+			return 0;
+		}
+	};
+
+	private MachineContent() {
+	}
+}

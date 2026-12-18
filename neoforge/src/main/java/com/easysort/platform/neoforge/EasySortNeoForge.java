@@ -70,6 +70,7 @@ public final class EasySortNeoForge {
 				properties -> properties.mapColor(MapColor.WOOD).strength(2.5F).sound(SoundType.WOOD));
 		DeferredItem<?> deskItem = items.registerSimpleBlockItem(desk);
 		DeferredItem<?> handbook = items.registerItem(HandbookItem.NAME, HandbookItem::new);
+		List<DeferredItem<?>> machines = NeoForgeMachines.register(modEventBus, blocks, items);
 		blocks.register(modEventBus);
 		items.register(modEventBus);
 		DeferredRegister<MenuType<?>> menus = DeferredRegister.create(Registries.MENU, "easysort");
@@ -83,6 +84,7 @@ public final class EasySortNeoForge {
 					output.accept(deskItem.get());
 					output.accept(handbook.get());
 					scrolls.forEach(scroll -> output.accept(scroll.get()));
+					machines.forEach(machine -> output.accept(machine.get()));
 				})
 				.build());
 		tabs.register(modEventBus);

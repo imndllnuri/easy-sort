@@ -9,7 +9,8 @@
 			"com.easysort.gametest.ContainerAdapterGameTests",
 			"com.easysort.gametest.TransferGameTests",
 			"com.easysort.gametest.FavoriteGameTests",
-			"com.easysort.gametest.MenuContainersGameTests"
+			"com.easysort.gametest.MenuContainersGameTests",
+			"com.easysort.gametest.MachineGameTests"
 		]
 	}
 }

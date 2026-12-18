@@ -92,6 +92,7 @@ public final class EasySort implements ModInitializer {
 			ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("easysort", entry.name()));
 			scrolls.add(Registry.register(BuiltInRegistries.ITEM, key, entry.factory().apply(new Item.Properties().setId(key))));
 		}
+		List<Item> machines = FabricMachines.register();
 		Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, Identifier.fromNamespaceAndPath("easysort", "easysort"),
 				FabricCreativeModeTab.builder()
 						.title(Component.translatable("itemGroup.easysort"))
@@ -100,6 +101,7 @@ public final class EasySort implements ModInitializer {
 							output.accept(deskItem);
 							output.accept(handbook);
 							scrolls.forEach(output::accept);
+							machines.forEach(output::accept);
 						})
 						.build());
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> TalentCommand.register(dispatcher));

@@ -28,3 +28,12 @@ dependencies {
 	implementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
 	implementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
 }
+
+repositories {
+	maven { url = 'https://maven.modmuss50.me/' }
+}
+
+dependencies {
+	// The power system Fabric mods share; packed inside our jar.
+	include(implementation('teamreborn:energy:5.0.0'))
+}
