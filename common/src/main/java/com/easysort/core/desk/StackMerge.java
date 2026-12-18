@@ -96,6 +96,11 @@ public final class StackMerge implements Puzzle {
 		}
 	}
 
+	@Override
+	public boolean canGoOn() {
+		return !stuck();
+	}
+
 	private boolean stuck() {
 		for (int row = 0; row < SIDE; row++) {
 			for (int column = 0; column < SIDE; column++) {
@@ -122,6 +127,11 @@ public final class StackMerge implements Puzzle {
 	@Override
 	public boolean lost() {
 		return !won() && (movesLeft <= 0 || stuck());
+	}
+
+	@Override
+	public void addMoves(int extra) {
+		movesLeft += extra;
 	}
 
 	@Override

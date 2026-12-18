@@ -256,6 +256,11 @@ public final class ChestPacking implements Puzzle {
 	}
 
 	@Override
+	public void addMoves(int extra) {
+		movesLeft += extra;
+	}
+
+	@Override
 	public int movesLeft() {
 		return movesLeft;
 	}

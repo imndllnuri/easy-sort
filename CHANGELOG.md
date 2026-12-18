@@ -15,8 +15,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - **More puzzles** (step 5): Chest Packing and Stack Merge join Memory Pairs. The desk
   picks one at random; another kind costs 1 XP level. Operators can pick one with
   `/easysort puzzle memory_pairs|chest_packing|stack_merge|random`.
-- **Sorter's Handbook** (step 4): a book with pages and a search box. Everyone gets
-  one; craft another from a book and paper. The desk's `?` button opens it.
+- Items picked up from the ground move to the starred slot waiting for them.
+- Shift-clicking an item sends it to the starred slot waiting for it, from a storage
+  container or across the inventory and hotbar.
+- Desk puzzles give more room for mistakes: Memory Pairs 16/20/24 misses, Chest
+  Packing 20/16/12 spare placements, Stack Merge 60/90/160 moves.
+- After a lost puzzle you can buy more tries for 2 XP levels and go on with the
+  same board (+4 in Memory Pairs and Chest Packing, +20 moves in Stack Merge).
+- **Sorter's Handbook** (step 4): a guide drawn as Minecraft's own written book, with a contents page, search,
+  page turning and a Recipes chapter with pictures. Everyone gets one; craft another from a book and paper. The desk's `?` button opens it.
 - **Talent scrolls** (step 2): right-click to learn. 3 active talent slots (6 with
   Talent Slot scrolls), 3 starred slots and 1 profile, each grown by its own scroll.
   Find them in the creative Easy Sort tab or with `/give`. A talent learned with

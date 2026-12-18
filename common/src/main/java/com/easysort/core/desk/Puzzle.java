@@ -16,6 +16,14 @@ public interface Puzzle {
 
 	boolean lost();
 
+	/** Bought tries: more misses, placings or moves on the same board. */
+	void addMoves(int extra);
+
+	/** False when more tries would not help, so none are sold. */
+	default boolean canGoOn() {
+		return true;
+	}
+
 	/** How many more moves, or misses, are left. */
 	int movesLeft();
 

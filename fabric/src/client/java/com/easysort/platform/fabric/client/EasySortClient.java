@@ -1,5 +1,6 @@
 package com.easysort.platform.fabric.client;
 
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
 import com.easysort.platform.fabric.client.screen.HandbookScreen;
 import com.easysort.platform.common.HandbookItem;
@@ -42,10 +43,11 @@ public final class EasySortClient implements ClientModInitializer {
 	public void onInitializeClient() {
 		EasySortClientConfig.load();
 		MenuScreens.register(DeskContent.menu, DeskScreen::new);
-		HandbookItem.opener = () -> Minecraft.getInstance().setScreenAndShow(new HandbookScreen(null, HandbookScreen.BASICS));
+		HandbookItem.opener = () -> Minecraft.getInstance().setScreenAndShow(new HandbookScreen(null, HandbookScreen.CONTENTS));
 
 		ClientPlayNetworking.registerGlobalReceiver(TalentsPayload.TYPE,
 				(payload, context) -> ClientTalents.set(new Limits(Talent.fromIds(payload.talents()), payload.stars(), payload.profiles())));
+		ClientTickEvents.END_CLIENT_TICK.register(client -> ClientFavorites.tick());
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> ClientTalents.reset());
 
 		for (EasySortAction action : EasySortAction.values()) {

@@ -62,4 +62,16 @@ class StackMergeTest {
 		StackMerge game = new StackMerge(new int[] {1, 2, 1, 2, 2, 1, 2, 1, 1, 2, 1, 2, 2, 1, 2, 1}, 9, 50, new Random(1));
 		assertTrue(game.lost());
 	}
+
+	@Test
+	void boughtMovesReviveALostGameUnlessTheBoardIsStuck() {
+		StackMerge game = new StackMerge(board(1, 1), 5, 1, new Random(1));
+		game.act(StackMerge.LEFT);
+		assertTrue(game.lost());
+		assertTrue(game.canGoOn());
+		game.addMoves(20);
+		assertFalse(game.lost());
+		StackMerge full = new StackMerge(new int[] {1, 2, 1, 2, 2, 1, 2, 1, 1, 2, 1, 2, 2, 1, 2, 1}, 9, 0, new Random(1));
+		assertFalse(full.canGoOn());
+	}
 }

@@ -165,6 +165,10 @@ public abstract class AbstractContainerScreenMixin extends Screen implements Fav
 	@Inject(method = "extractRenderState", at = @At("HEAD"))
 	private void easysort$updateInventoryButtonVisibility(GuiGraphicsExtractor graphics, int mouseX, int mouseY,
 			float partialTick, CallbackInfo ci) {
+		// The Scribing Desk gets none of these buttons.
+		if (easysort$inventoryButton == null) {
+			return;
+		}
 		easysort$inventoryButton.visible = !((Object) this instanceof CreativeModeInventoryScreen)
 				|| CreativeModeInventoryScreenAccessor.easysort$getSelectedTab().getType() == CreativeModeTab.Type.INVENTORY;
 		easysort$favoritesButton.visible = easysort$inventoryButton.visible;
@@ -227,6 +231,11 @@ public abstract class AbstractContainerScreenMixin extends Screen implements Fav
 		// picking the item up and clicking outside is not a THROW on this slot.
 		if (input == ContainerInput.THROW && ClientFavorites.isProtected(this, slot)) {
 			ci.cancel();
+		}
+		if (input == ContainerInput.QUICK_MOVE && !ClientFavorites.isProtected(this, slot)
+				&& ClientFavorites.shiftToFavorite((Screen) (Object) this, this.menu, slot)) {
+			ci.cancel();
+			return;
 		}
 		if (input == ContainerInput.QUICK_MOVE && MenuContainers.isSupported(this.menu) && ClientFavorites.isProtected(this, slot)) {
 			ci.cancel();

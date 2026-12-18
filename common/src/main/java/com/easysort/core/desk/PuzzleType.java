@@ -15,10 +15,18 @@ public enum PuzzleType {
 	/** @param difficulty 1 to 3 */
 	public Puzzle create(int difficulty, Random random) {
 		return switch (this) {
-			case MEMORY_PAIRS -> new MemoryPairs(4 + 2 * difficulty, 7 + difficulty, random);
-			case CHEST_PACKING -> new ChestPacking(difficulty == 1 ? 4 : 5, difficulty == 3 ? 5 : 4, 10 - 2 * difficulty, random);
-			case STACK_MERGE -> new StackMerge(4 + difficulty, difficulty == 1 ? 30 : difficulty == 2 ? 45 : 80, random);
+			case MEMORY_PAIRS -> new MemoryPairs(4 + 2 * difficulty, 12 + 4 * difficulty, random);
+			case CHEST_PACKING -> new ChestPacking(difficulty == 1 ? 4 : 5, difficulty == 3 ? 5 : 4, 24 - 4 * difficulty, random);
+			case STACK_MERGE -> new StackMerge(4 + difficulty, difficulty == 1 ? 60 : difficulty == 2 ? 90 : 160, random);
 		};
+	}
+
+	/** XP levels for more tries after a loss. */
+	public static final int MORE_TRIES_XP = 2;
+
+	/** How many tries that buys. */
+	public int moreTries() {
+		return this == STACK_MERGE ? 20 : 4;
 	}
 
 	/** A random kind that is not {@code last}. */

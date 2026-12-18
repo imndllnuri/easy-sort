@@ -1,205 +1,437 @@
 package com.easysort.platform.neoforge.client.screen;
 
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.gui.screens.inventory.PageButton;
+import net.minecraft.client.gui.screens.inventory.BookViewScreen;
+import com.mojang.blaze3d.platform.InputConstants;
 import com.easysort.core.desk.ScrollCost;
 import com.easysort.core.handbook.HandbookSearch;
 import com.easysort.core.talent.Talent;
 import com.easysort.core.talent.Upgrade;
 import com.easysort.platform.common.ClientTalents;
 import com.easysort.platform.common.desk.DeskMenu;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 import java.util.ArrayList;
 import java.util.List;
 
-/** The Sorter's Handbook: a page list with a search box, and the chosen page. */
+/**
+ * The Sorter's Handbook, drawn as the game's written book. The first page is a
+ * table of contents with a search box; each chapter is turned page by page. A
+ * chapter is a list of sections, and a section a list of blocks.
+ */
 public final class HandbookScreen extends Screen {
 
-	/** Page ids, in the order they are listed. */
+	/** The first page. */
+	public static final String CONTENTS = "contents";
 	public static final String BASICS = "basics";
+	public static final String RECIPES = "recipes";
 	public static final String DESK = "desk";
-	private static final List<String> PAGES = List.of(BASICS, "keys", "talents", "slots", DESK,
+	private static final List<String> CHAPTERS = List.of(BASICS, RECIPES, "keys", "talents", "slots", DESK,
 			"memory_pairs", "chest_packing", "stack_merge");
 
-	private static final int WIDTH = 320;
-	private static final int HEIGHT = 196;
-	private static final int TEXT_LEFT = 104;
-	private static final int TEXT_TOP = 24;
-	private static final int TEXT_WIDTH = 208;
-	private static final int TEXT_HEIGHT = 140;
-	private static final int LINE = 10;
-	private static final int INK = 0xFF222222;
+	// Where the game's book screen puts things on its texture.
+	private static final int BOOK = 192;
+	private static final int TEXT_LEFT = 36;
+	private static final int TEXT_TOP = 30;
+	private static final int TEXT_WIDTH = 114;
+	private static final int TEXT_HEIGHT = 128;
+	private static final int LINE = 9;
+	private static final int SLOT = 18;
+	private static final int ENTRY = 10;
+	private static final int FIRST_ENTRY = 28;
+
+	private static final int INK = 0xFF000000;
+	private static final int HEADING_INK = 0xFF6B3A0E;
+	private static final int LINK_INK = 0xFF2A2A8A;
+	private static final int RULE = 0x66603813;
+	private static final int SLOT_BACK = 0x33000000;
 
 	private final Screen parent;
-	private final List<Button> pageButtons = new ArrayList<>();
-	private String page;
+	private String chapter;
 	private String query = "";
-	private List<FormattedCharSequence> lines = List.of();
-	private int scroll;
+	private List<List<Block>> pages = List.of();
+	private int page;
+	private PageButton forward;
+	private EditBox searchBox;
+	private PageButton back;
+	// What the mouse is on while the page is drawn.
+	private Component hovered;
 
-	public HandbookScreen(Screen parent, String page) {
+	public HandbookScreen(Screen parent, String chapter) {
 		super(Component.translatable("item.easysort.handbook"));
 		this.parent = parent;
-		this.page = page;
+		this.chapter = chapter;
 	}
 
 	private int left() {
-		return (this.width - WIDTH) / 2;
+		return (this.width - BOOK) / 2;
 	}
 
 	private int top() {
-		return (this.height - HEIGHT) / 2;
+		return Math.max(2, (this.height - BOOK - 24) / 2);
 	}
 
 	@Override
 	protected void init() {
-		EditBox search = new EditBox(this.font, left() + 8, top() + 24, 88, 16, Component.translatable("easy-sort.book.search"));
-		search.setHint(Component.translatable("easy-sort.book.search"));
-		search.setValue(query);
-		search.setResponder(value -> {
-			query = value;
-			scroll = 0;
-			listPages();
-		});
-		this.addRenderableWidget(search);
+		if (chapter.equals(CONTENTS)) {
+			EditBox search = new EditBox(this.font, left() + TEXT_LEFT, top() + TEXT_TOP + 14, TEXT_WIDTH, 10,
+					Component.translatable("easy-sort.book.search"));
+			search.setBordered(false);
+			search.setTextShadow(false);
+			search.setTextColor(INK);
+			search.setValue(query);
+			search.setResponder(value -> query = value);
+			this.searchBox = this.addRenderableWidget(search);
+		} else {
+			this.addRenderableWidget(Button.builder(Component.translatable("easy-sort.book.contents"), button -> open(CONTENTS))
+					.bounds(this.width / 2 - 100, top() + BOOK + 2, 98, 20)
+					.build());
+		}
+		int doneLeft = chapter.equals(CONTENTS) ? this.width / 2 - 49 : this.width / 2 + 2;
 		this.addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> this.onClose())
-				.bounds(left() + 8, top() + HEIGHT - 26, 88, 20)
+				.bounds(doneLeft, top() + BOOK + 2, 98, 20)
 				.build());
-		pageButtons.clear();
-		listPages();
-		this.setInitialFocus(search);
+		forward = this.addRenderableWidget(new PageButton(left() + 116, top() + 157, true, button -> turn(1), true));
+		back = this.addRenderableWidget(new PageButton(left() + 43, top() + 157, false, button -> turn(-1), true));
+		pages = chapter.equals(CONTENTS) ? List.of() : paginate(layout(chapter));
+		turn(0);
 	}
 
-	/** One button for each page the search finds; moves to the first if the open one is not among them. */
-	private void listPages() {
-		pageButtons.forEach(this::removeWidget);
-		pageButtons.clear();
-		List<String> found = PAGES.stream()
-				.filter(id -> HandbookSearch.matches(query, title(id).getString() + " " + body(id, "").getString()))
+	// The game calls this after init. Typing goes to the search box, not to a button.
+	@Override
+	protected void setInitialFocus() {
+		if (chapter.equals(CONTENTS)) {
+			this.setInitialFocus(searchBox);
+		}
+	}
+
+	private void open(String next) {
+		chapter = next;
+		page = 0;
+		this.rebuildWidgets();
+	}
+
+	private void turn(int steps) {
+		page = Math.clamp(page + steps, 0, Math.max(0, pages.size() - 1));
+		forward.visible = page < pages.size() - 1;
+		back.visible = page > 0;
+	}
+
+	/** The chapters the search finds. */
+	private List<String> found() {
+		return CHAPTERS.stream()
+				.filter(id -> HandbookSearch.matches(query, title(id).getString() + " " + words(id)))
 				.toList();
-		if (!found.isEmpty() && !found.contains(page)) {
-			page = found.get(0);
-			scroll = 0;
-		}
-		for (int i = 0; i < found.size(); i++) {
-			String id = found.get(i);
-			Button button = Button.builder(title(id), pressed -> {
-						page = id;
-						scroll = 0;
-						listPages();
-					})
-					.bounds(left() + 8, top() + 43 + i * 15, 88, 14)
-					.build();
-			button.active = !id.equals(page);
-			pageButtons.add(this.addRenderableWidget(button));
-		}
-		lines = found.isEmpty()
-				? this.font.split(Component.translatable("easy-sort.book.nothing"), TEXT_WIDTH)
-				: this.font.split(body(page, query), TEXT_WIDTH);
-		scroll = Math.min(scroll, maxScroll());
 	}
 
 	private static Component title(String id) {
 		return Component.translatable("easy-sort.book." + id + ".title");
 	}
 
-	/** The page's text, and the entries that follow it on the pages that list things. */
-	private static Component body(String id, String query) {
-		List<Component> entries = entries(id);
-		// While searching, only the entries that match, so the wanted one is on top.
-		List<Component> wanted = query.isBlank() ? entries
-				: entries.stream().filter(entry -> HandbookSearch.matches(query, entry.getString())).toList();
-		MutableComponent text = Component.empty();
-		if (wanted.isEmpty() || wanted.size() == entries.size()) {
-			text.append(Component.translatable("easy-sort.book." + id + ".text"));
-			wanted = entries;
-		}
-		for (Component entry : wanted) {
-			if (!text.getString().isEmpty()) {
-				text.append("\n\n");
+	/** Fills pages from the top, never cutting a block, nor leaving a heading behind. */
+	private static List<List<Block>> paginate(List<Block> blocks) {
+		List<List<Block>> pages = new ArrayList<>();
+		List<Block> page = new ArrayList<>();
+		int used = 0;
+		for (int i = 0; i < blocks.size(); i++) {
+			Block block = blocks.get(i);
+			int needed = block.height();
+			for (int next = i + 1; next < blocks.size() && blocks.get(next - 1).keepsWithNext(); next++) {
+				needed += blocks.get(next).height();
 			}
-			text.append(entry);
+			if (used + needed > TEXT_HEIGHT && !page.isEmpty()) {
+				pages.add(page);
+				page = new ArrayList<>();
+				used = 0;
+			}
+			if (page.isEmpty() && block instanceof Gap) {
+				continue;
+			}
+			page.add(block);
+			used += block.height();
 		}
-		return text;
+		if (!page.isEmpty()) {
+			pages.add(page);
+		}
+		return pages;
 	}
 
-	// Built from the same numbers the desk uses, so the book cannot disagree with it.
-	private static List<Component> entries(String id) {
-		List<Component> entries = new ArrayList<>();
-		if (id.equals("talents")) {
-			for (Talent talent : Talent.values()) {
-				MutableComponent text = Component.translatable(talent.translationKey());
-				if (ClientTalents.has(talent)) {
-					text.append(" ").append(Component.translatable("easy-sort.book.yours"));
-				}
-				text.append("\n").append(Component.translatable("easy-sort.desk.about." + talent.id()));
-				if (talent.parent() != null) {
-					text.append("\n").append(Component.translatable("easy-sort.book.needs",
-							Component.translatable(talent.parent().translationKey())));
-				}
-				appendCost(text, ScrollCost.of(talent));
-				entries.add(text);
-			}
-		} else if (id.equals("slots")) {
-			for (Upgrade upgrade : Upgrade.values()) {
-				MutableComponent text = Component.empty()
-						.append(new ItemStack(DeskMenu.scrollItem(Talent.values().length + upgrade.ordinal())).getHoverName());
-				text.append("\n").append(Component.translatable("easy-sort.desk.about." + upgrade.id()));
-				for (int level = 0; level < upgrade.steps(); level++) {
-					text.append("\n").append(Component.translatable("easy-sort.desk.step", level + 1, upgrade.steps()));
-					appendCost(text, ScrollCost.of(upgrade, level));
-				}
-				entries.add(text);
-			}
+	// The page as blocks. While searching, only the sections that match, so the wanted
+	// one is on top.
+	private List<Block> layout(String id) {
+		List<Section> sections = sections(id);
+		List<Section> wanted = query.isBlank() ? sections
+				: sections.stream().filter(section -> HandbookSearch.matches(query, section.words())).toList();
+		boolean everything = wanted.isEmpty() || wanted.size() == sections.size();
+		List<Block> result = new ArrayList<>();
+		result.add(new PageTitle(this.font.split(title(id).copy().withStyle(ChatFormatting.BOLD), TEXT_WIDTH)));
+		if (everything) {
+			result.addAll(intro(id));
+			wanted = sections;
 		}
-		return entries;
+		wanted.forEach(section -> result.addAll(section.blocks()));
+		return result;
 	}
 
-	private static void appendCost(MutableComponent text, ScrollCost cost) {
-		text.append("\n").append(Component.translatable("easy-sort.desk.xp", cost.xpLevels()));
+	private String words(String id) {
+		StringBuilder words = new StringBuilder(Component.translatable("easy-sort.book." + id + ".text").getString());
+		sections(id).forEach(section -> words.append(' ').append(section.words()));
+		return words.toString();
+	}
+
+	/**
+	 * The page's own text. A line starting with "# " is a heading, and one starting
+	 * with "- " a point in a list.
+	 */
+	private List<Block> intro(String id) {
+		List<Block> result = new ArrayList<>();
+		for (String line : Component.translatable("easy-sort.book." + id + ".text").getString().split("\n", -1)) {
+			if (line.startsWith("# ")) {
+				result.add(heading(null, Component.literal(line.substring(2))));
+			} else if (line.startsWith("- ")) {
+				List<FormattedCharSequence> parts = this.font.split(Component.literal(line.substring(2)), TEXT_WIDTH - 10);
+				for (int i = 0; i < parts.size(); i++) {
+					result.add(new Text(parts.get(i), 10, i == 0));
+				}
+			} else if (line.isEmpty()) {
+				result.add(new Gap(4));
+			} else {
+				result.addAll(paragraph(Component.literal(line)));
+			}
+		}
+		return result;
+	}
+
+	private Heading heading(ItemStack icon, Component text) {
+		return new Heading(icon, this.font.split(text.copy().withStyle(ChatFormatting.BOLD), icon == null ? TEXT_WIDTH : TEXT_WIDTH - 20));
+	}
+
+	private List<Block> paragraph(Component text) {
+		return this.font.split(text, TEXT_WIDTH).stream().<Block>map(line -> new Text(line, 0, false)).toList();
+	}
+
+	/** The entries of the pages that list things, built from the numbers the desk uses. */
+	private List<Section> sections(String id) {
+		List<Section> result = new ArrayList<>();
+		switch (id) {
+			case "talents" -> {
+				for (Talent talent : Talent.values()) {
+					List<Block> body = new ArrayList<>();
+					Component name = Component.translatable(talent.translationKey());
+					body.add(heading(new ItemStack(DeskMenu.scrollItem(talent.ordinal())), name));
+					if (ClientTalents.has(talent)) {
+						body.add(new Text(Component.translatable("easy-sort.book.yours")
+								.withStyle(ChatFormatting.DARK_GREEN).getVisualOrderText(), 0, false));
+					}
+					body.addAll(paragraph(Component.translatable("easy-sort.desk.about." + talent.id())));
+					String words = name.getString() + " " + Component.translatable("easy-sort.desk.about." + talent.id()).getString();
+					if (talent.parent() != null) {
+						Component needs = Component.translatable("easy-sort.book.needs",
+								Component.translatable(talent.parent().translationKey()));
+						body.addAll(paragraph(needs));
+					}
+					body.add(price(ScrollCost.of(talent)));
+					result.add(new Section(words + " " + price(ScrollCost.of(talent)).words(), body));
+				}
+			}
+			case "slots" -> {
+				for (Upgrade upgrade : Upgrade.values()) {
+					ItemStack scrollItem = new ItemStack(DeskMenu.scrollItem(Talent.values().length + upgrade.ordinal()));
+					Component about = Component.translatable("easy-sort.desk.about." + upgrade.id());
+					List<Block> body = new ArrayList<>();
+					body.add(heading(scrollItem, scrollItem.getHoverName()));
+					body.addAll(paragraph(about));
+					for (int level = 0; level < upgrade.steps(); level++) {
+						body.addAll(paragraph(Component.translatable("easy-sort.desk.step", level + 1, upgrade.steps())));
+						body.add(price(ScrollCost.of(upgrade, level)));
+					}
+					result.add(new Section(scrollItem.getHoverName().getString() + " " + about.getString(), body));
+				}
+			}
+			case RECIPES -> recipes(result);
+			default -> {
+			}
+		}
+		return result;
+	}
+
+	private void recipes(List<Section> result) {
+		ItemStack none = ItemStack.EMPTY;
+		ItemStack paper = stack("minecraft:paper", 1);
+		// Any planks work; oak stands for them.
+		ItemStack planks = stack("minecraft:oak_planks", 1);
+		result.add(craft(Component.translatable("easy-sort.book.crafting"), stack("easysort:scribing_desk", 1),
+				List.of(stack("minecraft:ink_sac", 1), paper, none, planks, planks, none, planks, planks, none)));
+		result.add(craft(null, stack("easysort:handbook", 1),
+				List.of(stack("minecraft:book", 1), paper, none, none, none, none, none, none, none)));
+		boolean first = true;
+		for (Talent talent : Talent.values()) {
+			result.add(atDesk(first, new ItemStack(DeskMenu.scrollItem(talent.ordinal())), null, ScrollCost.of(talent)));
+			first = false;
+		}
+		for (Upgrade upgrade : Upgrade.values()) {
+			for (int level = 0; level < upgrade.steps(); level++) {
+				result.add(atDesk(false, new ItemStack(DeskMenu.scrollItem(Talent.values().length + upgrade.ordinal())),
+						Component.translatable("easy-sort.desk.step", level + 1, upgrade.steps()), ScrollCost.of(upgrade, level)));
+			}
+		}
+	}
+
+	private Section craft(Component group, ItemStack made, List<ItemStack> grid) {
+		List<Block> body = new ArrayList<>();
+		if (group != null) {
+			body.add(new Banner(group));
+		}
+		body.add(heading(made, made.getHoverName()));
+		body.add(new Grid(grid, made));
+		StringBuilder words = new StringBuilder(made.getHoverName().getString());
+		grid.stream().filter(each -> !each.isEmpty()).forEach(each -> words.append(' ').append(each.getHoverName().getString()));
+		return new Section(words.toString(), body);
+	}
+
+	private Section atDesk(boolean first, ItemStack scroll, Component step, ScrollCost cost) {
+		Component name = step == null ? scroll.getHoverName()
+				: Component.empty().append(scroll.getHoverName()).append(" - ").append(step);
+		List<Block> body = new ArrayList<>();
+		if (first) {
+			body.add(new Banner(Component.translatable("easy-sort.book.at_desk")));
+		}
+		body.add(heading(scroll, name));
+		Price price = price(cost);
+		body.add(price);
+		return new Section(name.getString() + " " + price.words(), body);
+	}
+
+	private static ItemStack stack(String id, int count) {
+		return new ItemStack(DeskMenu.item(id), count);
+	}
+
+	/** The XP bottle stands for levels; its number is how many. */
+	private static Price price(ScrollCost cost) {
+		List<ItemStack> icons = new ArrayList<>();
+		List<Component> names = new ArrayList<>();
+		icons.add(new ItemStack(Items.EXPERIENCE_BOTTLE, cost.xpLevels()));
+		names.add(Component.translatable("easy-sort.desk.xp", cost.xpLevels()));
 		for (ScrollCost.Material material : cost.materials()) {
-			text.append(", " + material.count() + " ").append(new ItemStack(DeskMenu.item(material.itemId())).getHoverName());
+			ItemStack stack = stack(material.itemId(), material.count());
+			icons.add(stack);
+			names.add(Component.literal(material.count() + " ").append(stack.getHoverName()));
 		}
-	}
-
-	private int maxScroll() {
-		return Math.max(0, lines.size() * LINE - TEXT_HEIGHT);
+		return new Price(icons, names);
 	}
 
 	@Override
 	public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-		scroll = Math.clamp(scroll - (int) Math.round(scrollY * LINE * 3), 0, maxScroll());
+		turn(scrollY < 0 ? 1 : -1);
 		return true;
+	}
+
+	@Override
+	public boolean keyPressed(KeyEvent event) {
+		if (!chapter.equals(CONTENTS) && (event.key() == InputConstants.KEY_LEFT || event.key() == InputConstants.KEY_RIGHT)) {
+			turn(event.key() == InputConstants.KEY_LEFT ? -1 : 1);
+			return true;
+		}
+		return super.keyPressed(event);
+	}
+
+	@Override
+	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+		if (chapter.equals(CONTENTS) && event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
+			List<String> found = found();
+			for (int i = 0; i < found.size(); i++) {
+				if (onEntry(event.x(), event.y(), i)) {
+					this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN, 1.0F));
+					open(found.get(i));
+					return true;
+				}
+			}
+		}
+		return super.mouseClicked(event, doubleClick);
+	}
+
+	private boolean onEntry(double x, double y, int entry) {
+		int entryTop = top() + TEXT_TOP + FIRST_ENTRY + entry * ENTRY;
+		return x >= left() + TEXT_LEFT && x < left() + TEXT_LEFT + TEXT_WIDTH && y >= entryTop && y < entryTop + ENTRY;
 	}
 
 	@Override
 	public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partial) {
 		super.extractBackground(graphics, mouseX, mouseY, partial);
-		graphics.fill(left(), top(), left() + WIDTH, top() + HEIGHT, 0xFFC6C6C6);
-		graphics.outline(left(), top(), WIDTH, HEIGHT, 0xFF000000);
-		graphics.fill(left() + TEXT_LEFT - 4, top() + TEXT_TOP - 4, left() + WIDTH - 4, top() + TEXT_TOP + TEXT_HEIGHT + 4, 0xFFF1E2B8);
+		graphics.blit(RenderPipelines.GUI_TEXTURED, BookViewScreen.BOOK_LOCATION, left(), top(), 0.0F, 0.0F, BOOK, BOOK, 256, 256);
 	}
 
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partial) {
 		super.extractRenderState(graphics, mouseX, mouseY, partial);
-		graphics.text(this.font, this.title, left() + 8, top() + 8, INK, false);
 		int x = left() + TEXT_LEFT;
 		int y = top() + TEXT_TOP;
-		graphics.enableScissor(x, y, x + TEXT_WIDTH, y + TEXT_HEIGHT);
-		for (int i = 0; i < lines.size(); i++) {
-			graphics.text(this.font, lines.get(i), x, y + i * LINE - scroll, INK, false);
+		hovered = null;
+		if (chapter.equals(CONTENTS)) {
+			extractContentsPage(graphics, x, y, mouseX, mouseY);
+		} else if (!pages.isEmpty()) {
+			Component number = Component.translatable("book.pageIndicator", page + 1, pages.size());
+			graphics.text(this.font, number, left() + 148 - this.font.width(number), top() + 16, INK, false);
+			int at = y;
+			for (Block block : pages.get(page)) {
+				block.draw(this, graphics, x, at, mouseX, mouseY);
+				at += block.height();
+			}
 		}
-		graphics.disableScissor();
-		if (maxScroll() > 0) {
-			graphics.text(this.font, Component.translatable("easy-sort.book.more"), x, top() + HEIGHT - 20, INK, false);
+		if (hovered != null) {
+			graphics.setTooltipForNextFrame(hovered, mouseX, mouseY);
+		}
+	}
+
+	private void extractContentsPage(GuiGraphicsExtractor graphics, int x, int y, int mouseX, int mouseY) {
+		Component heading = Component.translatable("easy-sort.book.contents").withStyle(ChatFormatting.BOLD);
+		graphics.text(this.font, heading, x + (TEXT_WIDTH - this.font.width(heading)) / 2, y, INK, false);
+		graphics.fill(x, y + 24, x + TEXT_WIDTH, y + 25, RULE);
+		if (query.isEmpty()) {
+			// Drawn here: the box's own hint has a shadow, which smears on paper.
+			graphics.text(this.font, Component.translatable("easy-sort.book.search"), x + 6, y + 14, 0x88000000, false);
+		}
+		List<String> found = found();
+		if (found.isEmpty()) {
+			int at = y + FIRST_ENTRY;
+			for (FormattedCharSequence line : this.font.split(Component.translatable("easy-sort.book.nothing"), TEXT_WIDTH)) {
+				graphics.text(this.font, line, x, at, INK, false);
+				at += LINE;
+			}
+		}
+		for (int i = 0; i < found.size(); i++) {
+			Component name = title(found.get(i));
+			if (onEntry(mouseX, mouseY, i)) {
+				name = name.copy().withStyle(ChatFormatting.UNDERLINE);
+			}
+			graphics.text(this.font, name, x, y + FIRST_ENTRY + i * ENTRY + 1, LINK_INK, false);
+		}
+	}
+
+	/** An item on a slot background, with its count, and its name under the mouse. */
+	private void icon(GuiGraphicsExtractor graphics, ItemStack stack, Component name, int x, int y, int mouseX, int mouseY) {
+		graphics.fill(x, y, x + 16, y + 16, SLOT_BACK);
+		if (stack.isEmpty()) {
+			return;
+		}
+		graphics.item(stack, x, y);
+		graphics.itemDecorations(this.font, stack, x, y);
+		if (mouseX >= x && mouseX < x + 16 && mouseY >= y && mouseY < y + 16) {
+			hovered = name;
 		}
 	}
 
@@ -211,5 +443,154 @@ public final class HandbookScreen extends Screen {
 	@Override
 	public boolean isPauseScreen() {
 		return false;
+	}
+
+	/** One searchable entry of a chapter. */
+	private record Section(String words, List<Block> blocks) {
+	}
+
+	private interface Block {
+
+		int height();
+
+		/** Whether a page must not end right after it. */
+		default boolean keepsWithNext() {
+			return false;
+		}
+
+		void draw(HandbookScreen screen, GuiGraphicsExtractor graphics, int x, int y, int mouseX, int mouseY);
+	}
+
+	private record Gap(int height) implements Block {
+
+		@Override
+		public void draw(HandbookScreen screen, GuiGraphicsExtractor graphics, int x, int y, int mouseX, int mouseY) {
+		}
+	}
+
+	private record Text(FormattedCharSequence line, int indent, boolean bullet) implements Block {
+
+		@Override
+		public int height() {
+			return LINE;
+		}
+
+		@Override
+		public void draw(HandbookScreen screen, GuiGraphicsExtractor graphics, int x, int y, int mouseX, int mouseY) {
+			if (bullet) {
+				graphics.fill(x + 2, y + 3, x + 5, y + 6, HEADING_INK);
+			}
+			graphics.text(screen.font, line, x + indent, y, INK, false);
+		}
+	}
+
+	private record PageTitle(List<FormattedCharSequence> lines) implements Block {
+
+		@Override
+		public int height() {
+			return lines.size() * LINE + 6;
+		}
+
+		@Override
+		public boolean keepsWithNext() {
+			return true;
+		}
+
+		@Override
+		public void draw(HandbookScreen screen, GuiGraphicsExtractor graphics, int x, int y, int mouseX, int mouseY) {
+			for (int i = 0; i < lines.size(); i++) {
+				graphics.text(screen.font, lines.get(i), x + (TEXT_WIDTH - screen.font.width(lines.get(i))) / 2, y + i * LINE, INK,
+						false);
+			}
+			graphics.fill(x + 20, y + lines.size() * LINE + 1, x + TEXT_WIDTH - 20, y + lines.size() * LINE + 2, RULE);
+		}
+	}
+
+	/** Splits a chapter into its larger parts. */
+	private record Banner(Component text) implements Block {
+
+		@Override
+		public int height() {
+			return 13;
+		}
+
+		@Override
+		public boolean keepsWithNext() {
+			return true;
+		}
+
+		@Override
+		public void draw(HandbookScreen screen, GuiGraphicsExtractor graphics, int x, int y, int mouseX, int mouseY) {
+			Component bold = text.copy().withStyle(ChatFormatting.UNDERLINE);
+			graphics.text(screen.font, bold, x + (TEXT_WIDTH - screen.font.width(bold)) / 2, y + 1, INK, false);
+		}
+	}
+
+	/** A heading, with the icon of what it is about when there is one. */
+	private record Heading(ItemStack icon, List<FormattedCharSequence> lines) implements Block {
+
+		@Override
+		public int height() {
+			return Math.max(icon == null ? 0 : SLOT, lines.size() * LINE) + 4;
+		}
+
+		@Override
+		public boolean keepsWithNext() {
+			return true;
+		}
+
+		@Override
+		public void draw(HandbookScreen screen, GuiGraphicsExtractor graphics, int x, int y, int mouseX, int mouseY) {
+			int textLeft = x;
+			if (icon != null) {
+				screen.icon(graphics, icon, icon.getHoverName(), x, y + 2, mouseX, mouseY);
+				textLeft += 20;
+			}
+			int textTop = y + 2 + (icon != null && lines.size() == 1 ? 4 : 0);
+			for (int i = 0; i < lines.size(); i++) {
+				graphics.text(screen.font, lines.get(i), textLeft, textTop + i * LINE, HEADING_INK, false);
+			}
+		}
+	}
+
+	/** What the desk takes: XP first, then the items. */
+	private record Price(List<ItemStack> icons, List<Component> names) implements Block {
+
+		String words() {
+			StringBuilder words = new StringBuilder();
+			names.forEach(name -> words.append(name.getString()).append(' '));
+			return words.toString();
+		}
+
+		@Override
+		public int height() {
+			return SLOT + 4;
+		}
+
+		@Override
+		public void draw(HandbookScreen screen, GuiGraphicsExtractor graphics, int x, int y, int mouseX, int mouseY) {
+			for (int i = 0; i < icons.size(); i++) {
+				screen.icon(graphics, icons.get(i), names.get(i), x + 20 + i * (SLOT + 2), y + 1, mouseX, mouseY);
+			}
+		}
+	}
+
+	/** A crafting table recipe: 3x3 squares and what they make. */
+	private record Grid(List<ItemStack> squares, ItemStack made) implements Block {
+
+		@Override
+		public int height() {
+			return 3 * SLOT + 6;
+		}
+
+		@Override
+		public void draw(HandbookScreen screen, GuiGraphicsExtractor graphics, int x, int y, int mouseX, int mouseY) {
+			for (int i = 0; i < squares.size(); i++) {
+				ItemStack stack = squares.get(i);
+				screen.icon(graphics, stack, stack.getHoverName(), x + 1 + i % 3 * SLOT, y + 2 + i / 3 * SLOT, mouseX, mouseY);
+			}
+			graphics.text(screen.font, "->", x + 66, y + 2 + SLOT + 4, INK, false);
+			screen.icon(graphics, made, made.getHoverName(), x + 88, y + 2 + SLOT, mouseX, mouseY);
+		}
 	}
 }

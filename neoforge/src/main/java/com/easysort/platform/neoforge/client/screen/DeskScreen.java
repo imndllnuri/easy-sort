@@ -171,6 +171,10 @@ public final class DeskScreen extends AbstractContainerScreen<DeskMenu> {
 			button(graphics, Component.translatable("easy-sort.desk.change"), leftPos + 100, topPos + BUTTON_TOP, 120,
 					mouseX, mouseY);
 		}
+		if (canBuy()) {
+			button(graphics, Component.translatable("easy-sort.desk.buy", type.moreTries(), PuzzleType.MORE_TRIES_XP),
+					leftPos + 100, topPos + BUTTON_TOP, 120, mouseX, mouseY);
+		}
 		if (menu.state() == DeskMenu.State.LOST) {
 			button(graphics, Component.translatable("easy-sort.desk.again"), leftPos + 232, topPos + BUTTON_TOP, 80, mouseX, mouseY);
 		}
@@ -179,6 +183,12 @@ public final class DeskScreen extends AbstractContainerScreen<DeskMenu> {
 	/** One level for another puzzle, while keeping enough for the scroll itself. */
 	private boolean canChange() {
 		return minecraft.player.hasInfiniteMaterials() || minecraft.player.experienceLevel > cost(menu.target()).xpLevels();
+	}
+
+	/** After a loss, with enough XP left for the scroll itself. */
+	private boolean canBuy() {
+		return menu.state() == DeskMenu.State.LOST && menu.canGoOn() && (minecraft.player.hasInfiniteMaterials()
+				|| minecraft.player.experienceLevel >= cost(menu.target()).xpLevels() + PuzzleType.MORE_TRIES_XP);
 	}
 
 	private void extractCards(GuiGraphicsExtractor graphics) {
@@ -300,8 +310,12 @@ public final class DeskScreen extends AbstractContainerScreen<DeskMenu> {
 			if (menu.state() == DeskMenu.State.LOST && inside(x, y, leftPos + 232, topPos + BUTTON_TOP, 80, 20)) {
 				return press(DeskMenu.SOLVE + menu.target());
 			}
+			if (canBuy() && inside(x, y, leftPos + 100, topPos + BUTTON_TOP, 120, 20)) {
+				return press(DeskMenu.BUY);
+			}
 			if (menu.state() == DeskMenu.State.PLAYING) {
-				if (canChange() && inside(x, y, leftPos + 100, topPos + BUTTON_TOP, 120, 20)) {
+				// Not on a double click: this appears where "more tries" was just pressed.
+				if (!doubleClick && canChange() && inside(x, y, leftPos + 100, topPos + BUTTON_TOP, 120, 20)) {
 					return press(DeskMenu.CHANGE);
 				}
 				int action = actionAt(x, y);

@@ -45,6 +45,8 @@ public final class DeskMenu extends AbstractContainerMenu {
 	public static final int LEAVE = 100;
 	/** A different kind of puzzle, for one XP level. */
 	public static final int CHANGE = 101;
+	/** More tries on a lost board, for XP. */
+	public static final int BUY = 102;
 	private static final int MAX_ACTION = LEAVE - ACT;
 
 	public enum State {
@@ -58,7 +60,8 @@ public final class DeskMenu extends AbstractContainerMenu {
 	private static final int MOVES = TARGET + 1;
 	private static final int STATE = MOVES + 1;
 	private static final int TYPE = STATE + 1;
-	private static final int FIRST_VIEW = TYPE + 1;
+	private static final int CAN_GO_ON = TYPE + 1;
+	private static final int FIRST_VIEW = CAN_GO_ON + 1;
 
 	// Which kind of puzzle each player gets next, and had last. A kind stays until it
 	// is solved or failed, so leaving and coming back does not change it for free.
@@ -130,6 +133,8 @@ public final class DeskMenu extends AbstractContainerMenu {
 			}
 		} else if (button == CHANGE && state == State.PLAYING) {
 			change(serverPlayer, talents);
+		} else if (button == BUY && state == State.LOST) {
+			buy(serverPlayer, talents);
 		} else if (button == LEAVE) {
 			puzzle = null;
 			state = State.IDLE;
@@ -203,6 +208,23 @@ public final class DeskMenu extends AbstractContainerMenu {
 		deal(user.getUUID(), cost);
 	}
 
+	/** Like {@link #change}, the XP for the scroll itself is not touched. */
+	private void buy(ServerPlayer user, PlayerTalents talents) {
+		if (puzzle == null || !puzzle.canGoOn() || !canMake(talents, target)) {
+			return;
+		}
+		if (!user.hasInfiniteMaterials()) {
+			if (user.experienceLevel < cost(talents, target).xpLevels() + PuzzleType.MORE_TRIES_XP) {
+				return;
+			}
+			user.giveExperienceLevels(-PuzzleType.MORE_TRIES_XP);
+		}
+		puzzle.addMoves(type.moreTries());
+		// The board is in play again, so leaving keeps the same kind for next time.
+		NEXT.put(user.getUUID(), type);
+		state = State.PLAYING;
+	}
+
 	/** Which kind this player gets from now on, or null for random again. */
 	public static void force(UUID user, PuzzleType kind) {
 		if (kind == null) {
@@ -266,6 +288,7 @@ public final class DeskMenu extends AbstractContainerMenu {
 		data.set(MOVES, puzzle == null ? 0 : puzzle.movesLeft());
 		data.set(STATE, state.ordinal());
 		data.set(TYPE, puzzle == null ? 0 : type.ordinal() + 1);
+		data.set(CAN_GO_ON, puzzle != null && puzzle.canGoOn() ? 1 : 0);
 		int[] view = new int[Puzzle.VIEW_SIZE];
 		if (puzzle != null) {
 			puzzle.view(view);
@@ -296,6 +319,10 @@ public final class DeskMenu extends AbstractContainerMenu {
 
 	public int movesLeft() {
 		return data.get(MOVES);
+	}
+
+	public boolean canGoOn() {
+		return data.get(CAN_GO_ON) != 0;
 	}
 
 	/** The puzzle on the table, or null. */

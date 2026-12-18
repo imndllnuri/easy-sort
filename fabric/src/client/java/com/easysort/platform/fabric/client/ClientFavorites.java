@@ -1,5 +1,10 @@
 package com.easysort.platform.fabric.client;
 
+import java.util.stream.IntStream;
+import java.util.List;
+import net.minecraft.world.inventory.InventoryMenu;
+import net.minecraft.world.inventory.ContainerInput;
+import com.easysort.platform.common.MenuContainers;
 import com.easysort.core.favorite.FavoriteMarker;
 import com.easysort.core.favorite.FavoriteProfiles;
 import com.easysort.core.favorite.FavoriteSlots;
@@ -82,6 +87,121 @@ public final class ClientFavorites {
 	public static boolean isProtected(Screen screen, Slot slot) {
 		int index = inventorySlot(screen, slot);
 		return index >= 0 && PlayerFavorites.isProtected(current(), index, slot.getItem());
+	}
+
+	/**
+	 * A shift-click that goes to the starred slot waiting for that item, where vanilla
+	 * would take the first empty one. Done with ordinary clicks, so any server accepts it.
+	 *
+	 * <p>From a storage container it may go to any starred slot. In the inventory screen
+	 * it goes to the other half: from the main rows to the hotbar and back.
+	 *
+	 * @return false to leave the click to vanilla
+	 */
+	public static boolean shiftToFavorite(Screen screen, AbstractContainerMenu menu, Slot source) {
+		Minecraft minecraft = Minecraft.getInstance();
+		if (source == null || !source.hasItem() || !menu.getCarried().isEmpty() || !source.mayPickup(minecraft.player)) {
+			return false;
+		}
+		int from = inventorySlot(screen, source);
+		boolean fromInventory = from >= 0 && from < Inventory.INVENTORY_SIZE;
+		if (fromInventory ? !(menu instanceof InventoryMenu) : !MenuContainers.isSupported(menu)) {
+			return false;
+		}
+		FavoriteSlots favorites = current();
+		ItemStack moving = source.getItem();
+		List<Slot> targets = menu.slots.stream().filter(slot -> {
+			int index = inventorySlot(screen, slot);
+			if (index < 0 || index >= Inventory.INVENTORY_SIZE || fromInventory && Inventory.isHotbarSlot(index) == Inventory.isHotbarSlot(from)
+					|| !PlayerFavorites.isProtected(favorites, index, moving)) {
+				return false;
+			}
+			ItemStack there = slot.getItem();
+			return there.isEmpty() || ItemStack.isSameItemSameComponents(there, moving) && there.getCount() < slot.getMaxStackSize(there);
+		}).toList();
+		if (targets.isEmpty()) {
+			return false;
+		}
+		moveByClicks(menu, source, targets);
+		return true;
+	}
+
+	// The inventory as it was a tick ago, to see what has just arrived.
+	private static List<ItemStack> before = List.of();
+
+	/**
+	 * Moves newly gained items, such as ones picked up from the ground, to the starred
+	 * slot waiting for them. Only while no screen is open, so that nothing the player
+	 * arranges by hand is moved back.
+	 */
+	public static void tick() {
+		Minecraft minecraft = Minecraft.getInstance();
+		LocalPlayer player = minecraft.player;
+		if (player == null || minecraft.gui.screen() != null || player.isSpectator()
+				|| player.containerMenu != player.inventoryMenu || !player.inventoryMenu.getCarried().isEmpty()) {
+			before = List.of();
+			return;
+		}
+		Inventory inventory = player.getInventory();
+		List<ItemStack> now = IntStream.range(0, inventory.getContainerSize()).mapToObj(i -> inventory.getItem(i).copy()).toList();
+		List<ItemStack> earlier = before;
+		before = now;
+		FavoriteSlots favorites = current();
+		if (earlier.isEmpty() || favorites.isEmpty()) {
+			return;
+		}
+		for (int index = 0; index < Inventory.INVENTORY_SIZE; index++) {
+			ItemStack stack = now.get(index);
+			// More of it in the whole inventory, not just moved about, as swapping hands does.
+			if (stack.isEmpty() || count(now, stack) <= count(earlier, stack)
+					|| count(List.of(stack), stack) <= count(List.of(earlier.get(index)), stack)
+					|| PlayerFavorites.isProtected(favorites, index, inventory.getItem(index))) {
+				continue;
+			}
+			moveToFavorite(player.inventoryMenu, favorites, index);
+			before = List.of();
+		}
+	}
+
+	private static int count(List<ItemStack> stacks, ItemStack like) {
+		return stacks.stream().filter(stack -> ItemStack.isSameItemSameComponents(stack, like)).mapToInt(ItemStack::getCount).sum();
+	}
+
+	private static void moveToFavorite(InventoryMenu menu, FavoriteSlots favorites, int from) {
+		Slot source = menu.getSlot(menuSlot(from));
+		List<Slot> targets = IntStream.range(0, Inventory.INVENTORY_SIZE)
+				.filter(index -> index != from && PlayerFavorites.isProtected(favorites, index, source.getItem()))
+				.mapToObj(index -> menu.getSlot(menuSlot(index)))
+				.filter(slot -> !slot.hasItem() || ItemStack.isSameItemSameComponents(slot.getItem(), source.getItem())
+						&& slot.getItem().getCount() < slot.getMaxStackSize(slot.getItem()))
+				.toList();
+		if (!targets.isEmpty()) {
+			moveByClicks(menu, source, targets);
+		}
+	}
+
+	/** Where an inventory slot is in the player's own menu: the hotbar comes last there. */
+	private static int menuSlot(int index) {
+		return Inventory.isHotbarSlot(index) ? InventoryMenu.USE_ROW_SLOT_START + index : index;
+	}
+
+	private static void moveByClicks(AbstractContainerMenu menu, Slot source, List<Slot> targets) {
+		click(menu, source);
+		for (Slot target : targets) {
+			if (menu.getCarried().isEmpty()) {
+				break;
+			}
+			click(menu, target);
+		}
+		// What did not fit goes back where it came from.
+		if (!menu.getCarried().isEmpty()) {
+			click(menu, source);
+		}
+	}
+
+	private static void click(AbstractContainerMenu menu, Slot slot) {
+		Minecraft minecraft = Minecraft.getInstance();
+		minecraft.gameMode.handleContainerInput(menu.containerId, slot.index, 0, ContainerInput.PICKUP, minecraft.player);
 	}
 
 	public static void toggle(Screen screen, Slot slot) {

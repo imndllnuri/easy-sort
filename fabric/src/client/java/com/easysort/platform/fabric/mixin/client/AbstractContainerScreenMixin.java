@@ -217,6 +217,11 @@ public abstract class AbstractContainerScreenMixin extends Screen implements Fav
 		if (input == ContainerInput.THROW && ClientFavorites.isProtected(this, slot)) {
 			ci.cancel();
 		}
+		if (input == ContainerInput.QUICK_MOVE && !ClientFavorites.isProtected(this, slot)
+				&& ClientFavorites.shiftToFavorite((Screen) (Object) this, this.menu, slot)) {
+			ci.cancel();
+			return;
+		}
 		if (input == ContainerInput.QUICK_MOVE && MenuContainers.isSupported(this.menu) && ClientFavorites.isProtected(this, slot)) {
 			ci.cancel();
 		}

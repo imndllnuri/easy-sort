@@ -1,5 +1,6 @@
 package com.easysort.platform.neoforge.client;
 
+import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.minecraft.client.Minecraft;
 import com.easysort.platform.neoforge.client.screen.HandbookScreen;
 import com.easysort.platform.common.HandbookItem;
@@ -42,9 +43,10 @@ public final class EasySortNeoForgeClient {
 
 	public static void init(IEventBus modEventBus) {
 		EasySortClientConfig.load();
-		HandbookItem.opener = () -> Minecraft.getInstance().setScreenAndShow(new HandbookScreen(null, HandbookScreen.BASICS));
+		HandbookItem.opener = () -> Minecraft.getInstance().setScreenAndShow(new HandbookScreen(null, HandbookScreen.CONTENTS));
 		modEventBus.addListener(EasySortNeoForgeClient::registerKeyMappings);
 		modEventBus.addListener((RegisterMenuScreensEvent event) -> event.register(DeskContent.menu, DeskScreen::new));
+		NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> ClientFavorites.tick());
 		NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> ClientTalents.reset());
 		NeoForge.EVENT_BUS.addListener(EasySortNeoForgeClient::onScreenKeyPressed);
 	}

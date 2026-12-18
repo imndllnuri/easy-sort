@@ -60,6 +60,11 @@ public final class MemoryPairs implements Puzzle {
 	}
 
 	@Override
+	public void addMoves(int extra) {
+		missesLeft += extra;
+	}
+
+	@Override
 	public int movesLeft() {
 		return missesLeft;
 	}
