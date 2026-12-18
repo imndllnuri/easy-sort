@@ -1,6 +1,12 @@
 package com.easysort.gametest;
 
+import com.easysort.core.talent.PlayerTalents;
+import com.easysort.core.talent.Talent;
+import com.easysort.core.talent.Upgrade;
+import com.easysort.platform.common.LearnedTalents;
 import com.easysort.platform.common.machine.GeneratorBlockEntity;
+import java.util.UUID;
+import com.easysort.platform.common.machine.MagicChestBlockEntity;
 import com.easysort.platform.common.machine.OrganiserBlockEntity;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.Item;
@@ -74,6 +80,41 @@ public class MachineGameTests {
 			helper.assertTrue(organiser.power().amount() > 0, Component.literal("no power arrived"));
 			helper.succeed();
 		});
+	}
+
+	@GameTest
+	public void theMagicChestSendsItemsToChestsThatHaveThem(GameTestHelper helper) {
+		BlockPos magic = new BlockPos(1, 1, 1);
+		BlockPos home = new BlockPos(3, 1, 1);
+		helper.setBlock(magic, block("magic_chest"));
+		helper.setBlock(home, Blocks.BARREL);
+		fill(helper, home, new ItemStack(Items.IRON_INGOT, 10));
+		MagicChestBlockEntity chest = helper.getBlockEntity(magic, MagicChestBlockEntity.class);
+		chest.setItem(0, new ItemStack(Items.IRON_INGOT, 60));
+		chest.setItem(1, new ItemStack(Items.DIRT, 5));
+		chest.deliver(helper.getLevel());
+		helper.assertTrue(count(helper, home, Items.IRON_INGOT) == 70, Component.literal("iron did not arrive"));
+		helper.assertTrue(chest.getItem(0).isEmpty(), Component.literal("iron stayed"));
+		helper.assertTrue(chest.getItem(1).getCount() == 5, Component.literal("dirt has no home and should stay"));
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aMagicChestGrowsWithItsOwnersUpgrades(GameTestHelper helper) {
+		BlockPos pos = new BlockPos(1, 1, 1);
+		helper.setBlock(pos, block("magic_chest"));
+		MagicChestBlockEntity chest = helper.getBlockEntity(pos, MagicChestBlockEntity.class);
+		// An owner who is not online, so no creative mode gets in the way.
+		UUID owner = UUID.randomUUID();
+		chest.setOwner(owner);
+		helper.assertTrue(chest.getContainerSize() == 27 && chest.reach() == 8, Component.literal("starts small"));
+		PlayerTalents talents = helper.getLevel().getServer().getDataStorage().computeIfAbsent(LearnedTalents.TYPE).of(owner);
+		talents.learn(Talent.MAGIC_TRICKS);
+		talents.upgrade(Upgrade.CHEST_SIZE);
+		talents.upgrade(Upgrade.CHEST_REACH);
+		chest.setOwner(owner);
+		helper.assertTrue(chest.getContainerSize() == 54 && chest.reach() == 16, Component.literal("did not grow"));
+		helper.succeed();
 	}
 
 	private static void fill(GameTestHelper helper, BlockPos pos, ItemStack... stacks) {

@@ -1,5 +1,6 @@
 package com.easysort.platform.fabric.client.screen;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.renderer.RenderPipelines;
@@ -8,6 +9,7 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.gui.screens.inventory.PageButton;
 import net.minecraft.client.gui.screens.inventory.BookViewScreen;
 import com.mojang.blaze3d.platform.InputConstants;
+import com.easysort.core.desk.CoreCost;
 import com.easysort.core.desk.ScrollCost;
 import com.easysort.core.handbook.HandbookSearch;
 import com.easysort.core.talent.Talent;
@@ -40,7 +42,7 @@ public final class HandbookScreen extends Screen {
 	public static final String BASICS = "basics";
 	public static final String RECIPES = "recipes";
 	public static final String DESK = "desk";
-	private static final List<String> CHAPTERS = List.of(BASICS, RECIPES, "keys", "talents", "slots", DESK,
+	private static final List<String> CHAPTERS = List.of(BASICS, RECIPES, "machines", "keys", "talents", "slots", DESK,
 			"memory_pairs", "chest_packing", "stack_merge");
 
 	// Where the game's book screen puts things on its texture.
@@ -278,8 +280,17 @@ public final class HandbookScreen extends Screen {
 				List.of(stack("minecraft:ink_sac", 1), paper, none, planks, planks, none, planks, planks, none)));
 		result.add(craft(null, stack("easysort:handbook", 1),
 				List.of(stack("minecraft:book", 1), paper, none, none, none, none, none, none, none)));
+		for (ItemStack made : List.of(stack("easysort:generator", 1), stack("easysort:cable", 6), stack("easysort:organiser", 1),
+				stack("easysort:magic_chest", 1))) {
+			result.add(craft(null, made, machineGrid(BuiltInRegistries.ITEM.getKey(made.getItem()).getPath())));
+		}
 		boolean first = true;
 		for (Talent talent : Talent.values()) {
+			CoreCost core = CoreCost.of(talent);
+			if (core != null) {
+				result.add(atDesk(false, stack("easysort:" + core.itemName(), 1), null,
+						new ScrollCost(core.xpLevels(), core.materials(), 1)));
+			}
 			result.add(atDesk(first, new ItemStack(DeskMenu.scrollItem(talent.ordinal())), null, ScrollCost.of(talent)));
 			first = false;
 		}
@@ -289,6 +300,19 @@ public final class HandbookScreen extends Screen {
 						Component.translatable("easy-sort.desk.step", level + 1, upgrade.steps()), ScrollCost.of(upgrade, level)));
 			}
 		}
+	}
+
+	private static List<ItemStack> machineGrid(String name) {
+		ItemStack none = ItemStack.EMPTY;
+		ItemStack iron = stack("minecraft:iron_ingot", 1);
+		ItemStack copper = stack("minecraft:copper_ingot", 1);
+		return switch (name) {
+			case "generator" -> List.of(iron, copper, iron, iron, stack("minecraft:furnace", 1), iron, iron, copper, iron);
+			case "cable" -> List.of(copper, stack("minecraft:redstone", 1), copper, none, none, none, none, none, none);
+			case "organiser" -> List.of(none, iron, none, iron, stack("easysort:organiser_core", 1), iron, none,
+					stack("minecraft:hopper", 1), none);
+			default -> List.of(stack("easysort:magic_core", 1), stack("minecraft:chest", 1), none, none, none, none, none, none, none);
+		};
 	}
 
 	private Section craft(Component group, ItemStack made, List<ItemStack> grid) {

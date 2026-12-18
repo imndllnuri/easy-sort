@@ -15,6 +15,8 @@ public final class MachineContent {
 	public static final String GENERATOR = "generator";
 	public static final String CABLE = "cable";
 	public static final String ORGANISER = "organiser";
+	public static final String MAGIC_CHEST = "magic_chest";
+	public static final String MAGIC_CORE = "magic_core";
 	public static final String ORGANISER_CORE = "organiser_core";
 
 	public static BlockEntityType<GeneratorBlockEntity> generatorType;
@@ -22,6 +24,8 @@ public final class MachineContent {
 
 	public static BlockEntityType<OrganiserBlockEntity> organiserType;
 	public static MenuType<OrganiserMenu> organiserMenu;
+
+	public static BlockEntityType<MagicChestBlockEntity> magicChestType;
 
 	/** Replaced by each loader. */
 	public static ForeignPower foreignPower = new ForeignPower() {

@@ -1,0 +1,185 @@
+package com.easysort.platform.common.machine;
+
+import com.easysort.core.machine.MachineRules;
+import com.easysort.core.talent.PlayerTalents;
+import com.easysort.core.talent.Upgrade;
+import com.easysort.platform.common.LearnedTalents;
+import com.easysort.platform.common.TalentRules;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.NonNullList;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Container;
+import net.minecraft.world.ContainerHelper;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ChestMenu;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+
+/**
+ * A chest that sends what is put in it on to chests nearby that already have the same
+ * item. What has no home stays. Its size and reach are its owner's upgrades.
+ */
+public final class MagicChestBlockEntity extends BaseContainerBlockEntity {
+
+	private NonNullList<ItemStack> items = NonNullList.withSize(MachineRules.CHEST_MAX_SLOTS, ItemStack.EMPTY);
+	private UUID owner;
+	// Only ever grows, so nothing is left in a slot that has gone.
+	private int size = MachineRules.chestSlots(0);
+	private int reach = MachineRules.chestReach(0);
+	private int age;
+
+	public MagicChestBlockEntity(BlockPos pos, BlockState state) {
+		super(MachineContent.magicChestType, pos, state);
+	}
+
+	public void setOwner(UUID owner) {
+		this.owner = owner;
+		setChanged();
+		if (level instanceof ServerLevel server) {
+			readUpgrades(server);
+		}
+	}
+
+	public int reach() {
+		return reach;
+	}
+
+	/** With scrolls not required, and for an owner in creative, everything is unlocked. */
+	private void readUpgrades(ServerLevel server) {
+		int sizeLevel = 0;
+		int reachLevel = 0;
+		ServerPlayer online = owner == null ? null : server.getServer().getPlayerList().getPlayer(owner);
+		if (!server.getServer().getGameRules().get(TalentRules.REQUIRE_SCROLLS) || online != null && online.isCreative()) {
+			sizeLevel = Upgrade.CHEST_SIZE.steps();
+			reachLevel = Upgrade.CHEST_REACH.steps();
+		} else if (owner != null) {
+			PlayerTalents talents = server.getServer().getDataStorage().computeIfAbsent(LearnedTalents.TYPE).of(owner);
+			sizeLevel = talents.level(Upgrade.CHEST_SIZE);
+			reachLevel = talents.level(Upgrade.CHEST_REACH);
+		}
+		int grown = Math.max(size, MachineRules.chestSlots(sizeLevel));
+		if (grown != size) {
+			size = grown;
+			setChanged();
+		}
+		reach = MachineRules.chestReach(reachLevel);
+	}
+
+	public void serverTick() {
+		if (age++ % 10 != 0 || !(level instanceof ServerLevel server)) {
+			return;
+		}
+		readUpgrades(server);
+		if (!isEmpty()) {
+			deliver(server);
+		}
+	}
+
+	/** Sends on everything that has a home in reach. */
+	public void deliver(ServerLevel server) {
+		List<Container> homes = null;
+		for (int slot = 0; slot < getContainerSize(); slot++) {
+			if (getItem(slot).isEmpty()) {
+				continue;
+			}
+			if (homes == null) {
+				homes = homes(server);
+			}
+			for (Container home : homes) {
+				if (Stores.holds(home, getItem(slot))) {
+					Stores.move(this, slot, home);
+					if (getItem(slot).isEmpty()) {
+						break;
+					}
+				}
+			}
+		}
+	}
+
+	/** The chests in reach that are loaded, nearest first. */
+	private List<Container> homes(ServerLevel server) {
+		Set<BlockPos> found = new LinkedHashSet<>();
+		for (int x = worldPosition.getX() - reach >> 4; x <= worldPosition.getX() + reach >> 4; x++) {
+			for (int z = worldPosition.getZ() - reach >> 4; z <= worldPosition.getZ() + reach >> 4; z++) {
+				LevelChunk chunk = server.getChunkSource().getChunkNow(x, z);
+				if (chunk == null) {
+					continue;
+				}
+				for (BlockPos pos : chunk.getBlockEntities().keySet()) {
+					if (pos.distChessboard(worldPosition) <= reach && Stores.isStore(server, pos)) {
+						found.add(Stores.canonical(server, pos));
+					}
+				}
+			}
+		}
+		List<BlockPos> nearest = new ArrayList<>(found);
+		nearest.sort(Comparator.comparingDouble((BlockPos pos) -> pos.distSqr(worldPosition)));
+		return nearest.stream().map(pos -> Stores.open(server, pos)).filter(java.util.Objects::nonNull).toList();
+	}
+
+	@Override
+	public int getContainerSize() {
+		return size;
+	}
+
+	@Override
+	protected NonNullList<ItemStack> getItems() {
+		return items;
+	}
+
+	@Override
+	protected void setItems(NonNullList<ItemStack> items) {
+		this.items = items;
+	}
+
+	@Override
+	protected Component getDefaultName() {
+		return Component.translatable("block.easysort.magic_chest");
+	}
+
+	/** One screen of up to 54 slots. */
+	public AbstractContainerMenu openPage(int id, Inventory inventory, int page) {
+		if (size <= 27) {
+			return ChestMenu.threeRows(id, inventory, new ChestPage(this, 0, 27));
+		}
+		return ChestMenu.sixRows(id, inventory, new ChestPage(this, page * 54, 54));
+	}
+
+	@Override
+	protected AbstractContainerMenu createMenu(int id, Inventory inventory) {
+		return openPage(id, inventory, 0);
+	}
+
+	@Override
+	protected void saveAdditional(ValueOutput output) {
+		super.saveAdditional(output);
+		ContainerHelper.saveAllItems(output, items);
+		output.putInt("size", size);
+		output.storeNullable("owner", UUIDUtil.CODEC, owner);
+	}
+
+	@Override
+	protected void loadAdditional(ValueInput input) {
+		super.loadAdditional(input);
+		items = NonNullList.withSize(MachineRules.CHEST_MAX_SLOTS, ItemStack.EMPTY);
+		ContainerHelper.loadAllItems(input, items);
+		size = Math.clamp(input.getIntOr("size", MachineRules.chestSlots(0)), 27, MachineRules.CHEST_MAX_SLOTS);
+		owner = input.read("owner", UUIDUtil.CODEC).orElse(null);
+	}
+}

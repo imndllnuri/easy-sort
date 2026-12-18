@@ -18,6 +18,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - Items picked up from the ground move to the starred slot waiting for them.
 - Shift-clicking an item sends it to the starred slot waiting for it, from a storage
   container or across the inventory and hotbar.
+- **Coal Generator** and **Power Cable**: burn coal or charcoal for RF. Works with
+  other mods' machines; on Fabric through the Team Reborn Energy library, packed
+  inside the mod.
+- **Organiser** (new talent): link up to 16 chests and it moves equal items into the
+  chest that has the most, for 100 RF a stack. Items can be marked to be left alone.
+- **Magic Chest** (new talent, Magic Tricks): sends what you put in it to nearby
+  chests that already have it. Chest Size and Chest Reach upgrades grow it to 108
+  slots and 32 blocks.
 - Desk puzzles give more room for mistakes: Memory Pairs 16/20/24 misses, Chest
   Packing 20/16/12 spare placements, Stack Merge 60/90/160 moves.
 - After a lost puzzle you can buy more tries for 2 XP levels and go on with the

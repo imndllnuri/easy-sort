@@ -25,15 +25,15 @@ public final class PlayerTalents {
 	private boolean gotHandbook;
 
 	public PlayerTalents() {
-		this(List.of(), List.of(), 0, 0, 0);
+		this(List.of(), List.of());
 	}
 
-	public PlayerTalents(List<String> learned, List<String> active, int slots, int stars, int profiles) {
+	/** @param levels steps done of each upgrade, in their order; missing ones are none */
+	public PlayerTalents(List<String> learned, List<String> active, int... levels) {
 		this.learned = new ArrayList<>(learned);
 		this.active = new ArrayList<>(active);
-		int[] saved = {slots, stars, profiles};
 		for (Upgrade upgrade : Upgrade.values()) {
-			upgrades[upgrade.ordinal()] = Math.clamp(saved[upgrade.ordinal()], 0, upgrade.steps());
+			upgrades[upgrade.ordinal()] = upgrade.ordinal() < levels.length ? Math.clamp(levels[upgrade.ordinal()], 0, upgrade.steps()) : 0;
 		}
 	}
 

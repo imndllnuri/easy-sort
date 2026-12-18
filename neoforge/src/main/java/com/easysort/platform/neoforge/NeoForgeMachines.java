@@ -6,6 +6,8 @@ import com.easysort.platform.common.machine.GeneratorBlock;
 import com.easysort.platform.common.machine.GeneratorBlockEntity;
 import com.easysort.platform.common.machine.GeneratorMenu;
 import com.easysort.platform.common.machine.Linking;
+import com.easysort.platform.common.machine.MagicChestBlock;
+import com.easysort.platform.common.machine.MagicChestBlockEntity;
 import com.easysort.platform.common.machine.OrganiserBlock;
 import com.easysort.platform.common.machine.OrganiserBlockEntity;
 import com.easysort.platform.common.machine.OrganiserMenu;
@@ -58,11 +60,18 @@ final class NeoForgeMachines {
 		added.add(items.registerSimpleBlockItem(organiser));
 		added.add(items.registerItem(MachineContent.ORGANISER_CORE, Item::new));
 
+		DeferredBlock<MagicChestBlock> magicChest = blocks.registerBlock(MachineContent.MAGIC_CHEST, MagicChestBlock::new,
+				properties -> properties.mapColor(MapColor.COLOR_PURPLE).strength(2.5F).sound(SoundType.WOOD));
+		added.add(items.registerSimpleBlockItem(magicChest));
+		added.add(items.registerItem(MachineContent.MAGIC_CORE, Item::new));
+
 		DeferredRegister<BlockEntityType<?>> entities = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, "easysort");
 		entities.register(MachineContent.GENERATOR,
 				() -> MachineContent.generatorType = new BlockEntityType<>(GeneratorBlockEntity::new, generator.get()));
 		entities.register(MachineContent.ORGANISER,
 				() -> MachineContent.organiserType = new BlockEntityType<>(OrganiserBlockEntity::new, organiser.get()));
+		entities.register(MachineContent.MAGIC_CHEST,
+				() -> MachineContent.magicChestType = new BlockEntityType<>(MagicChestBlockEntity::new, magicChest.get()));
 		entities.register(modEventBus);
 		DeferredRegister<MenuType<?>> menus = DeferredRegister.create(Registries.MENU, "easysort");
 		menus.register(MachineContent.GENERATOR,

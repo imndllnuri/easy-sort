@@ -11,6 +11,19 @@ public final class MachineRules {
 	public static final int LINK_RANGE = 16;
 	public static final int IGNORE_SLOTS = 5;
 
+	/** A magic chest never holds more than this. */
+	public static final int CHEST_MAX_SLOTS = 108;
+
+	/** @param level steps of the Chest Size upgrade */
+	public static int chestSlots(int level) {
+		return level <= 0 ? 27 : level == 1 ? 54 : CHEST_MAX_SLOTS;
+	}
+
+	/** @param level steps of the Chest Reach upgrade */
+	public static int chestReach(int level) {
+		return 8 * (1 + Math.clamp(level, 0, 3));
+	}
+
 	private MachineRules() {
 	}
 }

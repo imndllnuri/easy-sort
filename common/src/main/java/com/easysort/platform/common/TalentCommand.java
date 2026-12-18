@@ -101,6 +101,7 @@ public final class TalentCommand {
 				// Fav slots is learned first, as the upgrades need it, and the slots are
 				// opened before the rest so that as many as possible become active.
 				talents.learn(Talent.FAVORITES);
+				talents.learn(Talent.MAGIC_TRICKS);
 				for (Upgrade upgrade : Upgrade.values()) {
 					while (talents.upgrade(upgrade) == PlayerTalents.Result.LEARNED) {
 					}

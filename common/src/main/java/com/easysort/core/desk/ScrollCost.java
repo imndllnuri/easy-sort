@@ -20,6 +20,7 @@ public record ScrollCost(int xpLevels, List<Material> materials, int difficulty)
 					new Material("minecraft:lapis_lazuli", 2), PAPER);
 			case AUTO_SORT -> List.of(new Material("minecraft:ender_pearl", 2), new Material("minecraft:diamond", 1), PAPER);
 			case ORGANISER -> List.of(new Material("minecraft:iron_ingot", 4), new Material("minecraft:redstone", 4), PAPER);
+			case MAGIC_TRICKS -> List.of(new Material("minecraft:gold_ingot", 4), new Material("minecraft:amethyst_shard", 2), PAPER);
 			case KEEP_FULL -> List.of(new Material("minecraft:diamond", 4), new Material("minecraft:echo_shard", 1), PAPER);
 		};
 		return withPuzzle(talent.xpLevels(), materials, talent.tier());

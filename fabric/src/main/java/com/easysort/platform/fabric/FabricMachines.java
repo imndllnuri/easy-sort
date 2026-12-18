@@ -6,6 +6,8 @@ import com.easysort.platform.common.machine.GeneratorBlock;
 import com.easysort.platform.common.machine.GeneratorBlockEntity;
 import com.easysort.platform.common.machine.GeneratorMenu;
 import com.easysort.platform.common.machine.Linking;
+import com.easysort.platform.common.machine.MagicChestBlock;
+import com.easysort.platform.common.machine.MagicChestBlockEntity;
 import com.easysort.platform.common.machine.OrganiserBlock;
 import com.easysort.platform.common.machine.OrganiserBlockEntity;
 import com.easysort.platform.common.machine.OrganiserMenu;
@@ -65,6 +67,12 @@ final class FabricMachines {
 		UseBlockCallback.EVENT.register((player, level, hand, hit) -> player instanceof ServerPlayer user
 				&& hand == InteractionHand.MAIN_HAND && Linking.onUseBlock(user, hit.getBlockPos())
 						? InteractionResult.SUCCESS : InteractionResult.PASS);
+
+		Block magicChest = block(MachineContent.MAGIC_CHEST, MagicChestBlock::new,
+				properties -> properties.mapColor(MapColor.COLOR_PURPLE).strength(2.5F).sound(SoundType.WOOD), items);
+		item(MachineContent.MAGIC_CORE, items);
+		MachineContent.magicChestType = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id(MachineContent.MAGIC_CHEST),
+				FabricBlockEntityTypeBuilder.create(MagicChestBlockEntity::new, magicChest).build());
 
 		MachineContent.generatorType = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id(MachineContent.GENERATOR),
 				FabricBlockEntityTypeBuilder.create(GeneratorBlockEntity::new, generator).build());

@@ -14,8 +14,8 @@ class TalentTest {
 	@Test
 	void savedIdsNeverChange() {
 		assertEquals(List.of("quick_stack", "favorites", "take_all", "restock", "exact_item", "put_all",
-				"auto_sort", "keep_full", "organiser"), Arrays.stream(Talent.values()).map(Talent::id).toList());
-		assertEquals(List.of("slot", "more_stars", "more_profiles"), Arrays.stream(Upgrade.values()).map(Upgrade::id).toList());
+				"auto_sort", "keep_full", "organiser", "magic_tricks"), Arrays.stream(Talent.values()).map(Talent::id).toList());
+		assertEquals(List.of("slot", "more_stars", "more_profiles", "chest_size", "chest_reach"), Arrays.stream(Upgrade.values()).map(Upgrade::id).toList());
 	}
 
 	@Test
@@ -92,5 +92,16 @@ class TalentTest {
 		player.learn(Talent.KEEP_FULL);
 		player.deactivate(Talent.FAVORITES);
 		assertTrue(player.limits().talents().isEmpty());
+	}
+
+	@Test
+	void machineTalentsTakeNoSlot() {
+		PlayerTalents player = new PlayerTalents();
+		for (Talent talent : List.of(Talent.QUICK_STACK, Talent.FAVORITES, Talent.TAKE_ALL, Talent.ORGANISER)) {
+			assertEquals(PlayerTalents.Result.LEARNED, player.learn(talent));
+		}
+		assertTrue(player.limits().talents().contains(Talent.ORGANISER));
+		assertEquals(3, player.activeIds().size());
+		assertEquals(PlayerTalents.Result.ALREADY_KNOWN, player.learn(Talent.ORGANISER));
 	}
 }

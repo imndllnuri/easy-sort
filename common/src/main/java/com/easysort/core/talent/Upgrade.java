@@ -4,7 +4,9 @@ package com.easysort.core.talent;
 public enum Upgrade {
 	TALENT_SLOT("slot", null, 15, 25, 35),
 	MORE_STARS("more_stars", Talent.FAVORITES, 10, 20, 30),
-	MORE_PROFILES("more_profiles", Talent.FAVORITES, 10, 15, 20, 25);
+	MORE_PROFILES("more_profiles", Talent.FAVORITES, 10, 15, 20, 25),
+	CHEST_SIZE("chest_size", Talent.MAGIC_TRICKS, 10, 20),
+	CHEST_REACH("chest_reach", Talent.MAGIC_TRICKS, 10, 20, 30);
 
 	private final String id;
 	private final Talent needs;

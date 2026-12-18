@@ -1,0 +1,12 @@
+{
+	"parent": "minecraft:block/cube",
+	"textures": {
+		"particle": "easysort:block/magic_chest_side",
+		"north": "easysort:block/magic_chest_front",
+		"south": "easysort:block/magic_chest_front",
+		"east": "easysort:block/magic_chest_side",
+		"west": "easysort:block/magic_chest_side",
+		"up": "easysort:block/magic_chest_top",
+		"down": "easysort:block/magic_chest_top"
+	}
+}

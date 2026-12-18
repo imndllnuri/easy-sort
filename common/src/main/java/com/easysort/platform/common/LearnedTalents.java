@@ -23,9 +23,11 @@ public final class LearnedTalents extends SavedData {
 			Codec.INT.optionalFieldOf("slots", 0).forGetter(player -> player.level(Upgrade.TALENT_SLOT)),
 			Codec.INT.optionalFieldOf("stars", 0).forGetter(player -> player.level(Upgrade.MORE_STARS)),
 			Codec.INT.optionalFieldOf("profiles", 0).forGetter(player -> player.level(Upgrade.MORE_PROFILES)),
+			Codec.INT.optionalFieldOf("chest_size", 0).forGetter(player -> player.level(Upgrade.CHEST_SIZE)),
+			Codec.INT.optionalFieldOf("chest_reach", 0).forGetter(player -> player.level(Upgrade.CHEST_REACH)),
 			Codec.BOOL.optionalFieldOf("handbook", false).forGetter(PlayerTalents::gotHandbook))
-			.apply(instance, (learned, active, slots, stars, profiles, handbook) -> {
-				PlayerTalents player = new PlayerTalents(learned, active, slots, stars, profiles);
+			.apply(instance, (learned, active, slots, stars, profiles, size, reach, handbook) -> {
+				PlayerTalents player = new PlayerTalents(learned, active, slots, stars, profiles, size, reach);
 				player.setGotHandbook(handbook);
 				return player;
 			}));

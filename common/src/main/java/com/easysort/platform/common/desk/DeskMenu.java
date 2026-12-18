@@ -181,6 +181,8 @@ public final class DeskMenu extends AbstractContainerMenu {
 		if (!user.getInventory().add(stack)) {
 			user.spawnAtLocation((ServerLevel) user.level(), stack);
 		}
+		// The desk has no inventory slots, so the new item is sent here.
+		user.inventoryMenu.broadcastChanges();
 	}
 
 	private static boolean canMake(PlayerTalents talents, int scroll) {
