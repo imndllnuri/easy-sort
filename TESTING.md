@@ -54,6 +54,9 @@ Run before every tagged release, on every platform being released
       Stack and Restock treat only that one as the favorite (survival and creative)
 - [ ] Take All / Put All: chest, double chest and shulker box, button and key;
       favorites, armor and offhand stay; a full target keeps the rest
+- [ ] Restock stops at the slot's number with auto refill off and on
+- [ ] Keep full: chest, hopper, dispenser; auto refill starts off; fills on close up to the number; not
+      after taking that item by hand; never removes extra; survives a restart
 - [ ] Favorites: misplaced ones go back with Sort Inventory, ones in the chest with
       Restock; switching profiles changes which slots are green
 - [ ] Creative inventory: sort, then pick up an item from its new slot and put it

@@ -7,6 +7,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ChestMenu;
+import net.minecraft.world.inventory.DispenserMenu;
+import net.minecraft.world.inventory.HopperMenu;
 import net.minecraft.world.inventory.ShulkerBoxMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -19,6 +21,23 @@ import net.minecraft.world.level.GameType;
  * not just against the ChestMenu case it was designed around.
  */
 public class MenuContainersGameTests {
+
+	@GameTest
+	public void hoppersAndDispensersOnlyRefill(GameTestHelper helper) {
+		Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+		SimpleContainer hopper = new SimpleContainer(5);
+		SimpleContainer dispenser = new SimpleContainer(9);
+		HopperMenu hopperMenu = new HopperMenu(1, player.getInventory(), hopper);
+		DispenserMenu dispenserMenu = new DispenserMenu(2, player.getInventory(), dispenser);
+
+		helper.assertTrue(MenuContainers.canRefillFrom(hopperMenu) && MenuContainers.canRefillFrom(dispenserMenu),
+				Component.literal("kept-full slots fill from these"));
+		helper.assertTrue(!MenuContainers.isSupported(hopperMenu) && !MenuContainers.isSupported(dispenserMenu),
+				Component.literal("no buttons or auto-sort on these"));
+		helper.assertTrue(MenuContainers.extractContainer(hopperMenu) == hopper
+				&& MenuContainers.extractContainer(dispenserMenu) == dispenser, Component.literal("their own containers"));
+		helper.succeed();
+	}
 
 	@GameTest
 	public void extractsBackingContainerFromShulkerBoxMenu(GameTestHelper helper) {

@@ -32,6 +32,55 @@ public class FavoriteGameTests {
 	private static final String DIRT = "minecraft:dirt";
 
 	@GameTest
+	public void restockStopsAtTheSlotsNumber(GameTestHelper helper) {
+		Inventory inventory = inventory(helper);
+		inventory.setItem(0, new ItemStack(Items.DIRT, 10));
+		inventory.setItem(2, new ItemStack(Items.DIRT, 5));
+		FavoriteSlots favorites = new FavoriteSlots(Map.of(0, DIRT, 1, TORCH));
+		favorites.setKeepCount(0, 32);
+		favorites.setKeepCount(1, 16);
+		Container chest = new SimpleContainer(4);
+		chest.setItem(0, new ItemStack(Items.DIRT, 64));
+		chest.setItem(1, new ItemStack(Items.TORCH, 64));
+		chest.setItem(2, new ItemStack(Items.DIRT, 64));
+
+		PlayerInventoryActions.restock(chest, inventory, favorites);
+
+		expect(helper, inventory, 0, Items.DIRT, 32);
+		expect(helper, inventory, 1, Items.TORCH, 16);
+		expect(helper, inventory, 2, Items.DIRT, 64);
+		helper.assertTrue(chest.countItem(Items.DIRT) == 47 && chest.countItem(Items.TORCH) == 48, Component.literal("nothing lost or copied"));
+		helper.succeed();
+	}
+
+	@GameTest
+	public void keepFullOnlyAddsUpToTheNumber(GameTestHelper helper) {
+		Inventory inventory = inventory(helper);
+		inventory.setItem(0, new ItemStack(Items.DIRT, 10));
+		inventory.setItem(2, new ItemStack(Items.DIRT, 50));
+		inventory.setItem(3, new ItemStack(Items.APPLE, 1));
+		FavoriteSlots favorites = new FavoriteSlots(Map.of(0, DIRT, 1, TORCH, 2, DIRT, 3, DIRT));
+		for (int slot = 0; slot < 4; slot++) {
+			favorites.setKeepCount(slot, 32);
+		}
+		Container chest = new SimpleContainer(4);
+		chest.setItem(0, new ItemStack(Items.DIRT, 15));
+		chest.setItem(1, new ItemStack(Items.TORCH, 64));
+		chest.setItem(2, new ItemStack(Items.DIRT, 64));
+
+		ByteBuf buffer = Unpooled.buffer();
+		FavoritesCodec.TAGGED_CODEC.encode(buffer, favorites);
+		PlayerInventoryActions.keepFull(chest, inventory, FavoritesCodec.TAGGED_CODEC.decode(buffer));
+
+		expect(helper, inventory, 0, Items.DIRT, 32);
+		expect(helper, inventory, 1, Items.TORCH, 32);
+		expect(helper, inventory, 2, Items.DIRT, 50);
+		expect(helper, inventory, 3, Items.APPLE, 1);
+		helper.assertTrue(chest.countItem(Items.DIRT) == 57 && chest.countItem(Items.TORCH) == 32, Component.literal("only what was needed"));
+		helper.succeed();
+	}
+
+	@GameTest
 	public void putAllKeepsFavoritesAndWhatDoesNotFit(GameTestHelper helper) {
 		Inventory inventory = inventory(helper);
 		inventory.setItem(0, new ItemStack(Items.DIAMOND_SWORD));

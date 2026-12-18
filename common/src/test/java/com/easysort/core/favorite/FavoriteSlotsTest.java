@@ -17,6 +17,30 @@ class FavoriteSlotsTest {
 	private static final String DIRT = "minecraft:dirt";
 
 	@Test
+	void keepCountIsSavedAndClearedWithItsFavorite(@TempDir Path directory) {
+		Path file = directory.resolve("favorites.json");
+		FavoriteStore store = new FavoriteStore(file);
+		FavoriteSlots favorites = store.forWorld("world:a").current();
+		favorites.setKeepCount(5, 32);
+		assertEquals(0, favorites.keepCount(5));
+
+		favorites.toggle(5, DIRT, null);
+		favorites.setKeepCount(5, 32);
+		store.save();
+		assertFalse(new FavoriteStore(file).forWorld("world:a").current().autoRefill(5));
+		favorites.setAutoRefill(5, true);
+		store.save();
+		assertEquals(32, new FavoriteStore(file).forWorld("world:a").current().keepCount(5));
+		assertTrue(new FavoriteStore(file).forWorld("world:a").current().autoRefill(5));
+
+		favorites.toggle(5, SWORD, null);
+		assertEquals(0, favorites.keepCount(5));
+		favorites.setKeepCount(5, 1);
+		favorites.toggle(5, SWORD, null);
+		assertEquals(0, favorites.keepCount(5));
+	}
+
+	@Test
 	void aTagNamesOneExactItem() {
 		FavoriteSlots favorites = new FavoriteSlots();
 		favorites.toggle(5, SWORD, "mine");

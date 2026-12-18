@@ -5,9 +5,11 @@ import com.easysort.core.favorite.FavoriteSlots;
 import com.easysort.core.sort.SortKey;
 import com.easysort.platform.common.FavoriteModeScreen;
 import com.easysort.platform.common.MenuContainers;
+import com.easysort.platform.common.PlayerFavorites;
 import com.easysort.platform.common.PlayerInventoryActions;
 import com.easysort.platform.fabric.client.config.EasySortClientConfig;
 import com.easysort.platform.fabric.client.screen.EasySortConfigScreen;
+import com.easysort.platform.fabric.network.KeepFullPayload;
 import com.easysort.platform.fabric.network.QuickStackPayload;
 import com.easysort.platform.fabric.network.QuickStackWithFavoritesPayload;
 import com.easysort.platform.fabric.network.RestockPayload;
@@ -24,6 +26,8 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+
+import java.util.Map;
 
 /** What each action does on the client. Shared by the buttons and the key bindings. */
 public final class ClientActions {
@@ -89,8 +93,9 @@ public final class ClientActions {
 	 */
 	private static void sendWithFavorites(TaggedFavoritesPayload tagged, CustomPacketPayload plain,
 			CustomPacketPayload payload, boolean movesFavorites) {
-		// A server that does not know tags gets item ids only, and matches by item type.
-		if (ClientFavorites.current().hasTags() && ClientPlayNetworking.canSend(TaggedFavoritesPayload.TYPE)) {
+		// A server that does not know tags and numbers gets item ids only.
+		boolean needsNewFormat = ClientFavorites.current().hasTags() || !ClientFavorites.current().keepCounts().isEmpty();
+		if (needsNewFormat && ClientPlayNetworking.canSend(TaggedFavoritesPayload.TYPE)) {
 			ClientPlayNetworking.send(tagged);
 			return;
 		}
@@ -110,10 +115,25 @@ public final class ClientActions {
 	 * Skipped on servers without Easy Sort, since nobody asked for this by
 	 * pressing something.
 	 */
-	public static void onContainerClosing(Screen screen, AbstractContainerMenu menu) {
+	public static void onContainerClosing(Screen screen, AbstractContainerMenu menu, Map<String, Integer> countsAtOpen) {
+		// Before auto-sort, so what it takes is gone before the container is sorted.
+		refillKeptSlots(menu, countsAtOpen);
 		if (EasySortClientConfig.isAutoSortOnClose() && MenuContainers.isSupported(menu)
 				&& ClientPlayNetworking.canSend(SortContainerPayload.TYPE)) {
 			perform(EasySortAction.SORT_CONTAINER, screen, menu);
+		}
+	}
+
+	/** An item the player has more of than when the container was opened was taken by hand. */
+	private static void refillKeptSlots(AbstractContainerMenu menu, Map<String, Integer> countsAtOpen) {
+		if (!MenuContainers.canRefillFrom(menu) || countsAtOpen == null) {
+			return;
+		}
+		Map<String, Integer> counts = PlayerFavorites.itemCounts(Minecraft.getInstance().player.getInventory(), menu.getCarried());
+		FavoriteSlots wanted = ClientFavorites.current()
+				.autoRefillOnly(itemId -> counts.getOrDefault(itemId, 0) <= countsAtOpen.getOrDefault(itemId, 0));
+		if (!wanted.isEmpty() && ClientPlayNetworking.canSend(KeepFullPayload.TYPE)) {
+			ClientPlayNetworking.send(new KeepFullPayload(menu.containerId, wanted));
 		}
 	}
 }

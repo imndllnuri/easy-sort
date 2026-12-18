@@ -20,11 +20,19 @@ public final class FavoritesCodec {
 	public static final StreamCodec<ByteBuf, FavoriteSlots> CODEC = SLOT_MAP
 			.map(FavoriteSlots::new, favorites -> new HashMap<>(favorites.asMap()));
 
-	/** Item ids and tags. */
+	private static final StreamCodec<ByteBuf, HashMap<Integer, Integer>> COUNT_MAP = ByteBufCodecs
+			.map(HashMap::new, ByteBufCodecs.VAR_INT, ByteBufCodecs.VAR_INT, Inventory.INVENTORY_SIZE);
+
+	/** Item ids, tags and keep-full counts. */
 	public static final StreamCodec<ByteBuf, FavoriteSlots> TAGGED_CODEC = StreamCodec.composite(
 			SLOT_MAP, favorites -> new HashMap<>(favorites.asMap()),
 			SLOT_MAP, favorites -> new HashMap<>(favorites.tags()),
-			FavoriteSlots::new);
+			COUNT_MAP, favorites -> new HashMap<>(favorites.keepCounts()),
+			(itemIds, tags, keepCounts) -> {
+				FavoriteSlots favorites = new FavoriteSlots(itemIds, tags);
+				keepCounts.forEach(favorites::setKeepCount);
+				return favorites;
+			});
 
 	private FavoritesCodec() {
 	}

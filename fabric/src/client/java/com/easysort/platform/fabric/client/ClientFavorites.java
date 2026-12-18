@@ -112,6 +112,25 @@ public final class ClientFavorites {
 		return tag;
 	}
 
+	/** The inventory slot shown by this menu slot, if it can be kept full. Otherwise -1. */
+	public static int keepFullSlot(Screen screen, Slot slot) {
+		int index = inventorySlot(screen, slot);
+		return index >= 0 && maxKeepCount(index) > 1 ? index : -1;
+	}
+
+	/** The stack size of the slot's favorite, or 0 without one. */
+	public static int maxKeepCount(int index) {
+		String itemId = current().favoriteItemId(index);
+		return itemId == null ? 0 : PlayerFavorites.itemStack(itemId).getMaxStackSize();
+	}
+
+	/** A full stack without auto refill is the normal behavior, so no number is saved. */
+	public static void setKeepFull(int index, int count, boolean autoRefill) {
+		current().setKeepCount(index, autoRefill || count < maxKeepCount(index) ? count : 0);
+		current().setAutoRefill(index, autoRefill);
+		STORE.save();
+	}
+
 	private static int inventorySlot(Screen screen, Slot slot) {
 		boolean creativeInventoryTab = screen instanceof CreativeModeInventoryScreen
 				&& CreativeModeInventoryScreenAccessor.easysort$getSelectedTab().getType() == CreativeModeTab.Type.INVENTORY;

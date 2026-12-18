@@ -3,7 +3,10 @@ package com.easysort.core.favorite;
 import java.util.Collections;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.TreeMap;
+import java.util.TreeSet;
+import java.util.function.Predicate;
 
 /**
  * One favorite setup: inventory slot -> item id, plus an optional tag that names one
@@ -18,6 +21,9 @@ public final class FavoriteSlots {
 
 	private final Map<Integer, String> itemIds = new TreeMap<>();
 	private final Map<Integer, String> tags = new TreeMap<>();
+
+	private final Map<Integer, Integer> keepCounts = new TreeMap<>();
+	private final Set<Integer> autoRefillSlots = new TreeSet<>();
 
 	public FavoriteSlots() {
 	}
@@ -40,6 +46,59 @@ public final class FavoriteSlots {
 		});
 	}
 
+	/** The most Restock puts in this slot, or 0 for a full stack. */
+	public int keepCount(int slot) {
+		return keepCounts.getOrDefault(slot, 0);
+	}
+
+	/** @param count 0 or less removes the number, and auto refill with it. Ignored for a slot without a favorite. */
+	public void setKeepCount(int slot, int count) {
+		if (count > 0 && itemIds.containsKey(slot)) {
+			keepCounts.put(slot, count);
+		} else {
+			keepCounts.remove(slot);
+			autoRefillSlots.remove(slot);
+		}
+	}
+
+	/** Whether closing a container fills this slot up to its number. */
+	public boolean autoRefill(int slot) {
+		return autoRefillSlots.contains(slot);
+	}
+
+	/** Ignored for a slot without a number. */
+	public void setAutoRefill(int slot, boolean auto) {
+		if (auto && keepCounts.containsKey(slot)) {
+			autoRefillSlots.add(slot);
+		} else {
+			autoRefillSlots.remove(slot);
+		}
+	}
+
+	public Set<Integer> autoRefillSlots() {
+		return Collections.unmodifiableSet(autoRefillSlots);
+	}
+
+	public Map<Integer, Integer> keepCounts() {
+		return Collections.unmodifiableMap(keepCounts);
+	}
+
+	/** A copy with only the auto refill slots whose item passes. */
+	public FavoriteSlots autoRefillOnly(Predicate<String> itemIdFilter) {
+		FavoriteSlots result = new FavoriteSlots();
+		keepCounts.forEach((slot, count) -> {
+			String itemId = itemIds.get(slot);
+			if (autoRefillSlots.contains(slot) && itemIdFilter.test(itemId)) {
+				result.itemIds.put(slot, itemId);
+				if (tags.containsKey(slot)) {
+					result.tags.put(slot, tags.get(slot));
+				}
+				result.keepCounts.put(slot, count);
+			}
+		});
+		return result;
+	}
+
 	/**
 	 * Removes the favorite when the slot holds it or is empty, otherwise makes what the
 	 * slot holds the favorite.
@@ -51,9 +110,14 @@ public final class FavoriteSlots {
 	public boolean toggle(int slot, String itemId, String tag) {
 		if (itemId == null || isProtected(slot, itemId, tag)) {
 			tags.remove(slot);
+			keepCounts.remove(slot);
+			autoRefillSlots.remove(slot);
 			return itemIds.remove(slot) != null;
 		}
-		itemIds.put(slot, itemId);
+		if (!itemId.equals(itemIds.put(slot, itemId))) {
+			keepCounts.remove(slot);
+			autoRefillSlots.remove(slot);
+		}
 		if (tag == null) {
 			tags.remove(slot);
 		} else {

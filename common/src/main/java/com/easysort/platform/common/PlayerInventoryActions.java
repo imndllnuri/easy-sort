@@ -46,7 +46,16 @@ public final class PlayerInventoryActions {
 	public static void restock(Container container, Inventory inventory, FavoriteSlots favorites) {
 		placeFavorites(inventory, favorites);
 		takeMissingFavorites(container, inventory, favorites);
-		ContainerAdapter.restock(container, inventory, 0, Inventory.INVENTORY_SIZE);
+		// Slots with their own number are filled separately, so they stop there.
+		long limited = 0;
+		for (int slot : favorites.keepCounts().keySet()) {
+			if (slot >= 0 && slot < Inventory.INVENTORY_SIZE
+					&& PlayerFavorites.isProtected(favorites, slot, inventory.getItem(slot))) {
+				limited |= 1L << slot;
+			}
+		}
+		ContainerAdapter.restock(container, inventory, 0, Inventory.INVENTORY_SIZE, limited);
+		keepFull(container, inventory, favorites);
 	}
 
 	/**
@@ -80,6 +89,39 @@ public final class PlayerInventoryActions {
 				.mapToInt(Integer::intValue)
 				.toArray();
 		move(container, from, inventory, to, stack -> true);
+	}
+
+	/**
+	 * Fills each slot that has a number up to it from the container. Also runs without
+	 * the player asking, so it never moves what is in the way and never takes anything
+	 * out of the player's inventory.
+	 */
+	public static void keepFull(Container container, Inventory inventory, FavoriteSlots favorites) {
+		favorites.keepCounts().forEach((slot, count) -> {
+			String itemId = favorites.favoriteItemId(slot);
+			if (slot < 0 || slot >= Inventory.INVENTORY_SIZE || itemId == null) {
+				return;
+			}
+			for (int from = 0; from < container.getContainerSize(); from++) {
+				ItemStack held = inventory.getItem(slot);
+				ItemStack offered = container.getItem(from);
+				boolean matches = held.isEmpty()
+						? PlayerFavorites.isProtected(favorites, slot, offered)
+						: PlayerFavorites.isProtected(favorites, slot, held) && ItemStack.isSameItemSameComponents(held, offered);
+				if (!matches) {
+					continue;
+				}
+				int target = Math.min(count, inventory.getMaxStackSize(offered));
+				int moved = Math.min(target - held.getCount(), offered.getCount());
+				if (moved > 0) {
+					inventory.setItem(slot, offered.copyWithCount(held.getCount() + moved));
+					ItemStack left = offered.copyWithCount(offered.getCount() - moved);
+					container.setItem(from, left.isEmpty() ? ItemStack.EMPTY : left);
+				}
+			}
+		});
+		container.setChanged();
+		inventory.setChanged();
 	}
 
 	/** Fills up matching stacks first, then empty slots, in the order given. */
@@ -176,8 +218,12 @@ public final class PlayerInventoryActions {
 				}
 				inventory.setItem(free, displaced);
 			}
-			inventory.setItem(slot, container.getItem(source));
-			container.setItem(source, ItemStack.EMPTY);
+			ItemStack offered = container.getItem(source);
+			int limit = favorites.keepCount(slot);
+			int moved = limit > 0 ? Math.min(limit, offered.getCount()) : offered.getCount();
+			inventory.setItem(slot, offered.copyWithCount(moved));
+			container.setItem(source, moved == offered.getCount() ? ItemStack.EMPTY
+					: offered.copyWithCount(offered.getCount() - moved));
 		}
 	}
 

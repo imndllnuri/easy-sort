@@ -4,6 +4,8 @@ import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ChestMenu;
+import net.minecraft.world.inventory.DispenserMenu;
+import net.minecraft.world.inventory.HopperMenu;
 import net.minecraft.world.inventory.ShulkerBoxMenu;
 
 /**
@@ -22,6 +24,14 @@ public final class MenuContainers {
 
 	public static boolean isSupported(AbstractContainerMenu menu) {
 		return menu instanceof ChestMenu || menu instanceof ShulkerBoxMenu;
+	}
+
+	/**
+	 * Containers that kept-full slots are filled from. Hoppers, dispensers and droppers
+	 * only get this, not the buttons or auto-sort: their slot order matters to redstone.
+	 */
+	public static boolean canRefillFrom(AbstractContainerMenu menu) {
+		return isSupported(menu) || menu instanceof HopperMenu || menu instanceof DispenserMenu;
 	}
 
 	public static Container extractContainer(AbstractContainerMenu menu) {

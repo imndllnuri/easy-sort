@@ -4,6 +4,12 @@ import com.easysort.core.action.ButtonIcon;
 import com.easysort.core.action.EasySortAction;
 import com.easysort.platform.common.FavoriteModeScreen;
 import com.easysort.platform.common.MenuContainers;
+import com.easysort.platform.common.PlayerFavorites;
+import com.easysort.platform.fabric.client.screen.KeepFullScreen;
+import net.minecraft.client.Minecraft;
+import net.minecraft.world.item.ItemStack;
+
+import java.util.Map;
 import com.easysort.platform.fabric.client.ClientActions;
 import com.easysort.platform.fabric.client.ClientFavorites;
 import com.easysort.platform.fabric.client.widget.MiniButton;
@@ -77,6 +83,10 @@ public abstract class AbstractContainerScreenMixin extends Screen implements Fav
 	@Unique
 	private boolean easysort$favoriteMode;
 
+	// Kept when init runs again, e.g. after a window resize or a trip to another screen.
+	@Unique
+	private Map<String, Integer> easysort$countsAtOpen;
+
 	@Shadow
 	private Slot getHoveredSlot(double x, double y) {
 		throw new AssertionError("Mixin shadow failed");
@@ -96,6 +106,10 @@ public abstract class AbstractContainerScreenMixin extends Screen implements Fav
 		// constructor already computed inventoryLabelY from the un-bumped
 		// value) without recomputing it, unlike ContainerScreen (chest) which
 		// does - so on shulker boxes that field is stale by a pixel.
+		if (easysort$countsAtOpen == null) {
+			easysort$countsAtOpen = PlayerFavorites.itemCounts(Minecraft.getInstance().player.getInventory(), ItemStack.EMPTY);
+		}
+
 		int inventoryLabelY = this.imageHeight - 94;
 		int inventoryButtonY = this.topPos + inventoryLabelY - (BUTTON_SIZE - 8) / 2 - 1;
 		MiniButton inventoryButton = easysort$button(EasySortAction.SORT_INVENTORY, 0, inventoryButtonY);
@@ -145,7 +159,7 @@ public abstract class AbstractContainerScreenMixin extends Screen implements Fav
 	// settings screen replacing this one, or the server closing it, do not call it.
 	@Inject(method = "onClose", at = @At("HEAD"))
 	private void easysort$autoSortOnClose(CallbackInfo ci) {
-		ClientActions.onContainerClosing(this, this.menu);
+		ClientActions.onContainerClosing(this, this.menu, easysort$countsAtOpen);
 	}
 
 	@Override
@@ -175,6 +189,11 @@ public abstract class AbstractContainerScreenMixin extends Screen implements Fav
 		}
 		if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
 			ClientFavorites.toggle(this, slot);
+		} else if (event.button() == InputConstants.MOUSE_BUTTON_RIGHT) {
+			int index = ClientFavorites.keepFullSlot(this, slot);
+			if (index >= 0) {
+				Minecraft.getInstance().setScreenAndShow(new KeepFullScreen(this, index));
+			}
 		}
 		// The matching mouse release must not do anything with the slot either.
 		this.doubleclick = false;

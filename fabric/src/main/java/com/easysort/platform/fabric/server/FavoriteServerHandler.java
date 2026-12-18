@@ -4,6 +4,7 @@ import com.easysort.core.action.EasySortAction;
 import com.easysort.platform.common.MenuContainers;
 import com.easysort.platform.common.PlayerFavorites;
 import com.easysort.platform.common.PlayerInventoryActions;
+import com.easysort.platform.fabric.network.KeepFullPayload;
 import com.easysort.platform.fabric.network.TagFavoritePayload;
 import com.easysort.platform.fabric.network.TaggedFavoritesPayload;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -21,6 +22,8 @@ public final class FavoriteServerHandler {
 				context.server().execute(() -> tag(context.player(), payload)));
 		ServerPlayNetworking.registerGlobalReceiver(TaggedFavoritesPayload.TYPE, (payload, context) ->
 				context.server().execute(() -> perform(context.player(), payload)));
+		ServerPlayNetworking.registerGlobalReceiver(KeepFullPayload.TYPE, (payload, context) ->
+				context.server().execute(() -> keepFull(context.player(), payload)));
 	}
 
 	private static void tag(ServerPlayer player, TagFavoritePayload payload) {
@@ -55,5 +58,17 @@ public final class FavoriteServerHandler {
 			PlayerInventoryActions.depositAll(player.getInventory(), container, payload.favorites(), menu.slots.get(0)::mayPlace);
 		}
 		menu.broadcastFullState();
+	}
+
+	private static void keepFull(ServerPlayer player, KeepFullPayload payload) {
+		AbstractContainerMenu menu = player.containerMenu;
+		if (!MenuContainers.canPlayerInteract(player) || menu.containerId != payload.containerId()
+				|| !MenuContainers.canRefillFrom(menu)) {
+			return;
+		}
+		PlayerInventoryActions.keepFull(MenuContainers.extractContainer(menu), player.getInventory(), payload.favorites());
+		// Not the container's menu: the client has closed that screen by now and
+		// ignores updates for it. Its own inventory menu always listens.
+		player.inventoryMenu.broadcastFullState();
 	}
 }

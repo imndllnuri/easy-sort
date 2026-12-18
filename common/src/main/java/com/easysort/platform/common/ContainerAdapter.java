@@ -91,9 +91,15 @@ public final class ContainerAdapter {
 	 * @return how many items moved
 	 */
 	public static int restock(Container source, Container destination, int destinationFrom, int destinationToExclusive) {
+		return restock(source, destination, destinationFrom, destinationToExclusive, 0);
+	}
+
+	/** @param protectedDestinationSlots bit i set = slot i of destination is not topped up */
+	public static int restock(Container source, Container destination, int destinationFrom, int destinationToExclusive,
+			long protectedDestinationSlots) {
 		Variants variants = new Variants();
 		int[] sourceSlots = slots(0, source.getContainerSize(), 0);
-		int[] destinationSlots = slots(destinationFrom, destinationToExclusive, 0);
+		int[] destinationSlots = slots(destinationFrom, destinationToExclusive, protectedDestinationSlots);
 		List<SortableItem> sourceItems = toSortableItems(source, sourceSlots, variants);
 		List<SortableItem> destinationItems = toSortableItems(destination, destinationSlots, variants);
 

@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- **Keep full** for favorite slots: right-click a starred slot in star mode and set a
+  number: Restock never fills above it. With **Auto refill on close** on (off at
+  first), closing a chest, barrel, shulker box, hopper, dispenser or dropper also
+  fills the slot from it, unless you took that item yourself. Needs this version
+  on the server.
 - **Take All** and **Put All** buttons (double arrows) on storage screens, each with
   its own key. Put All moves your hotbar and main inventory, but not favorites,
   armor or offhand. Both need this version on the server.

@@ -28,5 +28,6 @@ public final class NetworkSetup {
 		RestockWithFavoritesPayload.register(optional, RestockServerHandler::handle);
 		TagFavoritePayload.register(optional, FavoriteServerHandler::handleTag);
 		TaggedFavoritesPayload.register(optional, FavoriteServerHandler::handleAction);
+		KeepFullPayload.register(optional, FavoriteServerHandler::handleKeepFull);
 	}
 }

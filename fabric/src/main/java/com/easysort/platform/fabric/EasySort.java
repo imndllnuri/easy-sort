@@ -1,5 +1,6 @@
 package com.easysort.platform.fabric;
 
+import com.easysort.platform.fabric.network.KeepFullPayload;
 import com.easysort.platform.fabric.network.QuickStackPayload;
 import com.easysort.platform.fabric.network.QuickStackWithFavoritesPayload;
 import com.easysort.platform.fabric.network.RestockPayload;
@@ -38,6 +39,7 @@ public final class EasySort implements ModInitializer {
 		RestockServerHandler.register();
 		TagFavoritePayload.register();
 		TaggedFavoritesPayload.register();
+		KeepFullPayload.register();
 		FavoriteServerHandler.register();
 	}
 }

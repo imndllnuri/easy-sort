@@ -13,6 +13,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 
 /**
@@ -63,6 +64,8 @@ public final class FavoriteStore {
 				saved.activeProfile = profiles.number() - 1;
 				saved.profiles = profiles.all().stream().map(FavoriteSlots::asMap).toList();
 				saved.tags = profiles.all().stream().map(FavoriteSlots::tags).toList();
+				saved.keepFull = profiles.all().stream().map(FavoriteSlots::keepCounts).toList();
+				saved.autoRefill = profiles.all().stream().map(FavoriteSlots::autoRefillSlots).toList();
 				data.worlds.put(world, saved);
 			}
 		});
@@ -86,14 +89,23 @@ public final class FavoriteStore {
 		List<Map<Integer, String>> profiles;
 		/** Added after version 1.7.0, which ignores it and matches by item type. */
 		List<Map<Integer, String>> tags;
+		List<Map<Integer, Integer>> keepFull;
+		List<Set<Integer>> autoRefill;
 
 		FavoriteProfiles toProfiles() {
 			List<FavoriteSlots> slots = new ArrayList<>();
 			for (int i = 0; profiles != null && i < profiles.size(); i++) {
 				Map<Integer, String> itemIds = profiles.get(i);
 				Map<Integer, String> itemTags = tags != null && i < tags.size() ? tags.get(i) : null;
-				slots.add(itemIds == null ? new FavoriteSlots()
-						: new FavoriteSlots(itemIds, itemTags == null ? Map.of() : itemTags));
+				FavoriteSlots favorites = itemIds == null ? new FavoriteSlots()
+						: new FavoriteSlots(itemIds, itemTags == null ? Map.of() : itemTags);
+				if (keepFull != null && i < keepFull.size() && keepFull.get(i) != null) {
+					keepFull.get(i).forEach((slot, count) -> favorites.setKeepCount(slot, count == null ? 0 : count));
+				}
+				if (autoRefill != null && i < autoRefill.size() && autoRefill.get(i) != null) {
+					autoRefill.get(i).forEach(slot -> favorites.setAutoRefill(slot, true));
+				}
+				slots.add(favorites);
 			}
 			return new FavoriteProfiles(activeProfile, slots);
 		}

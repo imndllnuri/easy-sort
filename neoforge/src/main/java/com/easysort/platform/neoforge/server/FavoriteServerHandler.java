@@ -4,6 +4,7 @@ import com.easysort.core.action.EasySortAction;
 import com.easysort.platform.common.MenuContainers;
 import com.easysort.platform.common.PlayerFavorites;
 import com.easysort.platform.common.PlayerInventoryActions;
+import com.easysort.platform.neoforge.network.KeepFullPayload;
 import com.easysort.platform.neoforge.network.TagFavoritePayload;
 import com.easysort.platform.neoforge.network.TaggedFavoritesPayload;
 import net.minecraft.server.level.ServerPlayer;
@@ -22,6 +23,10 @@ public final class FavoriteServerHandler {
 
 	public static void handleAction(TaggedFavoritesPayload payload, IPayloadContext context) {
 		perform((ServerPlayer) context.player(), payload);
+	}
+
+	public static void handleKeepFull(KeepFullPayload payload, IPayloadContext context) {
+		keepFull((ServerPlayer) context.player(), payload);
 	}
 
 	private static void tag(ServerPlayer player, TagFavoritePayload payload) {
@@ -56,5 +61,17 @@ public final class FavoriteServerHandler {
 			PlayerInventoryActions.depositAll(player.getInventory(), container, payload.favorites(), menu.slots.get(0)::mayPlace);
 		}
 		menu.broadcastFullState();
+	}
+
+	private static void keepFull(ServerPlayer player, KeepFullPayload payload) {
+		AbstractContainerMenu menu = player.containerMenu;
+		if (!MenuContainers.canPlayerInteract(player) || menu.containerId != payload.containerId()
+				|| !MenuContainers.canRefillFrom(menu)) {
+			return;
+		}
+		PlayerInventoryActions.keepFull(MenuContainers.extractContainer(menu), player.getInventory(), payload.favorites());
+		// Not the container's menu: the client has closed that screen by now and
+		// ignores updates for it. Its own inventory menu always listens.
+		player.inventoryMenu.broadcastFullState();
 	}
 }

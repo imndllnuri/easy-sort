@@ -12,6 +12,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.storage.LevelResource;
 
+import java.util.HashMap;
+import java.util.Map;
+
 /** Connects {@link FavoriteSlots} to a real player inventory and its menu slots. */
 public final class PlayerFavorites {
 
@@ -65,6 +68,22 @@ public final class PlayerFavorites {
 	/** Whether the stack, sitting in that slot, is the slot's favorite. */
 	public static boolean isProtected(FavoriteSlots favorites, int slot, ItemStack stack) {
 		return favorites.isProtected(slot, itemId(stack), tag(stack));
+	}
+
+	/** How many of each item the player has, including what is on the cursor. */
+	public static Map<String, Integer> itemCounts(Inventory inventory, ItemStack carried) {
+		Map<String, Integer> counts = new HashMap<>();
+		for (int i = 0; i < inventory.getContainerSize(); i++) {
+			add(counts, inventory.getItem(i));
+		}
+		add(counts, carried);
+		return counts;
+	}
+
+	private static void add(Map<String, Integer> counts, ItemStack stack) {
+		if (!stack.isEmpty()) {
+			counts.merge(itemId(stack), stack.getCount(), Integer::sum);
+		}
 	}
 
 	/** The slots that hold their favorite right now, one bit per inventory slot. */
