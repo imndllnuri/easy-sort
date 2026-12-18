@@ -25,7 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   chest that has the most, for 100 RF a stack. Items can be marked to be left alone.
 - **Magic Chest** (new talent, Magic Tricks): sends what you put in it to nearby
   chests that already have it. Chest Size and Chest Reach upgrades grow it to 108
-  slots and 32 blocks.
+  slots and 16 blocks.
 - **Scribe villager**: a jobless villager takes the Scribing Desk as its job. It
   trades paper and materials, and sells the Quick Stack, Fav Slots and Take All
   scrolls at its second level.

@@ -114,13 +114,13 @@ public class MachineGameTests {
 		// An owner who is not online, so no creative mode gets in the way.
 		UUID owner = UUID.randomUUID();
 		chest.setOwner(owner);
-		helper.assertTrue(chest.getContainerSize() == 27 && chest.reach() == 8, Component.literal("starts small"));
+		helper.assertTrue(chest.getContainerSize() == 27 && chest.reach() == 4, Component.literal("starts small"));
 		PlayerTalents talents = helper.getLevel().getServer().getDataStorage().computeIfAbsent(LearnedTalents.TYPE).of(owner);
 		talents.learn(Talent.MAGIC_TRICKS);
 		talents.upgrade(Upgrade.CHEST_SIZE);
 		talents.upgrade(Upgrade.CHEST_REACH);
 		chest.setOwner(owner);
-		helper.assertTrue(chest.getContainerSize() == 54 && chest.reach() == 16, Component.literal("did not grow"));
+		helper.assertTrue(chest.getContainerSize() == 54 && chest.reach() == 8, Component.literal("did not grow"));
 		helper.succeed();
 	}
 

@@ -3,6 +3,8 @@ package com.easysort.platform.common.machine;
 import com.easysort.core.machine.MachineRules;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.level.block.state.properties.ChestType;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.phys.AABB;
 
@@ -68,7 +70,11 @@ public final class Outlines {
 					}
 					for (BlockPos found : chunk.getBlockEntities().keySet()) {
 						if (found.distChessboard(pos) <= reach && Stores.isStore(level, found)) {
-							marks.add(new Mark(new AABB(found), CHEST));
+							// Both halves of a double chest give the same box.
+							Mark mark = new Mark(store(level, found), REACH);
+							if (!marks.contains(mark)) {
+								marks.add(mark);
+							}
 						}
 					}
 				}
@@ -86,9 +92,19 @@ public final class Outlines {
 		return marks;
 	}
 
+	/** One box around a whole double chest. */
+	private static AABB store(Level level, BlockPos pos) {
+		var state = level.getBlockState(pos);
+		AABB box = new AABB(pos);
+		if (state.getBlock() instanceof ChestBlock && state.getValue(ChestBlock.TYPE) != ChestType.SINGLE) {
+			box = box.minmax(new AABB(pos.relative(ChestBlock.getConnectedDirection(state))));
+		}
+		return box;
+	}
+
 	private static void addLinks(Level level, BlockPos pos, List<Mark> marks) {
 		if (level.getBlockEntity(pos) instanceof OrganiserBlockEntity organiser) {
-			organiser.links().forEach(link -> marks.add(new Mark(new AABB(link), CHEST)));
+			organiser.links().forEach(link -> marks.add(new Mark(store(level, link), CHEST)));
 		}
 	}
 }

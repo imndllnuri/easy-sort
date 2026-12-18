@@ -21,7 +21,7 @@ public final class MachineRules {
 
 	/** @param level steps of the Chest Reach upgrade */
 	public static int chestReach(int level) {
-		return 8 * (1 + Math.clamp(level, 0, 3));
+		return 4 * (1 + Math.clamp(level, 0, 3));
 	}
 
 	private MachineRules() {
