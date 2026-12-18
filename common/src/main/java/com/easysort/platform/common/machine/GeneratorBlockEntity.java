@@ -30,6 +30,8 @@ public final class GeneratorBlockEntity extends BaseContainerBlockEntity impleme
 	private int burnLeft;
 	private List<PowerNetwork.Target> targets = List.of();
 	private int age;
+	// Ticks without burning; the light waits this long, so it does not flicker.
+	private int idle;
 
 	final ContainerData data = new ContainerData() {
 		@Override
@@ -66,7 +68,9 @@ public final class GeneratorBlockEntity extends BaseContainerBlockEntity impleme
 				setChanged();
 			}
 		}
-		if (getBlockState().getValue(GeneratorBlock.LIT) != burning) {
+		idle = burning ? 0 : idle + 1;
+		boolean lit = getBlockState().getValue(GeneratorBlock.LIT);
+		if (burning ? !lit : lit && idle >= 20) {
 			level.setBlock(worldPosition, getBlockState().setValue(GeneratorBlock.LIT, burning), 3);
 		}
 		if (age++ % 20 == 0) {

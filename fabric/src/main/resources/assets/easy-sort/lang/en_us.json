@@ -146,7 +146,7 @@
 	"easy-sort.book.talents.title": "Talents",
 	"easy-sort.book.talents.text": "Learn the talent above before the next one. Learning is forever, but a talent only works while it is active.",
 	"easy-sort.book.slots.title": "Upgrades",
-	"easy-sort.book.slots.text": "You start with 3 active talent slots, 3 starred slots and 1 profile. Each scroll below adds one step.\n\nStars over your limit are paused, not lost.",
+	"easy-sort.book.slots.text": "You start with 3 active talent slots, 3 starred slots and 1 profile. Each scroll below adds one step.\n\nStars over your limit are paused, not lost.\n\nMagic chests start with 27 slots and reach 8 blocks. Chest Size and Chest Reach grow all the magic chests you place.",
 	"easy-sort.book.desk.title": "Scribing Desk",
 	"easy-sort.book.desk.text": "# Make one\nAn ink sac and a paper on top, 4 planks below.\n\n# Colours in the tree\n- Gold: you can make it now.\n- Green: learned and active.\n- Blue: learned, not active.\n- Grey: learn the one above first.\n\n# Making a scroll\nPick a skill to see its price. Red means you are missing it. XP and materials are taken only when you win.\n\n# Puzzles\nThe desk picks one of three. It stays yours until you win or lose it. Another one costs 1 XP level. Losing or pressing Back costs nothing. After a loss you can buy more tries for 2 XP levels and keep the same board.\n\n# Swapping talents\nUse and Stop using are free.\n\n# The Scribe\nA villager without a job takes a Scribing Desk as its job. It sells paper, materials and three first scrolls (Quick Stack, Fav Slots, Take All) at its second level.\n- A desk placed before an update may need placing again.",
 	"easy-sort.book.memory_pairs.title": "Memory Pairs",

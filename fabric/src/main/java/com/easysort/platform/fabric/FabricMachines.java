@@ -59,7 +59,7 @@ final class FabricMachines {
 						.requiresCorrectToolForDrops(), items);
 
 		Block organiser = block(MachineContent.ORGANISER, OrganiserBlock::new,
-				properties -> properties.mapColor(MapColor.METAL).strength(3.5F).sound(SoundType.METAL), items);
+				properties -> properties.mapColor(MapColor.METAL).strength(3.5F).sound(SoundType.METAL).requiresCorrectToolForDrops(), items);
 		item(MachineContent.ORGANISER_CORE, items);
 		MachineContent.organiserType = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id(MachineContent.ORGANISER),
 				FabricBlockEntityTypeBuilder.create(OrganiserBlockEntity::new, organiser).build());
