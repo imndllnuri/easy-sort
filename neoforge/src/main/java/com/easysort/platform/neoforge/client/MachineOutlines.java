@@ -18,7 +18,10 @@ public final class MachineOutlines {
 			return;
 		}
 		for (Outlines.Mark mark : Outlines.near(minecraft.level, minecraft.player.blockPosition())) {
-			Gizmos.cuboid(mark.box(), GizmoStyle.stroke(mark.color(), 3.0F)).setAlwaysOnTop();
+			var drawn = Gizmos.cuboid(mark.box(), GizmoStyle.stroke(mark.color(), 3.0F));
+			if (mark.onTop()) {
+				drawn.setAlwaysOnTop();
+			}
 		}
 	}
 }

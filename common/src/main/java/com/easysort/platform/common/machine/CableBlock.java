@@ -11,15 +11,28 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.PipeBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
+
+import java.util.EnumMap;
+import java.util.Map;
 
 /** Carries power from a generator. It draws an arm to everything it touches that uses power. */
 public final class CableBlock extends PipeBlock {
+
+	/** A side where the cable plugs into something that is not a cable. */
+	private static final Map<Direction, BooleanProperty> PLUGS = new EnumMap<>(Direction.class);
+
+	static {
+		for (Direction direction : Direction.values()) {
+			PLUGS.put(direction, BooleanProperty.create("plug_" + direction.getSerializedName()));
+		}
+	}
 
 	public CableBlock(Properties properties) {
 		super(6.0F, properties);
 		BlockState state = stateDefinition.any();
 		for (Direction direction : Direction.values()) {
-			state = state.setValue(PROPERTY_BY_DIRECTION.get(direction), false);
+			state = state.setValue(PROPERTY_BY_DIRECTION.get(direction), false).setValue(PLUGS.get(direction), false);
 		}
 		registerDefaultState(state);
 	}
@@ -27,6 +40,7 @@ public final class CableBlock extends PipeBlock {
 	@Override
 	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
 		builder.add(NORTH, EAST, SOUTH, WEST, UP, DOWN);
+		PLUGS.values().forEach(builder::add);
 	}
 
 	private static boolean connects(LevelReader level, BlockPos neighbour, Direction towards) {
@@ -35,12 +49,17 @@ public final class CableBlock extends PipeBlock {
 				|| level instanceof Level world && MachineContent.foreignPower.connects(world, neighbour, towards.getOpposite());
 	}
 
+	private static BlockState arm(BlockState state, LevelReader level, BlockPos neighbour, Direction direction) {
+		boolean joined = connects(level, neighbour, direction);
+		return state.setValue(PROPERTY_BY_DIRECTION.get(direction), joined)
+				.setValue(PLUGS.get(direction), joined && !(level.getBlockState(neighbour).getBlock() instanceof CableBlock));
+	}
+
 	@Override
 	public BlockState getStateForPlacement(BlockPlaceContext context) {
 		BlockState state = defaultBlockState();
 		for (Direction direction : Direction.values()) {
-			state = state.setValue(PROPERTY_BY_DIRECTION.get(direction),
-					connects(context.getLevel(), context.getClickedPos().relative(direction), direction));
+			state = arm(state, context.getLevel(), context.getClickedPos().relative(direction), direction);
 		}
 		return state;
 	}
@@ -48,6 +67,6 @@ public final class CableBlock extends PipeBlock {
 	@Override
 	protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos pos,
 			Direction direction, BlockPos neighbourPos, BlockState neighbourState, RandomSource random) {
-		return state.setValue(PROPERTY_BY_DIRECTION.get(direction), connects(level, neighbourPos, direction));
+		return arm(state, level, neighbourPos, direction);
 	}
 }

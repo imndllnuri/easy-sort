@@ -19,7 +19,12 @@ public final class Outlines {
 	public static final int CABLE = 0xFFFF9A3C;
 	public static final int MACHINE = 0xFFFF4D3D;
 
-	public record Mark(AABB box, int color) {
+	/** @param onTop drawn through walls and ground */
+	public record Mark(AABB box, int color, boolean onTop) {
+
+		Mark(AABB box, int color) {
+			this(box, color, true);
+		}
 	}
 
 	private Outlines() {
@@ -61,7 +66,11 @@ public final class Outlines {
 		List<Mark> marks = new ArrayList<>();
 		if (state.getBlock() instanceof MagicChestBlock) {
 			int reach = MachineRules.chestReach(state.getValue(MagicChestBlock.REACH));
-			marks.add(new Mark(new AABB(pos).inflate(reach), REACH));
+			// The ground hides what is under it, or the far edges seem to lie on the grass.
+			AABB area = new AABB(pos).inflate(reach);
+			marks.add(new Mark(area, REACH, false));
+			double floor = pos.getY() + 0.05;
+			marks.add(new Mark(new AABB(area.minX, floor, area.minZ, area.maxX, floor, area.maxZ), REACH, false));
 			for (int x = pos.getX() - reach >> 4; x <= pos.getX() + reach >> 4; x++) {
 				for (int z = pos.getZ() - reach >> 4; z <= pos.getZ() + reach >> 4; z++) {
 					LevelChunk chunk = level.getChunkSource().getChunkNow(x, z);

@@ -34,6 +34,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - The Magic Chest, Organiser and Coal Generator windows have an on/off button that
   outlines in the world what they work with: reach and chests, linked chests, or
   cables, machines and linked chests.
+- A cable shows a plug where it is connected to a machine.
 - Cables, generators and organisers drop only when broken with a pickaxe.
 - Desk puzzles give more room for mistakes: Memory Pairs 16/20/24 misses, Chest
   Packing 20/16/12 spare placements, Stack Merge 60/90/160 moves.
