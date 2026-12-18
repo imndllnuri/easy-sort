@@ -1,5 +1,13 @@
 package com.easysort.platform.neoforge;
 
+import com.easysort.platform.common.desk.DeskMenu;
+import net.minecraft.world.flag.FeatureFlags;
+import net.neoforged.neoforge.registries.DeferredBlock;
+import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.block.SoundType;
+import com.easysort.platform.common.desk.ScribingDeskBlock;
+import com.easysort.platform.common.desk.DeskContent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.CreativeModeTab;
@@ -56,12 +64,23 @@ public final class EasySortNeoForge {
 		for (ScrollItem.Entry entry : ScrollItem.all()) {
 			scrolls.add(items.registerItem(entry.name(), entry.factory()));
 		}
+		DeferredRegister.Blocks blocks = DeferredRegister.createBlocks("easysort");
+		DeferredBlock<ScribingDeskBlock> desk = blocks.registerBlock(DeskContent.NAME, ScribingDeskBlock::new,
+				properties -> properties.mapColor(MapColor.WOOD).strength(2.5F).sound(SoundType.WOOD));
+		DeferredItem<?> deskItem = items.registerSimpleBlockItem(desk);
+		blocks.register(modEventBus);
 		items.register(modEventBus);
+		DeferredRegister<MenuType<?>> menus = DeferredRegister.create(Registries.MENU, "easysort");
+		menus.register(DeskContent.NAME, () -> DeskContent.menu = new MenuType<>(DeskMenu::new, FeatureFlags.VANILLA_SET));
+		menus.register(modEventBus);
 		DeferredRegister<CreativeModeTab> tabs = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, "easysort");
 		tabs.register("easysort", () -> CreativeModeTab.builder()
 				.title(Component.translatable("itemGroup.easysort"))
 				.icon(() -> new ItemStack(scrolls.get(Talent.FAVORITES.ordinal()).get()))
-				.displayItems((parameters, output) -> scrolls.forEach(scroll -> output.accept(scroll.get())))
+				.displayItems((parameters, output) -> {
+					output.accept(deskItem.get());
+					scrolls.forEach(scroll -> output.accept(scroll.get()));
+				})
 				.build());
 		tabs.register(modEventBus);
 		NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent event) -> TalentCommand.register(event.getDispatcher()));

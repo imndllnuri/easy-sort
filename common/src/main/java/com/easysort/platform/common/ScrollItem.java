@@ -1,5 +1,7 @@
 package com.easysort.platform.common;
 
+import net.minecraft.world.item.component.CustomData;
+import net.minecraft.core.component.DataComponents;
 import com.easysort.core.talent.PlayerTalents;
 import com.easysort.core.talent.Talent;
 import com.easysort.core.talent.Upgrade;
@@ -26,6 +28,13 @@ public final class ScrollItem extends Item {
 		super(properties);
 		this.talent = talent;
 		this.upgrade = upgrade;
+	}
+
+	private static final String STEP = "easysort:step";
+
+	/** Marks an upgrade scroll as being for one step. */
+	public static void writeStep(ItemStack stack, int step) {
+		CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.putInt(STEP, step));
 	}
 
 	/** One scroll each loader has to register. */
@@ -55,7 +64,8 @@ public final class ScrollItem extends Item {
 	public void read(ServerPlayer player, ItemStack stack) {
 		LearnedTalents data = TalentRules.learned(player);
 		PlayerTalents talents = data.of(player.getUUID());
-		PlayerTalents.Result result = talent != null ? talents.learn(talent) : talents.upgrade(upgrade);
+		PlayerTalents.Result result = talent != null ? talents.learn(talent)
+				: talents.upgrade(upgrade, stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getIntOr(STEP, 0));
 		Component name = stack.getHoverName();
 		Component message = switch (result) {
 			case LEARNED -> talent != null && !talents.activeIds().contains(talent.id())
@@ -67,6 +77,7 @@ public final class ScrollItem extends Item {
 				Talent needed = talent != null ? talent.parent() : upgrade.needs();
 				yield Component.translatable("easy-sort.scroll.needs", Component.translatable(needed.translationKey()));
 			}
+			case EARLIER_STEP -> Component.translatable("easy-sort.scroll.earlier_step", name);
 			case NO_FREE_SLOT -> Component.empty();
 		};
 		player.sendOverlayMessage(message);

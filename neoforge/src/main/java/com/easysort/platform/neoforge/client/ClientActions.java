@@ -1,5 +1,6 @@
 package com.easysort.platform.neoforge.client;
 
+import com.easysort.platform.common.desk.DeskMenu;
 import com.easysort.core.action.EasySortAction;
 import com.easysort.core.favorite.FavoriteSlots;
 import com.easysort.core.sort.SortKey;
@@ -38,6 +39,10 @@ public final class ClientActions {
 	}
 
 	public static boolean isAvailable(EasySortAction action, AbstractContainerMenu menu) {
+		// The Scribing Desk shows no inventory, so no key does anything on it.
+		if (menu instanceof DeskMenu) {
+			return false;
+		}
 		return !action.needsContainer() || MenuContainers.isSupported(menu);
 	}
 

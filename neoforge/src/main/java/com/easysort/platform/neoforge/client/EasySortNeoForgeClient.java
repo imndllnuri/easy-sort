@@ -1,5 +1,8 @@
 package com.easysort.platform.neoforge.client;
 
+import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import com.easysort.platform.neoforge.client.screen.DeskScreen;
+import com.easysort.platform.common.desk.DeskContent;
 import com.easysort.core.action.EasySortAction;
 import com.easysort.platform.common.ClientTalents;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
@@ -37,6 +40,7 @@ public final class EasySortNeoForgeClient {
 	public static void init(IEventBus modEventBus) {
 		EasySortClientConfig.load();
 		modEventBus.addListener(EasySortNeoForgeClient::registerKeyMappings);
+		modEventBus.addListener((RegisterMenuScreensEvent event) -> event.register(DeskContent.menu, DeskScreen::new));
 		NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> ClientTalents.reset());
 		NeoForge.EVENT_BUS.addListener(EasySortNeoForgeClient::onScreenKeyPressed);
 	}

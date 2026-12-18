@@ -1,5 +1,15 @@
 package com.easysort.platform.fabric;
 
+import com.easysort.platform.common.desk.DeskMenu;
+import net.minecraft.world.flag.FeatureFlags;
+import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.Block;
+import com.easysort.platform.common.desk.ScribingDeskBlock;
+import com.easysort.platform.common.desk.DeskContent;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.network.chat.Component;
 import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
@@ -66,6 +76,14 @@ public final class EasySort implements ModInitializer {
 		TalentsPayload.register();
 
 		Registry.register(BuiltInRegistries.GAME_RULE, TalentRules.REQUIRE_SCROLLS_ID, TalentRules.REQUIRE_SCROLLS);
+		Identifier deskId = Identifier.fromNamespaceAndPath("easysort", DeskContent.NAME);
+		ResourceKey<Block> deskBlockKey = ResourceKey.create(Registries.BLOCK, deskId);
+		Block desk = Registry.register(BuiltInRegistries.BLOCK, deskBlockKey, new ScribingDeskBlock(BlockBehaviour.Properties.of()
+				.mapColor(MapColor.WOOD).strength(2.5F).sound(SoundType.WOOD).setId(deskBlockKey)));
+		ResourceKey<Item> deskItemKey = ResourceKey.create(Registries.ITEM, deskId);
+		Item deskItem = Registry.register(BuiltInRegistries.ITEM, deskItemKey,
+				new BlockItem(desk, new Item.Properties().setId(deskItemKey).useBlockDescriptionPrefix()));
+		DeskContent.menu = Registry.register(BuiltInRegistries.MENU, deskId, new MenuType<>(DeskMenu::new, FeatureFlags.VANILLA_SET));
 		List<Item> scrolls = new ArrayList<>();
 		for (ScrollItem.Entry entry : ScrollItem.all()) {
 			ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("easysort", entry.name()));
@@ -75,7 +93,10 @@ public final class EasySort implements ModInitializer {
 				FabricCreativeModeTab.builder()
 						.title(Component.translatable("itemGroup.easysort"))
 						.icon(() -> new ItemStack(scrolls.get(Talent.FAVORITES.ordinal())))
-						.displayItems((parameters, output) -> scrolls.forEach(output::accept))
+						.displayItems((parameters, output) -> {
+							output.accept(deskItem);
+							scrolls.forEach(output::accept);
+						})
 						.build());
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> TalentCommand.register(dispatcher));
 		ServerTickEvents.END_SERVER_TICK.register(server -> server.getPlayerList().getPlayers()

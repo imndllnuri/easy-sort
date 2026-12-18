@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- **Scribing Desk** (step 3): craft it (ink sac, paper, 4 planks). It shows the
+  talent tree, switches talents on and off, and makes scrolls: win Memory Pairs to
+  pay XP and materials and get the scroll.
 - **Talent scrolls** (step 2): right-click to learn. 3 active talent slots (6 with
   Talent Slot scrolls), 3 starred slots and 1 profile, each grown by its own scroll.
   Find them in the creative Easy Sort tab or with `/give`. A talent learned with

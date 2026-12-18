@@ -23,7 +23,7 @@ import java.util.stream.Stream;
 
 /**
  * {@code /easysort talent grant|revoke|use|unuse <players> <talent|all>}, for server
- * operators. Use and unuse stand in for the Scribing Desk until it exists.
+ * operators. Use and unuse do what the Scribing Desk does, without one.
  */
 public final class TalentCommand {
 

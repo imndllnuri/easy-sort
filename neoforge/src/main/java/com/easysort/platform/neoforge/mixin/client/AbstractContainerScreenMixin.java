@@ -1,5 +1,6 @@
 package com.easysort.platform.neoforge.mixin.client;
 
+import com.easysort.platform.common.desk.DeskMenu;
 import com.easysort.core.action.ButtonIcon;
 import com.easysort.core.action.EasySortAction;
 import com.easysort.platform.common.FavoriteModeScreen;
@@ -118,6 +119,11 @@ public abstract class AbstractContainerScreenMixin extends Screen implements Fav
 			easysort$countsAtOpen = PlayerFavorites.itemCounts(Minecraft.getInstance().player.getInventory(), ItemStack.EMPTY);
 		}
 
+		// The Scribing Desk shows no inventory, so nothing here belongs on it.
+		if (this.menu instanceof DeskMenu) {
+			return;
+		}
+
 		int inventoryLabelY = this.imageHeight - 94;
 		int inventoryButtonY = this.topPos + inventoryLabelY - (BUTTON_SIZE - 8) / 2 - 1;
 		easysort$inventoryButton = easysort$button(EasySortAction.SORT_INVENTORY, 0, inventoryButtonY);
@@ -174,14 +180,15 @@ public abstract class AbstractContainerScreenMixin extends Screen implements Fav
 
 	@Override
 	public void easysort$toggleFavoriteMode() {
-		easysort$favoriteMode = !easysort$isFavoriteMode() && easysort$favoritesButton.visible;
+		easysort$favoriteMode = !easysort$isFavoriteMode()
+				&& easysort$favoritesButton != null && easysort$favoritesButton.visible;
 	}
 
 	// Switching to a creative tab without the button also leaves the mode, so
 	// there is always a visible way out of it.
 	@Unique
 	private boolean easysort$isFavoriteMode() {
-		return easysort$favoriteMode && easysort$favoritesButton.visible;
+		return easysort$favoriteMode && easysort$favoritesButton != null && easysort$favoritesButton.visible;
 	}
 
 	// Right after the buttons had their chance to use the click. With an item on

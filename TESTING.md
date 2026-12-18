@@ -61,6 +61,8 @@ Run before every tagged release, on every platform being released
       unlocks at once; creative and the rule off unlock all; kept after restart
 - [ ] Scrolls: each has name and icon; reading learns and uses up one; a known or
       too-early scroll is kept; 3 stars, 1 profile until upgraded; kept after restart
+- [ ] Scribing Desk: craft, place, break (drops itself); tree and slots correct; win a
+      puzzle takes XP and materials and gives the scroll; losing or leaving takes nothing
 - [ ] Favorites: misplaced ones go back with Sort Inventory, ones in the chest with
       Restock; switching profiles changes which slots are green
 - [ ] Creative inventory: sort, then pick up an item from its new slot and put it

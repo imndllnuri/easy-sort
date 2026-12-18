@@ -2,18 +2,18 @@ package com.easysort.core.talent;
 
 /** Permanent upgrades, earned one step at a time. Each step is one scroll. */
 public enum Upgrade {
-	TALENT_SLOT("slot", null, 3),
-	MORE_STARS("more_stars", Talent.FAVORITES, 3),
-	MORE_PROFILES("more_profiles", Talent.FAVORITES, 4);
+	TALENT_SLOT("slot", null, 15, 25, 35),
+	MORE_STARS("more_stars", Talent.FAVORITES, 10, 20, 30),
+	MORE_PROFILES("more_profiles", Talent.FAVORITES, 10, 15, 20, 25);
 
 	private final String id;
 	private final Talent needs;
-	private final int steps;
+	private final int[] xpLevels;
 
-	Upgrade(String id, Talent needs, int steps) {
+	Upgrade(String id, Talent needs, int... xpLevels) {
 		this.id = id;
 		this.needs = needs;
-		this.steps = steps;
+		this.xpLevels = xpLevels;
 	}
 
 	/** Used in item names, so it never changes. */
@@ -27,6 +27,11 @@ public enum Upgrade {
 	}
 
 	public int steps() {
-		return steps;
+		return xpLevels.length;
+	}
+
+	/** What the next step costs for someone who has done {@code level} of them. */
+	public int xpLevels(int level) {
+		return xpLevels[level];
 	}
 }

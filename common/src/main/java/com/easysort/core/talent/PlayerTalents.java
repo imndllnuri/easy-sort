@@ -11,11 +11,11 @@ import java.util.Set;
  */
 public final class PlayerTalents {
 
-	private static final int FIRST_SLOTS = 3;
+	public static final int FIRST_SLOTS = 3;
 	private static final int[] STARS = {3, 9, 18, Limits.ALL_STARS};
 
 	public enum Result {
-		LEARNED, ACTIVATED, ALREADY_KNOWN, NEEDS_OTHER, NO_FREE_SLOT
+		LEARNED, ACTIVATED, ALREADY_KNOWN, NEEDS_OTHER, NO_FREE_SLOT, EARLIER_STEP
 	}
 
 	// Ids, not talents: one from a newer version must survive being loaded here.
@@ -85,6 +85,31 @@ public final class PlayerTalents {
 			fillFreeSlot();
 		}
 		return Result.LEARNED;
+	}
+
+	/**
+	 * A scroll written for one particular step, so that the price of a later step cannot
+	 * be skipped by writing several scrolls before reading any.
+	 *
+	 * @param step 1 for the first one, or 0 for a scroll that is for whichever comes next
+	 */
+	public Result upgrade(Upgrade upgrade, int step) {
+		if (step > 0 && level(upgrade) >= step) {
+			return Result.ALREADY_KNOWN;
+		}
+		if (step > level(upgrade) + 1) {
+			return Result.EARLIER_STEP;
+		}
+		return upgrade(upgrade);
+	}
+
+	/** Whether the desk lets this player make that scroll. */
+	public boolean canMake(Talent talent) {
+		return !knows(talent) && (talent.parent() == null || knows(talent.parent()));
+	}
+
+	public boolean canMake(Upgrade upgrade) {
+		return level(upgrade) < upgrade.steps() && (upgrade.needs() == null || knows(upgrade.needs()));
 	}
 
 	/** Gives a free slot to the talent that has waited longest. */

@@ -1,0 +1,16 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"key": {
+		"#": "#minecraft:planks",
+		"@": "minecraft:paper",
+		"i": "minecraft:ink_sac"
+	},
+	"pattern": [
+		"i@",
+		"##",
+		"##"
+	],
+	"result": {
+		"id": "easysort:scribing_desk"
+	}
+}

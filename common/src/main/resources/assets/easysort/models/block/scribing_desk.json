@@ -1,0 +1,8 @@
+{
+	"parent": "minecraft:block/cube_bottom_top",
+	"textures": {
+		"top": "easysort:block/scribing_desk_top",
+		"side": "easysort:block/scribing_desk_side",
+		"bottom": "minecraft:block/oak_planks"
+	}
+}

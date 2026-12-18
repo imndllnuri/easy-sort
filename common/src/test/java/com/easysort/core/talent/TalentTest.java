@@ -76,6 +76,16 @@ class TalentTest {
 	}
 
 	@Test
+	void aScrollCountsOnlyForTheStepItWasWrittenFor() {
+		PlayerTalents player = new PlayerTalents();
+		assertEquals(PlayerTalents.Result.EARLIER_STEP, player.upgrade(Upgrade.TALENT_SLOT, 2));
+		assertEquals(PlayerTalents.Result.LEARNED, player.upgrade(Upgrade.TALENT_SLOT, 1));
+		assertEquals(PlayerTalents.Result.ALREADY_KNOWN, player.upgrade(Upgrade.TALENT_SLOT, 1));
+		assertEquals(PlayerTalents.Result.LEARNED, player.upgrade(Upgrade.TALENT_SLOT, 2));
+		assertEquals(5, player.slots());
+	}
+
+	@Test
 	void keepFullNeedsFavSlotsActive() {
 		PlayerTalents player = new PlayerTalents();
 		player.learn(Talent.FAVORITES);
