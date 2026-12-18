@@ -1,6 +1,16 @@
 package com.easysort.gametest;
 
+import net.minecraft.resources.Identifier;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.item.CreativeModeTab;
 import com.easysort.core.favorite.FavoriteSlots;
+import com.easysort.core.talent.Limits;
+import com.easysort.core.talent.Talent;
+import com.easysort.core.talent.Upgrade;
+import com.easysort.platform.common.LearnedTalents;
+import net.minecraft.nbt.NbtOps;
+import java.util.Set;
+import java.util.UUID;
 import com.easysort.core.sort.SortKey;
 import com.easysort.platform.common.FavoritesCodec;
 import com.easysort.platform.common.PlayerFavorites;
@@ -30,6 +40,45 @@ public class FavoriteGameTests {
 	private static final String SWORD = "minecraft:diamond_sword";
 	private static final String TORCH = "minecraft:torch";
 	private static final String DIRT = "minecraft:dirt";
+
+	@GameTest
+	public void talentsSurviveSaving(GameTestHelper helper) {
+		LearnedTalents data = new LearnedTalents();
+		UUID player = UUID.randomUUID();
+		data.of(player).learn(Talent.FAVORITES);
+		data.of(player).upgrade(Upgrade.MORE_STARS);
+
+		LearnedTalents loaded = LearnedTalents.CODEC.parse(NbtOps.INSTANCE,
+				LearnedTalents.CODEC.encodeStart(NbtOps.INSTANCE, data).getOrThrow()).getOrThrow();
+		Limits limits = loaded.of(player).limits();
+		helper.assertTrue(limits.talents().equals(Set.of(Talent.FAVORITES)) && limits.stars() == 9,
+				Component.literal("got " + limits));
+		helper.succeed();
+	}
+
+	@GameTest
+	public void easySortTabHoldsEveryScroll(GameTestHelper helper) {
+		CreativeModeTab tab = BuiltInRegistries.CREATIVE_MODE_TAB.getValue(Identifier.fromNamespaceAndPath("easysort", "easysort"));
+		helper.assertTrue(tab != null, Component.literal("no Easy Sort tab"));
+		tab.buildContents(new CreativeModeTab.ItemDisplayParameters(helper.getLevel().enabledFeatures(), false,
+				helper.getLevel().registryAccess()));
+		helper.assertTrue(tab.getDisplayItems().size() == Talent.values().length + Upgrade.values().length,
+				Component.literal("tab has " + tab.getDisplayItems().size()));
+		helper.succeed();
+	}
+
+	@GameTest
+	public void onlyTheAllowedNumberOfStarsCounts(GameTestHelper helper) {
+		FavoriteSlots favorites = new FavoriteSlots(Map.of(1, DIRT, 2, DIRT, 3, DIRT, 4, DIRT));
+		favorites.setKeepCount(4, 5);
+		favorites.setAutoRefill(4, true);
+		FavoriteSlots allowed = favorites.restrictedTo(true, true, true, 3);
+		helper.assertTrue(allowed.keepCounts().isEmpty() && allowed.autoRefillSlots().isEmpty(),
+				Component.literal("a paused star does not refill"));
+		helper.assertTrue(allowed.asMap().keySet().equals(Set.of(1, 2, 3)) && favorites.size() == 4,
+				Component.literal("three count, none are deleted"));
+		helper.succeed();
+	}
 
 	@GameTest
 	public void restockStopsAtTheSlotsNumber(GameTestHelper helper) {

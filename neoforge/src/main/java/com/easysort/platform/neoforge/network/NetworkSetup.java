@@ -1,5 +1,8 @@
 package com.easysort.platform.neoforge.network;
 
+import com.easysort.core.talent.Limits;
+import com.easysort.core.talent.Talent;
+import com.easysort.platform.common.ClientTalents;
 import com.easysort.platform.neoforge.server.FavoriteServerHandler;
 import com.easysort.platform.neoforge.server.QuickStackServerHandler;
 import com.easysort.platform.neoforge.server.RestockServerHandler;
@@ -29,5 +32,7 @@ public final class NetworkSetup {
 		TagFavoritePayload.register(optional, FavoriteServerHandler::handleTag);
 		TaggedFavoritesPayload.register(optional, FavoriteServerHandler::handleAction);
 		KeepFullPayload.register(optional, FavoriteServerHandler::handleKeepFull);
+		TalentsPayload.register(optional,
+				(payload, context) -> ClientTalents.set(new Limits(Talent.fromIds(payload.talents()), payload.stars(), payload.profiles())));
 	}
 }

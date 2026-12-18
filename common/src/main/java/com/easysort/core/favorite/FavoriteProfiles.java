@@ -24,6 +24,21 @@ public final class FavoriteProfiles {
 		this.active = Math.floorMod(active, COUNT);
 	}
 
+	/** The one in use by a player who has only the first {@code count} profiles. */
+	public FavoriteSlots current(int count) {
+		return profiles.get(active < count ? active : 0);
+	}
+
+	/** {@link #number()} for a player who has only the first {@code count} profiles. */
+	public int number(int count) {
+		return active < count ? active + 1 : 1;
+	}
+
+	/** Steps through the first {@code count} profiles. */
+	public void switchBy(int steps, int count) {
+		active = Math.floorMod(number(count) - 1 + steps, count);
+	}
+
 	public FavoriteSlots current() {
 		return profiles.get(active);
 	}

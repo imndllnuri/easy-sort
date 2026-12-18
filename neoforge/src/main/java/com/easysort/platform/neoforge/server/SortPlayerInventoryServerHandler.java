@@ -2,6 +2,7 @@ package com.easysort.platform.neoforge.server;
 
 import com.easysort.core.favorite.FavoriteSlots;
 import com.easysort.core.sort.SortKey;
+import com.easysort.platform.common.TalentRules;
 import com.easysort.platform.common.MenuContainers;
 import com.easysort.platform.common.PlayerInventoryActions;
 import com.easysort.platform.neoforge.network.SortPlayerInventoryPayload;
@@ -23,6 +24,7 @@ public final class SortPlayerInventoryServerHandler {
 	}
 
 	static void handle(ServerPlayer player, SortKey primarySortKey, FavoriteSlots favorites) {
+		favorites = TalentRules.filter(player, favorites);
 		if (!MenuContainers.canPlayerInteract(player)) {
 			return;
 		}

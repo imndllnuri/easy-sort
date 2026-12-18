@@ -1,6 +1,8 @@
 package com.easysort.platform.fabric.server;
 
 import com.easysort.core.favorite.FavoriteSlots;
+import com.easysort.core.talent.Talent;
+import com.easysort.platform.common.TalentRules;
 import com.easysort.platform.common.MenuContainers;
 import com.easysort.platform.common.PlayerInventoryActions;
 import com.easysort.platform.fabric.network.RestockPayload;
@@ -22,6 +24,10 @@ public final class RestockServerHandler {
 	}
 
 	static void handle(ServerPlayer player, int containerId, FavoriteSlots favorites) {
+		if (!TalentRules.allows(player, Talent.RESTOCK)) {
+			return;
+		}
+		favorites = TalentRules.filter(player, favorites);
 		if (!MenuContainers.canPlayerInteract(player)) {
 			return;
 		}

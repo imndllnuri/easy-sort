@@ -1,5 +1,7 @@
 package com.easysort.core.action;
 
+import com.easysort.core.talent.Talent;
+
 /**
  * Everything the player can trigger. Each action has one on-screen button and
  * one key binding; both platforms build both from this list, so a button and
@@ -43,6 +45,19 @@ public enum EasySortAction {
 
 	public ButtonIcon icon() {
 		return icon;
+	}
+
+	/** The talent this needs, or null for what everyone can do. */
+	public Talent talent() {
+		return switch (this) {
+			case QUICK_STACK -> Talent.QUICK_STACK;
+			case RESTOCK -> Talent.RESTOCK;
+			case FAVORITES -> Talent.FAVORITES;
+			case NEXT_FAVORITE_PROFILE -> Talent.FAVORITES;
+			case TAKE_ALL -> Talent.TAKE_ALL;
+			case DEPOSIT_ALL -> Talent.PUT_ALL;
+			case SORT_CONTAINER, SORT_INVENTORY, SETTINGS -> null;
+		};
 	}
 
 	/** Whether this only works in a supported storage screen (chest, shulker box, ...). */

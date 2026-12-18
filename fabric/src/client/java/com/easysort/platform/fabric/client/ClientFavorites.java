@@ -4,6 +4,8 @@ import com.easysort.core.favorite.FavoriteMarker;
 import com.easysort.core.favorite.FavoriteProfiles;
 import com.easysort.core.favorite.FavoriteSlots;
 import com.easysort.core.favorite.FavoriteStore;
+import com.easysort.core.talent.Talent;
+import com.easysort.platform.common.ClientTalents;
 import com.easysort.platform.common.PlayerFavorites;
 import com.easysort.platform.fabric.mixin.client.CreativeModeInventoryScreenAccessor;
 import net.fabricmc.loader.api.FabricLoader;
@@ -12,6 +14,7 @@ import net.minecraft.world.item.ItemStack;
 import java.util.UUID;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.Component;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
@@ -38,17 +41,23 @@ public final class ClientFavorites {
 	private ClientFavorites() {
 	}
 
-	/** The profile in use. */
+	/** The profile in use, without the parts the player has not learned. For reading. */
 	public static FavoriteSlots current() {
-		return profiles().current();
+		return stored().restrictedTo(ClientTalents.has(Talent.FAVORITES), ClientTalents.has(Talent.EXACT_ITEM),
+				ClientTalents.has(Talent.KEEP_FULL), ClientTalents.maxStars());
+	}
+
+	/** Everything saved for the profile in use, for changing it. */
+	private static FavoriteSlots stored() {
+		return profiles().current(ClientTalents.maxProfiles());
 	}
 
 	public static int profileNumber() {
-		return profiles().number();
+		return profiles().number(ClientTalents.maxProfiles());
 	}
 
 	public static void switchProfile(int steps) {
-		profiles().switchBy(steps);
+		profiles().switchBy(steps, ClientTalents.maxProfiles());
 		STORE.save();
 	}
 
@@ -77,15 +86,23 @@ public final class ClientFavorites {
 
 	public static void toggle(Screen screen, Slot slot) {
 		int index = inventorySlot(screen, slot);
-		if (index < 0) {
+		if (index < 0 || !ClientTalents.has(Talent.FAVORITES)) {
 			return;
 		}
 		ItemStack stack = slot.getItem();
-		FavoriteSlots favorites = current();
+		FavoriteSlots favorites = stored();
 		String itemId = PlayerFavorites.itemId(stack);
 		String tag = PlayerFavorites.tag(stack);
-		if (tag == null && PlayerFavorites.canTag(stack) && !PlayerFavorites.isProtected(favorites, index, stack)) {
+		boolean roomForStar = current().favoriteItemId(index) != null || current().size() < ClientTalents.maxStars();
+		if (tag == null && roomForStar && ClientTalents.has(Talent.EXACT_ITEM) && PlayerFavorites.canTag(stack) && !PlayerFavorites.isProtected(favorites, index, stack)) {
 			tag = addTag(screen, index);
+		}
+		// Looked up in what is visible: a paused star must not be removed by an unseen click.
+		boolean newStar = itemId != null && current().favoriteItemId(index) == null;
+		if (newStar && current().size() >= ClientTalents.maxStars()) {
+			Minecraft.getInstance().player.sendSystemMessage(
+					Component.translatable("easy-sort.talent.star_limit", ClientTalents.maxStars()));
+			return;
 		}
 		if (favorites.toggle(index, itemId, tag)) {
 			STORE.save();
@@ -115,7 +132,7 @@ public final class ClientFavorites {
 	/** The inventory slot shown by this menu slot, if it can be kept full. Otherwise -1. */
 	public static int keepFullSlot(Screen screen, Slot slot) {
 		int index = inventorySlot(screen, slot);
-		return index >= 0 && maxKeepCount(index) > 1 ? index : -1;
+		return index >= 0 && ClientTalents.has(Talent.KEEP_FULL) && maxKeepCount(index) > 1 ? index : -1;
 	}
 
 	/** The stack size of the slot's favorite, or 0 without one. */
@@ -126,8 +143,8 @@ public final class ClientFavorites {
 
 	/** A full stack without auto refill is the normal behavior, so no number is saved. */
 	public static void setKeepFull(int index, int count, boolean autoRefill) {
-		current().setKeepCount(index, autoRefill || count < maxKeepCount(index) ? count : 0);
-		current().setAutoRefill(index, autoRefill);
+		stored().setKeepCount(index, autoRefill || count < maxKeepCount(index) ? count : 0);
+		stored().setAutoRefill(index, autoRefill);
 		STORE.save();
 	}
 

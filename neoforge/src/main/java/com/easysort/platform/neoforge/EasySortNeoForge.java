@@ -1,7 +1,25 @@
 package com.easysort.platform.neoforge;
 
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.CreativeModeTab;
+import com.easysort.core.talent.Limits;
+import com.easysort.core.talent.Talent;
+import com.easysort.platform.common.ScrollItem;
+import com.easysort.platform.common.TalentCommand;
+import com.easysort.platform.common.TalentRules;
 import com.easysort.platform.neoforge.client.EasySortNeoForgeClient;
 import com.easysort.platform.neoforge.network.NetworkSetup;
+import com.easysort.platform.neoforge.network.TalentsPayload;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.gamerules.GameRule;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -9,6 +27,10 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.loading.FMLEnvironment;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import java.util.ArrayList;
+import java.util.List;
+
 
 @Mod(EasySortNeoForge.MOD_ID)
 public final class EasySortNeoForge {
@@ -25,11 +47,41 @@ public final class EasySortNeoForge {
 		LOGGER.info("Easy Sort (NeoForge) initializing");
 		modEventBus.addListener(NetworkSetup::register);
 
+		DeferredRegister<GameRule<?>> gameRules = DeferredRegister.create(Registries.GAME_RULE,
+				TalentRules.REQUIRE_SCROLLS_ID.getNamespace());
+		gameRules.register(TalentRules.REQUIRE_SCROLLS_ID.getPath(), () -> TalentRules.REQUIRE_SCROLLS);
+		gameRules.register(modEventBus);
+		DeferredRegister.Items items = DeferredRegister.createItems("easysort");
+		List<DeferredItem<?>> scrolls = new ArrayList<>();
+		for (ScrollItem.Entry entry : ScrollItem.all()) {
+			scrolls.add(items.registerItem(entry.name(), entry.factory()));
+		}
+		items.register(modEventBus);
+		DeferredRegister<CreativeModeTab> tabs = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, "easysort");
+		tabs.register("easysort", () -> CreativeModeTab.builder()
+				.title(Component.translatable("itemGroup.easysort"))
+				.icon(() -> new ItemStack(scrolls.get(Talent.FAVORITES.ordinal()).get()))
+				.displayItems((parameters, output) -> scrolls.forEach(scroll -> output.accept(scroll.get())))
+				.build());
+		tabs.register(modEventBus);
+		NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent event) -> TalentCommand.register(event.getDispatcher()));
+		NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post event) -> event.getServer().getPlayerList().getPlayers()
+				.forEach(player -> TalentRules.sync(player, EasySortNeoForge::sendTalents)));
+
 		// EasySortNeoForgeClient (and the client-only NeoForge/vanilla classes
 		// it references) is only ever loaded when this branch actually runs,
 		// so it never loads on a dedicated server.
 		if (FMLEnvironment.getDist() == Dist.CLIENT) {
 			EasySortNeoForgeClient.init(modEventBus);
 		}
+	}
+
+	private static boolean sendTalents(ServerPlayer player, Limits limits) {
+		if (!player.connection.hasChannel(TalentsPayload.TYPE)) {
+			return false;
+		}
+		PacketDistributor.sendToPlayer(player, new TalentsPayload(limits.talents().stream().map(Talent::id).toList(),
+				limits.stars(), limits.profiles()));
+		return true;
 	}
 }

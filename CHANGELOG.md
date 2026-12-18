@@ -9,6 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- **Talent scrolls** (step 2): right-click to learn. 3 active talent slots (6 with
+  Talent Slot scrolls), 3 starred slots and 1 profile, each grown by its own scroll.
+  Find them in the creative Easy Sort tab or with `/give`. A talent learned with
+  no free slot is switched on by the next Talent Slot scroll, or by reading its
+  scroll again once a slot is free.
+- **Talents, step 1** (not ready for release: scrolls do not exist yet). With the
+  game rule `easysort:require_scrolls` on, which it is at first, skills other than
+  sorting are locked until learned. Creative mode has them all. Operators can use
+  `/easysort talent grant|revoke|use|unuse <players> <talent|all>`.
 - **Keep full** for favorite slots: right-click a starred slot in star mode and set a
   number: Restock never fills above it. With **Auto refill on close** on (off at
   first), closing a chest, barrel, shulker box, hopper, dispenser or dropper also

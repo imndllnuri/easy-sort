@@ -3,6 +3,12 @@ package com.easysort.platform.fabric.client;
 import com.easysort.core.action.EasySortAction;
 import com.easysort.platform.fabric.EasySort;
 import com.easysort.platform.fabric.client.config.EasySortClientConfig;
+import com.easysort.core.talent.Limits;
+import com.easysort.core.talent.Talent;
+import com.easysort.platform.common.ClientTalents;
+import com.easysort.platform.fabric.network.TalentsPayload;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
@@ -29,6 +35,10 @@ public final class EasySortClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		EasySortClientConfig.load();
+
+		ClientPlayNetworking.registerGlobalReceiver(TalentsPayload.TYPE,
+				(payload, context) -> ClientTalents.set(new Limits(Talent.fromIds(payload.talents()), payload.stars(), payload.profiles())));
+		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> ClientTalents.reset());
 
 		for (EasySortAction action : EasySortAction.values()) {
 			KEYS.put(action, KeyMappingHelper.registerKeyMapping(

@@ -1,6 +1,9 @@
 package com.easysort.platform.fabric.server;
 
 import com.easysort.core.action.EasySortAction;
+import com.easysort.core.favorite.FavoriteSlots;
+import com.easysort.core.talent.Talent;
+import com.easysort.platform.common.TalentRules;
 import com.easysort.platform.common.MenuContainers;
 import com.easysort.platform.common.PlayerFavorites;
 import com.easysort.platform.common.PlayerInventoryActions;
@@ -30,6 +33,9 @@ public final class FavoriteServerHandler {
 		if (!MenuContainers.canPlayerInteract(player)) {
 			return;
 		}
+		if (!TalentRules.allows(player, Talent.EXACT_ITEM)) {
+			return;
+		}
 		PlayerFavorites.addTag(player.getInventory(), payload.slot(), payload.tag());
 		player.containerMenu.broadcastChanges();
 	}
@@ -51,11 +57,16 @@ public final class FavoriteServerHandler {
 				|| !MenuContainers.isSupported(menu)) {
 			return;
 		}
+		boolean takeAll = payload.action() == EasySortAction.TAKE_ALL;
+		if (!TalentRules.allows(player, takeAll ? Talent.TAKE_ALL : Talent.PUT_ALL)) {
+			return;
+		}
+		FavoriteSlots favorites = TalentRules.filter(player, payload.favorites());
 		Container container = MenuContainers.extractContainer(menu);
-		if (payload.action() == EasySortAction.TAKE_ALL) {
-			PlayerInventoryActions.takeAll(container, player.getInventory(), payload.favorites());
+		if (takeAll) {
+			PlayerInventoryActions.takeAll(container, player.getInventory(), favorites);
 		} else {
-			PlayerInventoryActions.depositAll(player.getInventory(), container, payload.favorites(), menu.slots.get(0)::mayPlace);
+			PlayerInventoryActions.depositAll(player.getInventory(), container, favorites, menu.slots.get(0)::mayPlace);
 		}
 		menu.broadcastFullState();
 	}
@@ -66,7 +77,11 @@ public final class FavoriteServerHandler {
 				|| !MenuContainers.canRefillFrom(menu)) {
 			return;
 		}
-		PlayerInventoryActions.keepFull(MenuContainers.extractContainer(menu), player.getInventory(), payload.favorites());
+		if (!TalentRules.allows(player, Talent.KEEP_FULL)) {
+			return;
+		}
+		PlayerInventoryActions.keepFull(MenuContainers.extractContainer(menu), player.getInventory(),
+				TalentRules.filter(player, payload.favorites()));
 		// Not the container's menu: the client has closed that screen by now and
 		// ignores updates for it. Its own inventory menu always listens.
 		player.inventoryMenu.broadcastFullState();

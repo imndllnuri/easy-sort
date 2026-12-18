@@ -15,7 +15,6 @@ import com.easysort.platform.neoforge.client.ClientFavorites;
 import com.easysort.platform.neoforge.client.widget.MiniButton;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
@@ -241,7 +240,7 @@ public abstract class AbstractContainerScreenMixin extends Screen implements Fav
 		Component label = Component.translatable(action.buttonTranslationKey());
 		MiniButton button = new MiniButton(easysort$buttonX(indexFromRight), buttonY, BUTTON_SIZE, action.icon(), label,
 				() -> ClientActions.perform(action, this, this.menu));
-		button.setTooltip(Tooltip.create(label));
+		button.lockedBy(action);
 		return button;
 	}
 

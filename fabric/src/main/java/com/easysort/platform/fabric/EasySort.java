@@ -1,5 +1,8 @@
 package com.easysort.platform.fabric;
 
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.network.chat.Component;
+import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
 import com.easysort.platform.fabric.network.KeepFullPayload;
 import com.easysort.platform.fabric.network.QuickStackPayload;
 import com.easysort.platform.fabric.network.QuickStackWithFavoritesPayload;
@@ -15,9 +18,29 @@ import com.easysort.platform.fabric.server.QuickStackServerHandler;
 import com.easysort.platform.fabric.server.RestockServerHandler;
 import com.easysort.platform.fabric.server.SortContainerServerHandler;
 import com.easysort.platform.fabric.server.SortPlayerInventoryServerHandler;
+import com.easysort.core.talent.Limits;
+import com.easysort.core.talent.Talent;
+import com.easysort.platform.common.ScrollItem;
+import com.easysort.platform.common.TalentCommand;
+import com.easysort.platform.common.TalentRules;
+import com.easysort.platform.fabric.network.TalentsPayload;
 import net.fabricmc.api.ModInitializer;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.item.Item;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.server.level.ServerPlayer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import java.util.ArrayList;
+import java.util.List;
+
 
 public final class EasySort implements ModInitializer {
 	public static final String MOD_ID = "easy-sort";
@@ -40,6 +63,32 @@ public final class EasySort implements ModInitializer {
 		TagFavoritePayload.register();
 		TaggedFavoritesPayload.register();
 		KeepFullPayload.register();
+		TalentsPayload.register();
+
+		Registry.register(BuiltInRegistries.GAME_RULE, TalentRules.REQUIRE_SCROLLS_ID, TalentRules.REQUIRE_SCROLLS);
+		List<Item> scrolls = new ArrayList<>();
+		for (ScrollItem.Entry entry : ScrollItem.all()) {
+			ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("easysort", entry.name()));
+			scrolls.add(Registry.register(BuiltInRegistries.ITEM, key, entry.factory().apply(new Item.Properties().setId(key))));
+		}
+		Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, Identifier.fromNamespaceAndPath("easysort", "easysort"),
+				FabricCreativeModeTab.builder()
+						.title(Component.translatable("itemGroup.easysort"))
+						.icon(() -> new ItemStack(scrolls.get(Talent.FAVORITES.ordinal())))
+						.displayItems((parameters, output) -> scrolls.forEach(output::accept))
+						.build());
+		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> TalentCommand.register(dispatcher));
+		ServerTickEvents.END_SERVER_TICK.register(server -> server.getPlayerList().getPlayers()
+				.forEach(player -> TalentRules.sync(player, EasySort::sendTalents)));
 		FavoriteServerHandler.register();
+	}
+
+	private static boolean sendTalents(ServerPlayer player, Limits limits) {
+		if (!ServerPlayNetworking.canSend(player, TalentsPayload.TYPE)) {
+			return false;
+		}
+		ServerPlayNetworking.send(player, new TalentsPayload(limits.talents().stream().map(Talent::id).toList(),
+				limits.stars(), limits.profiles()));
+		return true;
 	}
 }

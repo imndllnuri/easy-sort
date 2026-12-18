@@ -3,6 +3,8 @@ package com.easysort.platform.fabric.client;
 import com.easysort.core.action.EasySortAction;
 import com.easysort.core.favorite.FavoriteSlots;
 import com.easysort.core.sort.SortKey;
+import com.easysort.core.talent.Talent;
+import com.easysort.platform.common.ClientTalents;
 import com.easysort.platform.common.FavoriteModeScreen;
 import com.easysort.platform.common.MenuContainers;
 import com.easysort.platform.common.PlayerFavorites;
@@ -40,6 +42,11 @@ public final class ClientActions {
 	}
 
 	public static void perform(EasySortAction action, Screen screen, AbstractContainerMenu menu) {
+		// Locked buttons cannot be pressed, but keys can.
+		if (!ClientTalents.canUse(action)) {
+			Minecraft.getInstance().player.sendSystemMessage(ClientTalents.lockReason(action));
+			return;
+		}
 		SortKey sortKey = EasySortClientConfig.getPrimarySortKey();
 		FavoriteSlots favorites = ClientFavorites.current();
 		switch (action) {
@@ -118,7 +125,7 @@ public final class ClientActions {
 	public static void onContainerClosing(Screen screen, AbstractContainerMenu menu, Map<String, Integer> countsAtOpen) {
 		// Before auto-sort, so what it takes is gone before the container is sorted.
 		refillKeptSlots(menu, countsAtOpen);
-		if (EasySortClientConfig.isAutoSortOnClose() && MenuContainers.isSupported(menu)
+		if (ClientTalents.has(Talent.AUTO_SORT) && EasySortClientConfig.isAutoSortOnClose() && MenuContainers.isSupported(menu)
 				&& ClientPlayNetworking.canSend(SortContainerPayload.TYPE)) {
 			perform(EasySortAction.SORT_CONTAINER, screen, menu);
 		}

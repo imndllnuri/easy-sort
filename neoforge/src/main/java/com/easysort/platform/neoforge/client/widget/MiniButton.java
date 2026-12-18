@@ -1,6 +1,9 @@
 package com.easysort.platform.neoforge.client.widget;
 
 import com.easysort.core.action.ButtonIcon;
+import com.easysort.core.action.EasySortAction;
+import com.easysort.platform.common.ClientTalents;
+import net.minecraft.client.gui.components.Tooltip;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractButton;
@@ -31,6 +34,8 @@ public final class MiniButton extends AbstractButton {
 	private Runnable onRightClick;
 	private final Runnable onPress;
 	private BooleanSupplier selected = () -> false;
+	private EasySortAction action;
+	private Tooltip unlockedTooltip;
 
 	public MiniButton(int x, int y, int size, ButtonIcon icon, Component message, Runnable onPress) {
 		super(x, y, size, size, message);
@@ -46,6 +51,22 @@ public final class MiniButton extends AbstractButton {
 	/** For buttons whose icon shows a value that can change. */
 	public void showIcon(Supplier<ButtonIcon> currentIcon) {
 		this.icon = currentIcon;
+	}
+
+	/**
+	 * Sets the tooltip and, for a button that needs a talent, greys it out while the
+	 * player does not have it.
+	 */
+	public void lockedBy(EasySortAction lockedAction) {
+		this.action = lockedAction;
+		this.unlockedTooltip = Tooltip.create(getMessage());
+		updateLock();
+	}
+
+	// Checked while drawing, so learning a talent shows at once.
+	private void updateLock() {
+		this.active = ClientTalents.canUse(this.action);
+		setTooltip(this.active ? this.unlockedTooltip : Tooltip.create(ClientTalents.lockReason(this.action)));
 	}
 
 	public void onRightClick(Runnable action) {
@@ -72,6 +93,9 @@ public final class MiniButton extends AbstractButton {
 
 	@Override
 	protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+		if (this.unlockedTooltip != null && this.active != ClientTalents.canUse(this.action)) {
+			updateLock();
+		}
 		int background = COLOR_BACKGROUND;
 		if (this.selected.getAsBoolean()) {
 			background = COLOR_BACKGROUND_SELECTED;

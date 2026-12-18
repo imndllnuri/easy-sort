@@ -1,6 +1,8 @@
 package com.easysort.platform.neoforge.client;
 
 import com.easysort.core.action.EasySortAction;
+import com.easysort.platform.common.ClientTalents;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import com.easysort.platform.neoforge.EasySortNeoForge;
 import com.easysort.platform.neoforge.client.config.EasySortClientConfig;
 import com.mojang.blaze3d.platform.InputConstants;
@@ -35,6 +37,7 @@ public final class EasySortNeoForgeClient {
 	public static void init(IEventBus modEventBus) {
 		EasySortClientConfig.load();
 		modEventBus.addListener(EasySortNeoForgeClient::registerKeyMappings);
+		NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> ClientTalents.reset());
 		NeoForge.EVENT_BUS.addListener(EasySortNeoForgeClient::onScreenKeyPressed);
 	}
 

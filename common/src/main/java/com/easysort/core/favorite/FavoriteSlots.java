@@ -100,6 +100,36 @@ public final class FavoriteSlots {
 	}
 
 	/**
+	 * These favorites without the parts that are not allowed. Nothing stored changes.
+	 *
+	 * @param maxStars only the first this many starred slots count
+	 */
+	public FavoriteSlots restrictedTo(boolean favorites, boolean exactItems, boolean keepFull, int maxStars) {
+		if (favorites && exactItems && keepFull && itemIds.size() <= maxStars) {
+			return this;
+		}
+		if (!favorites) {
+			return new FavoriteSlots();
+		}
+		Map<Integer, String> allowed = new TreeMap<>();
+		itemIds.forEach((slot, itemId) -> {
+			if (allowed.size() < maxStars) {
+				allowed.put(slot, itemId);
+			}
+		});
+		FavoriteSlots result = new FavoriteSlots(allowed, exactItems ? tags : Map.of());
+		if (keepFull) {
+			keepCounts.forEach(result::setKeepCount);
+			autoRefillSlots.forEach(slot -> result.setAutoRefill(slot, true));
+		}
+		return result;
+	}
+
+	public int size() {
+		return itemIds.size();
+	}
+
+	/**
 	 * Removes the favorite when the slot holds it or is empty, otherwise makes what the
 	 * slot holds the favorite.
 	 *
