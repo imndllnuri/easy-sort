@@ -2,6 +2,7 @@ package com.easysort.platform.common.machine;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -26,6 +27,9 @@ public final class MachineContent {
 	public static MenuType<OrganiserMenu> organiserMenu;
 
 	public static BlockEntityType<MagicChestBlockEntity> magicChestType;
+	// Typed as ChestMenu so the vanilla chest screen can be built on them.
+	public static MenuType<ChestMenu> magicChestSmallMenu;
+	public static MenuType<ChestMenu> magicChestMenu;
 
 	/** Replaced by each loader. */
 	public static ForeignPower foreignPower = new ForeignPower() {

@@ -2,6 +2,11 @@ package com.easysort.platform.common.machine;
 
 import com.easysort.core.energy.EnergyBuffer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.ContainerHelper;
@@ -18,7 +23,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 import java.util.List;
 
 /** Burns coal or charcoal into power and sends it out. */
-public final class GeneratorBlockEntity extends BaseContainerBlockEntity implements PowerHolder {
+public final class GeneratorBlockEntity extends BaseContainerBlockEntity implements PowerHolder, AreaShown {
 
 	public static final int CAPACITY = 10_000;
 	public static final int PER_TICK = 20;
@@ -30,13 +35,18 @@ public final class GeneratorBlockEntity extends BaseContainerBlockEntity impleme
 	private int burnLeft;
 	private List<PowerNetwork.Target> targets = List.of();
 	private int age;
+	private boolean shown;
 	// Ticks without burning; the light waits this long, so it does not flicker.
 	private int idle;
 
 	final ContainerData data = new ContainerData() {
 		@Override
 		public int get(int index) {
-			return index == 0 ? power.amount() : burnLeft;
+			return switch (index) {
+				case 0 -> power.amount();
+				case 1 -> burnLeft;
+				default -> shown ? 1 : 0;
+			};
 		}
 
 		@Override
@@ -45,7 +55,7 @@ public final class GeneratorBlockEntity extends BaseContainerBlockEntity impleme
 
 		@Override
 		public int getCount() {
-			return 2;
+			return 3;
 		}
 	};
 
@@ -130,8 +140,39 @@ public final class GeneratorBlockEntity extends BaseContainerBlockEntity impleme
 	}
 
 	@Override
+	public boolean shown() {
+		return shown;
+	}
+
+	@Override
+	public void toggleShown() {
+		shown = !shown;
+		sync();
+	}
+
+	private void sync() {
+		setChanged();
+		if (level != null) {
+			level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
+		}
+	}
+
+	@Override
+	public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+		CompoundTag tag = new CompoundTag();
+		tag.putBoolean("shown", shown);
+		return tag;
+	}
+
+	@Override
+	public Packet<ClientGamePacketListener> getUpdatePacket() {
+		return ClientboundBlockEntityDataPacket.create(this);
+	}
+
+	@Override
 	protected void saveAdditional(ValueOutput output) {
 		super.saveAdditional(output);
+		output.putBoolean("shown", shown);
 		ContainerHelper.saveAllItems(output, items);
 		output.putInt("power", power.amount());
 		output.putInt("burn", burnLeft);
@@ -140,6 +181,7 @@ public final class GeneratorBlockEntity extends BaseContainerBlockEntity impleme
 	@Override
 	protected void loadAdditional(ValueInput input) {
 		super.loadAdditional(input);
+		shown = input.getBooleanOr("shown", false);
 		items = NonNullList.withSize(1, ItemStack.EMPTY);
 		ContainerHelper.loadAllItems(input, items);
 		power.set(input.getIntOr("power", 0));

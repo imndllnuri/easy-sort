@@ -3,6 +3,11 @@ package com.easysort.platform.common.machine;
 import com.easysort.core.energy.EnergyBuffer;
 import com.easysort.core.machine.MachineRules;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.core.NonNullList;
 import net.minecraft.world.Container;
 import net.minecraft.world.ContainerHelper;
@@ -19,7 +24,7 @@ import java.util.Comparator;
 import java.util.List;
 
 /** Once a second, brings equal items in its linked chests together, for power. */
-public final class OrganiserBlockEntity extends BlockEntity implements PowerHolder {
+public final class OrganiserBlockEntity extends BlockEntity implements PowerHolder, AreaShown {
 
 	private final EnergyBuffer power = new EnergyBuffer(MachineRules.ORGANISER_CAPACITY);
 	private final List<BlockPos> links = new ArrayList<>();
@@ -33,6 +38,7 @@ public final class OrganiserBlockEntity extends BlockEntity implements PowerHold
 	};
 	private boolean working = true;
 	private int age;
+	private boolean shown;
 
 	final ContainerData data = new ContainerData() {
 		@Override
@@ -40,7 +46,8 @@ public final class OrganiserBlockEntity extends BlockEntity implements PowerHold
 			return switch (index) {
 				case 0 -> power.amount();
 				case 1 -> working ? 1 : 0;
-				default -> links.size();
+				case 2 -> links.size();
+				default -> shown ? 1 : 0;
 			};
 		}
 
@@ -50,7 +57,7 @@ public final class OrganiserBlockEntity extends BlockEntity implements PowerHold
 
 		@Override
 		public int getCount() {
-			return 3;
+			return 4;
 		}
 	};
 
@@ -69,7 +76,7 @@ public final class OrganiserBlockEntity extends BlockEntity implements PowerHold
 
 	public void clearLinks() {
 		links.clear();
-		setChanged();
+		sync();
 	}
 
 	public enum Linked {
@@ -90,7 +97,7 @@ public final class OrganiserBlockEntity extends BlockEntity implements PowerHold
 			links.add(pos);
 			result = Linked.ADDED;
 		}
-		setChanged();
+		sync();
 		return result;
 	}
 
@@ -104,7 +111,7 @@ public final class OrganiserBlockEntity extends BlockEntity implements PowerHold
 	public void organise() {
 		// A link to a chest that was broken is forgotten.
 		if (links.removeIf(pos -> level.isLoaded(pos) && !Stores.isStore(level, pos))) {
-			setChanged();
+			sync();
 		}
 		int affordable = Math.min(MachineRules.STACKS_PER_RUN, power.amount() / MachineRules.POWER_PER_STACK);
 		if (!working || affordable == 0) {
@@ -135,8 +142,40 @@ public final class OrganiserBlockEntity extends BlockEntity implements PowerHold
 	}
 
 	@Override
+	public boolean shown() {
+		return shown;
+	}
+
+	@Override
+	public void toggleShown() {
+		shown = !shown;
+		sync();
+	}
+
+	private void sync() {
+		setChanged();
+		if (level != null) {
+			level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
+		}
+	}
+
+	@Override
+	public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+		CompoundTag tag = new CompoundTag();
+		tag.putBoolean("shown", shown);
+		tag.store("links", BlockPos.CODEC.listOf(), links());
+		return tag;
+	}
+
+	@Override
+	public Packet<ClientGamePacketListener> getUpdatePacket() {
+		return ClientboundBlockEntityDataPacket.create(this);
+	}
+
+	@Override
 	protected void saveAdditional(ValueOutput output) {
 		super.saveAdditional(output);
+		output.putBoolean("shown", shown);
 		output.putInt("power", power.amount());
 		output.putBoolean("working", working);
 		var saved = output.list("links", BlockPos.CODEC);
@@ -147,6 +186,7 @@ public final class OrganiserBlockEntity extends BlockEntity implements PowerHold
 	@Override
 	protected void loadAdditional(ValueInput input) {
 		super.loadAdditional(input);
+		shown = input.getBooleanOr("shown", false);
 		power.set(input.getIntOr("power", 0));
 		working = input.getBooleanOr("working", true);
 		links.clear();

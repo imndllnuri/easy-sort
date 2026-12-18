@@ -6,6 +6,11 @@ import com.easysort.core.talent.Upgrade;
 import com.easysort.platform.common.LearnedTalents;
 import com.easysort.platform.common.TalentRules;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.chat.Component;
@@ -44,7 +49,7 @@ import java.util.UUID;
  * A chest that sends what is put in it on to chests nearby that already have the same
  * item. What has no home stays. Its size and reach are its owner's upgrades.
  */
-public final class MagicChestBlockEntity extends BaseContainerBlockEntity implements LidBlockEntity {
+public final class MagicChestBlockEntity extends BaseContainerBlockEntity implements LidBlockEntity, AreaShown {
 
 	private NonNullList<ItemStack> items = NonNullList.withSize(MachineRules.CHEST_MAX_SLOTS, ItemStack.EMPTY);
 	private UUID owner;
@@ -52,6 +57,7 @@ public final class MagicChestBlockEntity extends BaseContainerBlockEntity implem
 	private int size = MachineRules.chestSlots(0);
 	private int reach = MachineRules.chestReach(0);
 	private int age;
+	private boolean shown;
 	// Ticks to wait after finding no home, so a stray item is not searched for all day.
 	private int quiet;
 
@@ -247,10 +253,8 @@ public final class MagicChestBlockEntity extends BaseContainerBlockEntity implem
 
 	/** One screen of up to 54 slots. */
 	public AbstractContainerMenu openPage(int id, Inventory inventory, int page) {
-		if (size <= 27) {
-			return ChestMenu.threeRows(id, inventory, new ChestPage(this, 0, 27));
-		}
-		return ChestMenu.sixRows(id, inventory, new ChestPage(this, page * 54, 54));
+		ChestPage shownPage = size <= 27 ? new ChestPage(this, 0, 27) : new ChestPage(this, page * 54, 54);
+		return MagicChestMenu.server(id, inventory, shownPage, this);
 	}
 
 	@Override
@@ -259,8 +263,39 @@ public final class MagicChestBlockEntity extends BaseContainerBlockEntity implem
 	}
 
 	@Override
+	public boolean shown() {
+		return shown;
+	}
+
+	@Override
+	public void toggleShown() {
+		shown = !shown;
+		sync();
+	}
+
+	private void sync() {
+		setChanged();
+		if (level != null) {
+			level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
+		}
+	}
+
+	@Override
+	public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+		CompoundTag tag = new CompoundTag();
+		tag.putBoolean("shown", shown);
+		return tag;
+	}
+
+	@Override
+	public Packet<ClientGamePacketListener> getUpdatePacket() {
+		return ClientboundBlockEntityDataPacket.create(this);
+	}
+
+	@Override
 	protected void saveAdditional(ValueOutput output) {
 		super.saveAdditional(output);
+		output.putBoolean("shown", shown);
 		ContainerHelper.saveAllItems(output, items);
 		output.putInt("size", size);
 		output.storeNullable("owner", UUIDUtil.CODEC, owner);
@@ -269,6 +304,7 @@ public final class MagicChestBlockEntity extends BaseContainerBlockEntity implem
 	@Override
 	protected void loadAdditional(ValueInput input) {
 		super.loadAdditional(input);
+		shown = input.getBooleanOr("shown", false);
 		items = NonNullList.withSize(MachineRules.CHEST_MAX_SLOTS, ItemStack.EMPTY);
 		ContainerHelper.loadAllItems(input, items);
 		size = Math.clamp(input.getIntOr("size", MachineRules.chestSlots(0)), 27, MachineRules.CHEST_MAX_SLOTS);

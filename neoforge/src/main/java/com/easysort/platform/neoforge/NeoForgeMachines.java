@@ -8,6 +8,7 @@ import com.easysort.platform.common.machine.GeneratorMenu;
 import com.easysort.platform.common.machine.Linking;
 import com.easysort.platform.common.machine.MagicChestBlock;
 import com.easysort.platform.common.machine.MagicChestBlockEntity;
+import com.easysort.platform.common.machine.MagicChestMenu;
 import com.easysort.platform.common.machine.OrganiserBlock;
 import com.easysort.platform.common.machine.OrganiserBlockEntity;
 import com.easysort.platform.common.machine.OrganiserMenu;
@@ -81,6 +82,10 @@ final class NeoForgeMachines {
 				() -> MachineContent.generatorMenu = new MenuType<>(GeneratorMenu::new, FeatureFlags.VANILLA_SET));
 		menus.register(MachineContent.ORGANISER,
 				() -> MachineContent.organiserMenu = new MenuType<>(OrganiserMenu::new, FeatureFlags.VANILLA_SET));
+		menus.register(MachineContent.MAGIC_CHEST + "_small", () -> MachineContent.magicChestSmallMenu =
+				new MenuType<>((menu, inventory) -> MagicChestMenu.client(menu, inventory, 3), FeatureFlags.VANILLA_SET));
+		menus.register(MachineContent.MAGIC_CHEST, () -> MachineContent.magicChestMenu =
+				new MenuType<>((menu, inventory) -> MagicChestMenu.client(menu, inventory, 6), FeatureFlags.VANILLA_SET));
 		menus.register(modEventBus);
 
 		modEventBus.addListener((RegisterCapabilitiesEvent event) -> event.registerBlockEntity(Capabilities.Energy.BLOCK,

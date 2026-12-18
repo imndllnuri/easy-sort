@@ -11,7 +11,7 @@
 	"easy-sort.desk.about.chest_reach": "Your magic chests reach farther.",
 	"easy-sort.magic_chest.page": "%1$s (%2$s/%3$s)",
 	"easy-sort.book.machines.title": "Machines",
-	"easy-sort.book.machines.text": "A Magic Chest delivers. An Organiser tidies. A Generator powers the Organiser.\n\nSneak and look at a Magic Chest or Generator to see what it reaches.",
+	"easy-sort.book.machines.text": "A Magic Chest delivers. An Organiser tidies. A Generator powers the Organiser.\n\nEach window has a button that shows in the world what the machine works with.",
 	"block.easysort.organiser": "Organiser",
 	"item.easysort.organiser_core": "Organiser Core",
 	"item.easysort.scroll_organiser": "Scroll of the Organiser",
@@ -167,8 +167,14 @@
 	"easy-sort.book.at_desk": "Scrolls (at the desk)",
 	"easy-sort.book.contents": "Contents",
 	"easy-sort.book.core": "%1$s, at the desk",
-	"easy-sort.book.machine.generator": "Burns coal or charcoal. One piece makes 32,000 RF. It lights up and crackles while it works.\n- Sneak and look at it to see its cables and machines.\n- Needs a pickaxe to break.",
+	"easy-sort.book.machine.generator": "Burns coal or charcoal. One piece makes 32,000 RF. It lights up and crackles while it works.\n- Press Links in its window to see its cables, machines and linked chests.\n- Needs a pickaxe to break.",
 	"easy-sort.book.machine.cable": "Joins the Generator to machines.\n- Needs a pickaxe to break.",
-	"easy-sort.book.machine.organiser": "Learn the Organiser talent to make its core. Press Add, then right-click your chests. Right-click the Organiser to finish.\n- Equal items go to the chest with the most.\n- Each stack moved costs 100 RF.\n- Click a box with an item to leave that item alone.\n- Up to 16 chests, 16 blocks away.",
-	"easy-sort.book.machine.magic_chest": "Learn Magic Tricks to make its core. Put items in. Each goes to a chest nearby that already has it. The rest stays.\n- Reach: 8 blocks, up to 32.\n- Size: 27 slots, up to 108.\n- With 108 slots, sneak and use it with both hands empty for page 2.\n- Sneak and look at it to see its reach and the chests in it."
+	"easy-sort.book.machine.organiser": "Learn the Organiser talent to make its core. Press Add, then right-click your chests. Right-click the Organiser to finish.\n- Equal items go to the chest with the most.\n- Each stack moved costs 100 RF.\n- Click a box with an item to leave that item alone.\n- Up to 16 chests, 16 blocks away.\n- Press Chests to see the linked chests.",
+	"easy-sort.book.machine.magic_chest": "Learn Magic Tricks to make its core. Put items in. Each goes to a chest nearby that already has it. The rest stays.\n- Reach: 8 blocks, up to 32.\n- Size: 27 slots, up to 108.\n- With 108 slots, sneak and use it with both hands empty for page 2.\n- Press Area in its window to see its reach and the chests in it.",
+	"easy-sort.machine.area_on": "Area: ON",
+	"easy-sort.machine.area_off": "Area: OFF",
+	"easy-sort.machine.chests_on": "Chests: ON",
+	"easy-sort.machine.chests_off": "Chests: OFF",
+	"easy-sort.machine.links_on": "Links: ON",
+	"easy-sort.machine.links_off": "Links: OFF"
 }

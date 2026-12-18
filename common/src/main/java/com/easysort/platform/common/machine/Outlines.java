@@ -9,7 +9,7 @@ import net.minecraft.world.phys.AABB;
 import java.util.ArrayList;
 import java.util.List;
 
-/** What to outline in the world when a player sneaks and looks at a machine. */
+/** What to outline in the world for the machines whose "show" button is on. */
 public final class Outlines {
 
 	public static final int REACH = 0xFFB76BFF;
@@ -23,8 +23,38 @@ public final class Outlines {
 	private Outlines() {
 	}
 
-	/** Empty for any other block. */
-	public static List<Mark> of(Level level, BlockPos pos) {
+	/** How far around the player machines are looked for, in chunks. */
+	private static final int CHUNKS = 4;
+
+	private static Level cachedLevel;
+	private static long cachedAt;
+	private static List<Mark> cached = List.of();
+
+	/** Worked out twice a second; the loaders draw it every tick. */
+	public static List<Mark> near(Level level, BlockPos center) {
+		long now = level.getGameTime();
+		if (level != cachedLevel || now < cachedAt || now - cachedAt >= 10) {
+			cachedLevel = level;
+			cachedAt = now;
+			cached = new ArrayList<>();
+			for (int x = (center.getX() >> 4) - CHUNKS; x <= (center.getX() >> 4) + CHUNKS; x++) {
+				for (int z = (center.getZ() >> 4) - CHUNKS; z <= (center.getZ() >> 4) + CHUNKS; z++) {
+					LevelChunk chunk = level.getChunkSource().getChunkNow(x, z);
+					if (chunk == null) {
+						continue;
+					}
+					for (var entry : chunk.getBlockEntities().entrySet()) {
+						if (entry.getValue() instanceof AreaShown machine && machine.shown()) {
+							cached.addAll(of(level, entry.getKey()));
+						}
+					}
+				}
+			}
+		}
+		return cached;
+	}
+
+	private static List<Mark> of(Level level, BlockPos pos) {
 		var state = level.getBlockState(pos);
 		List<Mark> marks = new ArrayList<>();
 		if (state.getBlock() instanceof MagicChestBlock) {
@@ -46,8 +76,19 @@ public final class Outlines {
 		} else if (state.getBlock() instanceof GeneratorBlock) {
 			PowerNetwork.Network network = PowerNetwork.walk(level, pos);
 			network.cables().forEach(cable -> marks.add(new Mark(new AABB(cable).deflate(0.3), CABLE)));
-			network.targets().forEach(target -> marks.add(new Mark(new AABB(target.pos()), MACHINE)));
+			network.targets().forEach(target -> {
+				marks.add(new Mark(new AABB(target.pos()), MACHINE));
+				addLinks(level, target.pos(), marks);
+			});
+		} else {
+			addLinks(level, pos, marks);
 		}
 		return marks;
+	}
+
+	private static void addLinks(Level level, BlockPos pos, List<Mark> marks) {
+		if (level.getBlockEntity(pos) instanceof OrganiserBlockEntity organiser) {
+			organiser.links().forEach(link -> marks.add(new Mark(new AABB(link), CHEST)));
+		}
 	}
 }

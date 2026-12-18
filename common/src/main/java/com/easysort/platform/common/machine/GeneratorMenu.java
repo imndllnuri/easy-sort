@@ -21,7 +21,7 @@ public final class GeneratorMenu extends AbstractContainerMenu {
 
 	/** The player's side. */
 	public GeneratorMenu(int id, Inventory inventory) {
-		this(id, inventory, new SimpleContainer(1), new SimpleContainerData(2));
+		this(id, inventory, new SimpleContainer(1), new SimpleContainerData(3));
 	}
 
 	GeneratorMenu(int id, Inventory inventory, Container fuel, ContainerData data) {
@@ -44,6 +44,19 @@ public final class GeneratorMenu extends AbstractContainerMenu {
 
 	public int burnLeft() {
 		return data.get(1);
+	}
+
+	public boolean shown() {
+		return data.get(2) != 0;
+	}
+
+	@Override
+	public boolean clickMenuButton(Player player, int button) {
+		if (button != AreaShown.BUTTON || !(fuel instanceof AreaShown machine) || player.isSpectator() || !stillValid(player)) {
+			return false;
+		}
+		machine.toggleShown();
+		return true;
 	}
 
 	@Override

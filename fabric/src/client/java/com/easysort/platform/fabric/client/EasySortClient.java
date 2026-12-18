@@ -2,6 +2,7 @@ package com.easysort.platform.fabric.client;
 
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
+import com.easysort.platform.fabric.client.screen.MagicChestScreen;
 import com.easysort.platform.fabric.client.screen.HandbookScreen;
 import com.easysort.platform.common.HandbookItem;
 import net.minecraft.client.gui.screens.MenuScreens;
@@ -49,6 +50,8 @@ public final class EasySortClient implements ClientModInitializer {
 		MenuScreens.register(DeskContent.menu, DeskScreen::new);
 		MenuScreens.register(MachineContent.generatorMenu, GeneratorScreen::new);
 		MenuScreens.register(MachineContent.organiserMenu, OrganiserScreen::new);
+		MenuScreens.register(MachineContent.magicChestSmallMenu, MagicChestScreen::new);
+		MenuScreens.register(MachineContent.magicChestMenu, MagicChestScreen::new);
 		BlockEntityRenderers.register(MachineContent.magicChestType, MagicChestRenderer::new);
 		ClientTickEvents.END_CLIENT_TICK.register(minecraft -> MachineOutlines.tick());
 		HandbookItem.opener = () -> Minecraft.getInstance().setScreenAndShow(new HandbookScreen(null, HandbookScreen.CONTENTS));

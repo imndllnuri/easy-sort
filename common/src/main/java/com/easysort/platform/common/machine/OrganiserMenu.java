@@ -28,7 +28,7 @@ public final class OrganiserMenu extends AbstractContainerMenu {
 	private final ContainerData data;
 
 	public OrganiserMenu(int id, Inventory inventory) {
-		this(id, inventory, null, new SimpleContainer(MachineRules.IGNORE_SLOTS), new SimpleContainerData(3));
+		this(id, inventory, null, new SimpleContainer(MachineRules.IGNORE_SLOTS), new SimpleContainerData(4));
 	}
 
 	OrganiserMenu(int id, Inventory inventory, OrganiserBlockEntity organiser) {
@@ -68,6 +68,10 @@ public final class OrganiserMenu extends AbstractContainerMenu {
 		return data.get(2);
 	}
 
+	public boolean shown() {
+		return data.get(3) != 0;
+	}
+
 	@Override
 	public void clicked(int slot, int button, ContainerInput input, Player player) {
 		if (slot >= 0 && slot < MachineRules.IGNORE_SLOTS) {
@@ -89,6 +93,7 @@ public final class OrganiserMenu extends AbstractContainerMenu {
 		switch (button) {
 			case TOGGLE -> organiser.toggle();
 			case CLEAR -> organiser.clearLinks();
+			case AreaShown.BUTTON -> organiser.toggleShown();
 			case ADD -> Linking.start(user, organiser.getBlockPos());
 			default -> {
 				return false;
