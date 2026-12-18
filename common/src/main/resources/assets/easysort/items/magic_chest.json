@@ -1,6 +1,10 @@
 {
 	"model": {
-		"type": "minecraft:model",
-		"model": "easysort:block/magic_chest"
+		"type": "minecraft:special",
+		"base": "minecraft:item/chest",
+		"model": {
+			"type": "minecraft:chest",
+			"texture": "easysort:magic"
+		}
 	}
 }

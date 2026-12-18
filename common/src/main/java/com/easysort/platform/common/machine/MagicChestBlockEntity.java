@@ -11,6 +11,15 @@ import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.ContainerUser;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.ChestLidController;
+import net.minecraft.world.level.block.entity.ContainerOpenersCounter;
+import net.minecraft.world.level.block.entity.LidBlockEntity;
 import net.minecraft.world.Container;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.entity.player.Inventory;
@@ -35,7 +44,7 @@ import java.util.UUID;
  * A chest that sends what is put in it on to chests nearby that already have the same
  * item. What has no home stays. Its size and reach are its owner's upgrades.
  */
-public final class MagicChestBlockEntity extends BaseContainerBlockEntity {
+public final class MagicChestBlockEntity extends BaseContainerBlockEntity implements LidBlockEntity {
 
 	private NonNullList<ItemStack> items = NonNullList.withSize(MachineRules.CHEST_MAX_SLOTS, ItemStack.EMPTY);
 	private UUID owner;
@@ -45,6 +54,73 @@ public final class MagicChestBlockEntity extends BaseContainerBlockEntity {
 	private int age;
 	// Ticks to wait after finding no home, so a stray item is not searched for all day.
 	private int quiet;
+
+	private final ChestLidController lid = new ChestLidController();
+	private final ContainerOpenersCounter openers = new ContainerOpenersCounter() {
+		@Override
+		protected void onOpen(Level world, BlockPos pos, BlockState state) {
+			sound(world, pos, SoundEvents.CHEST_OPEN);
+		}
+
+		@Override
+		protected void onClose(Level world, BlockPos pos, BlockState state) {
+			sound(world, pos, SoundEvents.CHEST_CLOSE);
+		}
+
+		@Override
+		protected void openerCountChanged(Level world, BlockPos pos, BlockState state, int previous, int current) {
+			world.blockEvent(pos, state.getBlock(), 1, current);
+		}
+
+		@Override
+		public boolean isOwnContainer(Player player) {
+			return player.containerMenu instanceof ChestMenu menu && menu.getContainer() instanceof ChestPage page
+					&& page.whole() == MagicChestBlockEntity.this;
+		}
+	};
+
+	private static void sound(Level world, BlockPos pos, SoundEvent sound) {
+		world.playSound(null, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, sound, SoundSource.BLOCKS, 0.5F,
+				world.getRandom().nextFloat() * 0.1F + 0.9F);
+	}
+
+	@Override
+	public void startOpen(ContainerUser user) {
+		if (!isRemoved() && !user.getLivingEntity().isSpectator()) {
+			openers.incrementOpeners(user.getLivingEntity(), level, worldPosition, getBlockState(), user.getContainerInteractionRange());
+		}
+	}
+
+	@Override
+	public void stopOpen(ContainerUser user) {
+		if (!isRemoved() && !user.getLivingEntity().isSpectator()) {
+			openers.decrementOpeners(user.getLivingEntity(), level, worldPosition, getBlockState());
+		}
+	}
+
+	void recheckOpen() {
+		if (!isRemoved()) {
+			openers.recheckOpeners(level, worldPosition, getBlockState());
+		}
+	}
+
+	@Override
+	public boolean triggerEvent(int id, int value) {
+		if (id == 1) {
+			lid.shouldBeOpen(value > 0);
+			return true;
+		}
+		return super.triggerEvent(id, value);
+	}
+
+	void lidTick() {
+		lid.tickLid();
+	}
+
+	@Override
+	public float getOpenNess(float partial) {
+		return lid.getOpenness(partial);
+	}
 
 	public MagicChestBlockEntity(BlockPos pos, BlockState state) {
 		super(MachineContent.magicChestType, pos, state);
@@ -81,6 +157,9 @@ public final class MagicChestBlockEntity extends BaseContainerBlockEntity {
 			setChanged();
 		}
 		reach = MachineRules.chestReach(reachLevel);
+		if (getBlockState().getValue(MagicChestBlock.REACH) != reachLevel) {
+			server.setBlock(worldPosition, getBlockState().setValue(MagicChestBlock.REACH, reachLevel), 3);
+		}
 	}
 
 	public void serverTick() {

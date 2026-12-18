@@ -8,6 +8,7 @@ import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import com.easysort.platform.neoforge.client.screen.DeskScreen;
 import com.easysort.platform.common.desk.DeskContent;
 import com.easysort.platform.common.machine.MachineContent;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import com.easysort.platform.neoforge.client.screen.GeneratorScreen;
 import com.easysort.platform.neoforge.client.screen.OrganiserScreen;
 import com.easysort.core.action.EasySortAction;
@@ -54,6 +55,9 @@ public final class EasySortNeoForgeClient {
 			event.register(MachineContent.organiserMenu, OrganiserScreen::new);
 		});
 		NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> ClientFavorites.tick());
+		NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> MachineOutlines.tick());
+		modEventBus.addListener((EntityRenderersEvent.RegisterRenderers event) -> event.registerBlockEntityRenderer(
+				MachineContent.magicChestType, MagicChestRenderer::new));
 		NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> ClientTalents.reset());
 		NeoForge.EVENT_BUS.addListener(EasySortNeoForgeClient::onScreenKeyPressed);
 	}

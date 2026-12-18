@@ -1,12 +1,8 @@
 {
-	"parent": "minecraft:block/cube",
+	"parent": "minecraft:block/orientable",
 	"textures": {
-		"particle": "easysort:block/generator_side",
-		"north": "easysort:block/generator_front",
-		"south": "easysort:block/generator_front",
-		"east": "easysort:block/generator_side",
-		"west": "easysort:block/generator_side",
-		"up": "easysort:block/generator_top",
-		"down": "easysort:block/generator_top"
+		"front": "easysort:block/generator_front",
+		"side": "easysort:block/generator_side",
+		"top": "easysort:block/generator_top"
 	}
 }

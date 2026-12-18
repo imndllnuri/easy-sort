@@ -52,9 +52,11 @@ final class FabricMachines {
 	static List<Item> register() {
 		List<Item> items = new ArrayList<>();
 		Block generator = block(MachineContent.GENERATOR, GeneratorBlock::new,
-				properties -> properties.mapColor(MapColor.METAL).strength(3.5F).sound(SoundType.METAL), items);
+				properties -> properties.mapColor(MapColor.METAL).strength(3.5F).sound(SoundType.METAL)
+						.requiresCorrectToolForDrops().lightLevel(state -> state.getValue(GeneratorBlock.LIT) ? 13 : 0), items);
 		block(MachineContent.CABLE, CableBlock::new,
-				properties -> properties.mapColor(MapColor.METAL).strength(0.5F).sound(SoundType.METAL).noOcclusion(), items);
+				properties -> properties.mapColor(MapColor.METAL).strength(2.0F).sound(SoundType.METAL).noOcclusion()
+						.requiresCorrectToolForDrops(), items);
 
 		Block organiser = block(MachineContent.ORGANISER, OrganiserBlock::new,
 				properties -> properties.mapColor(MapColor.METAL).strength(3.5F).sound(SoundType.METAL), items);
@@ -73,7 +75,7 @@ final class FabricMachines {
 						? InteractionResult.SUCCESS : InteractionResult.PASS);
 
 		Block magicChest = block(MachineContent.MAGIC_CHEST, MagicChestBlock::new,
-				properties -> properties.mapColor(MapColor.COLOR_PURPLE).strength(2.5F).sound(SoundType.WOOD), items);
+				properties -> properties.mapColor(MapColor.COLOR_PURPLE).strength(2.5F).sound(SoundType.WOOD).noOcclusion(), items);
 		item(MachineContent.MAGIC_CORE, items);
 		MachineContent.magicChestType = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id(MachineContent.MAGIC_CHEST),
 				FabricBlockEntityTypeBuilder.create(MagicChestBlockEntity::new, magicChest).build());

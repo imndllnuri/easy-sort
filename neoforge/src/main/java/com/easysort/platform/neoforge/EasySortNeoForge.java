@@ -1,6 +1,10 @@
 package com.easysort.platform.neoforge;
 
 import com.easysort.platform.common.HandbookItem;
+import com.easysort.platform.common.Scribe;
+import com.google.common.collect.ImmutableSet;
+import net.minecraft.world.entity.ai.village.poi.PoiType;
+import net.minecraft.world.entity.npc.villager.VillagerProfession;
 import com.easysort.platform.common.desk.DeskMenu;
 import net.minecraft.world.flag.FeatureFlags;
 import net.neoforged.neoforge.registries.DeferredBlock;
@@ -70,6 +74,12 @@ public final class EasySortNeoForge {
 				properties -> properties.mapColor(MapColor.WOOD).strength(2.5F).sound(SoundType.WOOD));
 		DeferredItem<?> deskItem = items.registerSimpleBlockItem(desk);
 		DeferredItem<?> handbook = items.registerItem(HandbookItem.NAME, HandbookItem::new);
+		DeferredRegister<PoiType> jobSites = DeferredRegister.create(Registries.POINT_OF_INTEREST_TYPE, "easysort");
+		jobSites.register(Scribe.NAME, () -> new PoiType(ImmutableSet.copyOf(desk.get().getStateDefinition().getPossibleStates()), 1, 1));
+		jobSites.register(modEventBus);
+		DeferredRegister<VillagerProfession> professions = DeferredRegister.create(Registries.VILLAGER_PROFESSION, "easysort");
+		professions.register(Scribe.NAME, Scribe::profession);
+		professions.register(modEventBus);
 		List<DeferredItem<?>> machines = NeoForgeMachines.register(modEventBus, blocks, items);
 		blocks.register(modEventBus);
 		items.register(modEventBus);

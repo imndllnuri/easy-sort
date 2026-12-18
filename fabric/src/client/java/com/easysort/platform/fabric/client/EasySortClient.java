@@ -8,6 +8,7 @@ import net.minecraft.client.gui.screens.MenuScreens;
 import com.easysort.platform.fabric.client.screen.DeskScreen;
 import com.easysort.platform.common.desk.DeskContent;
 import com.easysort.platform.common.machine.MachineContent;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 import com.easysort.platform.fabric.client.screen.GeneratorScreen;
 import com.easysort.platform.fabric.client.screen.OrganiserScreen;
 import com.easysort.core.action.EasySortAction;
@@ -48,6 +49,8 @@ public final class EasySortClient implements ClientModInitializer {
 		MenuScreens.register(DeskContent.menu, DeskScreen::new);
 		MenuScreens.register(MachineContent.generatorMenu, GeneratorScreen::new);
 		MenuScreens.register(MachineContent.organiserMenu, OrganiserScreen::new);
+		BlockEntityRenderers.register(MachineContent.magicChestType, MagicChestRenderer::new);
+		ClientTickEvents.END_CLIENT_TICK.register(minecraft -> MachineOutlines.tick());
 		HandbookItem.opener = () -> Minecraft.getInstance().setScreenAndShow(new HandbookScreen(null, HandbookScreen.CONTENTS));
 
 		ClientPlayNetworking.registerGlobalReceiver(TalentsPayload.TYPE,

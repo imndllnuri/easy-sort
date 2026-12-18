@@ -1,6 +1,8 @@
 package com.easysort.platform.fabric;
 
 import com.easysort.platform.common.HandbookItem;
+import com.easysort.platform.common.Scribe;
+import net.fabricmc.fabric.api.object.builder.v1.world.poi.PoiHelper;
 import com.easysort.platform.common.desk.DeskMenu;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.inventory.MenuType;
@@ -92,6 +94,8 @@ public final class EasySort implements ModInitializer {
 			ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("easysort", entry.name()));
 			scrolls.add(Registry.register(BuiltInRegistries.ITEM, key, entry.factory().apply(new Item.Properties().setId(key))));
 		}
+		PoiHelper.register(Scribe.JOB_SITE.identifier(), 1, 1, desk);
+		Registry.register(BuiltInRegistries.VILLAGER_PROFESSION, Scribe.JOB_SITE.identifier(), Scribe.profession());
 		List<Item> machines = FabricMachines.register();
 		Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, Identifier.fromNamespaceAndPath("easysort", "easysort"),
 				FabricCreativeModeTab.builder()

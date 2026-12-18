@@ -151,6 +151,14 @@ public final class HandbookScreen extends Screen {
 		int used = 0;
 		for (int i = 0; i < blocks.size(); i++) {
 			Block block = blocks.get(i);
+			if (block instanceof PageBreak) {
+				if (!page.isEmpty()) {
+					pages.add(page);
+					page = new ArrayList<>();
+					used = 0;
+				}
+				continue;
+			}
 			int needed = block.height();
 			for (int next = i + 1; next < blocks.size() && blocks.get(next - 1).keepsWithNext(); next++) {
 				needed += blocks.get(next).height();
@@ -200,8 +208,12 @@ public final class HandbookScreen extends Screen {
 	 * with "- " a point in a list.
 	 */
 	private List<Block> intro(String id) {
+		return written(Component.translatable("easy-sort.book." + id + ".text").getString());
+	}
+
+	private List<Block> written(String text) {
 		List<Block> result = new ArrayList<>();
-		for (String line : Component.translatable("easy-sort.book." + id + ".text").getString().split("\n", -1)) {
+		for (String line : text.split("\n", -1)) {
 			if (line.startsWith("# ")) {
 				result.add(heading(null, Component.literal(line.substring(2))));
 			} else if (line.startsWith("- ")) {
@@ -264,11 +276,35 @@ public final class HandbookScreen extends Screen {
 					result.add(new Section(scrollItem.getHoverName().getString() + " " + about.getString(), body));
 				}
 			}
+			case "machines" -> machines(result);
 			case RECIPES -> recipes(result);
 			default -> {
 			}
 		}
 		return result;
+	}
+
+	/** Each machine with what it does, how to craft it and, if it has one, the price of its core. */
+	private void machines(List<Section> result) {
+		for (String name : List.of("generator", "cable", "organiser", "magic_chest")) {
+			ItemStack made = stack("easysort:" + name, name.equals("cable") ? 6 : 1);
+			String text = Component.translatable("easy-sort.book.machine." + name).getString();
+			List<Block> body = new ArrayList<>();
+			body.add(new PageBreak());
+			body.add(heading(made, made.getHoverName()));
+			body.add(new Grid(machineGrid(name), made));
+			body.add(new Gap(4));
+			body.addAll(written(text));
+			Talent talent = name.equals("organiser") ? Talent.ORGANISER : name.equals("magic_chest") ? Talent.MAGIC_TRICKS : null;
+			if (talent != null) {
+				CoreCost core = CoreCost.of(talent);
+				// A heading, so that the price does not land on the next page.
+				body.add(heading(null, Component.translatable("easy-sort.book.core",
+						Component.translatable("item.easysort." + core.itemName()))));
+				body.add(price(new ScrollCost(core.xpLevels(), core.materials(), 1)));
+			}
+			result.add(new Section(made.getHoverName().getString() + " " + text, body));
+		}
 	}
 
 	private void recipes(List<Section> result) {
@@ -483,6 +519,19 @@ public final class HandbookScreen extends Screen {
 		}
 
 		void draw(HandbookScreen screen, GuiGraphicsExtractor graphics, int x, int y, int mouseX, int mouseY);
+	}
+
+	/** Starts the next page. */
+	private record PageBreak() implements Block {
+
+		@Override
+		public int height() {
+			return 0;
+		}
+
+		@Override
+		public void draw(HandbookScreen screen, GuiGraphicsExtractor graphics, int x, int y, int mouseX, int mouseY) {
+		}
 	}
 
 	private record Gap(int height) implements Block {

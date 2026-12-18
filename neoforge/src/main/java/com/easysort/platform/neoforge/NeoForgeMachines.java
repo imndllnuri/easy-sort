@@ -50,10 +50,12 @@ final class NeoForgeMachines {
 	static List<DeferredItem<?>> register(IEventBus modEventBus, DeferredRegister.Blocks blocks, DeferredRegister.Items items) {
 		List<DeferredItem<?>> added = new ArrayList<>();
 		DeferredBlock<GeneratorBlock> generator = blocks.registerBlock(MachineContent.GENERATOR, GeneratorBlock::new,
-				properties -> properties.mapColor(MapColor.METAL).strength(3.5F).sound(SoundType.METAL));
+				properties -> properties.mapColor(MapColor.METAL).strength(3.5F).sound(SoundType.METAL)
+						.requiresCorrectToolForDrops().lightLevel(state -> state.getValue(GeneratorBlock.LIT) ? 13 : 0));
 		added.add(items.registerSimpleBlockItem(generator));
 		DeferredBlock<CableBlock> cable = blocks.registerBlock(MachineContent.CABLE, CableBlock::new,
-				properties -> properties.mapColor(MapColor.METAL).strength(0.5F).sound(SoundType.METAL).noOcclusion());
+				properties -> properties.mapColor(MapColor.METAL).strength(2.0F).sound(SoundType.METAL).noOcclusion()
+						.requiresCorrectToolForDrops());
 		added.add(items.registerSimpleBlockItem(cable));
 
 		DeferredBlock<OrganiserBlock> organiser = blocks.registerBlock(MachineContent.ORGANISER, OrganiserBlock::new,
@@ -62,7 +64,7 @@ final class NeoForgeMachines {
 		added.add(items.registerItem(MachineContent.ORGANISER_CORE, Item::new));
 
 		DeferredBlock<MagicChestBlock> magicChest = blocks.registerBlock(MachineContent.MAGIC_CHEST, MagicChestBlock::new,
-				properties -> properties.mapColor(MapColor.COLOR_PURPLE).strength(2.5F).sound(SoundType.WOOD));
+				properties -> properties.mapColor(MapColor.COLOR_PURPLE).strength(2.5F).sound(SoundType.WOOD).noOcclusion());
 		added.add(items.registerSimpleBlockItem(magicChest));
 		added.add(items.registerItem(MachineContent.MAGIC_CORE, Item::new));
 

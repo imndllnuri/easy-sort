@@ -26,6 +26,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - **Magic Chest** (new talent, Magic Tricks): sends what you put in it to nearby
   chests that already have it. Chest Size and Chest Reach upgrades grow it to 108
   slots and 32 blocks.
+- **Scribe villager**: a jobless villager takes the Scribing Desk as its job. It
+  trades paper and materials, and sells the Quick Stack, Fav Slots and Take All
+  scrolls at its second level.
+- The Magic Chest is drawn as a real chest with an opening lid. The Coal Generator
+  faces you and glows, smokes and crackles while burning. New machine textures.
+- Sneak and look at a Magic Chest or a Coal Generator to see outlines of what it
+  reaches.
+- Cables, generators and organisers drop only when broken with a pickaxe.
 - Desk puzzles give more room for mistakes: Memory Pairs 16/20/24 misses, Chest
   Packing 20/16/12 spare placements, Stack Merge 60/90/160 moves.
 - After a lost puzzle you can buy more tries for 2 XP levels and go on with the

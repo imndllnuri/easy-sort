@@ -15,6 +15,13 @@ import net.minecraft.world.level.block.entity.BarrelBlockEntity;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
+import com.easysort.platform.common.Scribe;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.tags.PoiTypeTags;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.ai.village.poi.PoiTypes;
+import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -114,6 +121,26 @@ public class MachineGameTests {
 		talents.upgrade(Upgrade.CHEST_REACH);
 		chest.setOwner(owner);
 		helper.assertTrue(chest.getContainerSize() == 54 && chest.reach() == 16, Component.literal("did not grow"));
+		helper.succeed();
+	}
+
+	@GameTest
+	public void theScribeTakesTheDeskAsItsJobAndHasTrades(GameTestHelper helper) {
+		var desk = PoiTypes.forState(block("scribing_desk").defaultBlockState());
+		helper.assertTrue(desk.isPresent() && desk.get().is(Scribe.JOB_SITE), Component.literal("the desk is no job site"));
+		helper.assertTrue(desk.get().is(PoiTypeTags.ACQUIRABLE_JOB_SITE), Component.literal("villagers will not look for it"));
+		var profession = helper.getLevel().registryAccess().lookupOrThrow(Registries.VILLAGER_PROFESSION)
+				.getOrThrow(ResourceKey.create(Registries.VILLAGER_PROFESSION, Scribe.JOB_SITE.identifier()));
+		for (int level = 1; level <= 5; level++) {
+			Villager villager = helper.spawn(EntityTypes.VILLAGER, new BlockPos(1, 1, 1));
+			villager.setVillagerData(villager.getVillagerData().withProfession(profession).withLevel(level));
+			int offers = villager.getOffers().size();
+			helper.assertTrue(offers > 0, Component.literal("no trades at level " + level));
+			if (level == 2) {
+				helper.assertTrue(offers == 3, Component.literal("three scrolls expected, got " + offers));
+			}
+			villager.discard();
+		}
 		helper.succeed();
 	}
 

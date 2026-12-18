@@ -1,6 +1,7 @@
 package com.easysort.platform.common.machine;
 
 import net.minecraft.world.Container;
+import net.minecraft.world.entity.ContainerUser;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
@@ -45,6 +46,16 @@ record ChestPage(Container whole, int first, int size) implements Container {
 	@Override
 	public void setChanged() {
 		whole.setChanged();
+	}
+
+	@Override
+	public void startOpen(ContainerUser user) {
+		whole.startOpen(user);
+	}
+
+	@Override
+	public void stopOpen(ContainerUser user) {
+		whole.stopOpen(user);
 	}
 
 	@Override

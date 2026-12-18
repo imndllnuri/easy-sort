@@ -25,7 +25,11 @@ final class PowerNetwork {
 	private PowerNetwork() {
 	}
 
-	static List<Target> targets(Level level, BlockPos source) {
+	record Network(List<BlockPos> cables, List<Target> targets) {
+	}
+
+	static Network walk(Level level, BlockPos source) {
+		List<BlockPos> found = new ArrayList<>();
 		List<Target> targets = new ArrayList<>();
 		Set<BlockPos> seen = new HashSet<>();
 		Deque<BlockPos> open = new ArrayDeque<>();
@@ -43,13 +47,14 @@ final class PowerNetwork {
 					if (cables < MAX_CABLES && seen.add(next)) {
 						cables++;
 						open.add(next);
+						found.add(next);
 					}
 				} else if (seen.add(next) && takes(level, next, direction.getOpposite())) {
 					targets.add(new Target(next, direction.getOpposite()));
 				}
 			}
 		}
-		return targets;
+		return new Network(found, targets);
 	}
 
 	private static boolean takes(Level level, BlockPos pos, Direction side) {

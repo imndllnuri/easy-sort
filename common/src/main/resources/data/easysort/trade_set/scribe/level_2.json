@@ -1,0 +1,5 @@
+{
+	"amount": 3,
+	"random_sequence": "easysort:trade_set/scribe/level_2",
+	"trades": "#easysort:scribe/level_2"
+}

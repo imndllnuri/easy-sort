@@ -53,6 +53,7 @@ public final class GeneratorBlockEntity extends BaseContainerBlockEntity impleme
 
 	public void serverTick() {
 		// Fuel is only burned while there is room for what it makes.
+		boolean burning = false;
 		if (power.space() >= PER_TICK) {
 			if (burnLeft == 0 && isFuel(items.getFirst())) {
 				items.getFirst().shrink(1);
@@ -60,12 +61,16 @@ public final class GeneratorBlockEntity extends BaseContainerBlockEntity impleme
 			}
 			if (burnLeft > 0) {
 				burnLeft--;
+				burning = true;
 				power.receive(PER_TICK);
 				setChanged();
 			}
 		}
+		if (getBlockState().getValue(GeneratorBlock.LIT) != burning) {
+			level.setBlock(worldPosition, getBlockState().setValue(GeneratorBlock.LIT, burning), 3);
+		}
 		if (age++ % 20 == 0) {
-			targets = PowerNetwork.targets(level, worldPosition);
+			targets = PowerNetwork.walk(level, worldPosition).targets();
 		}
 		if (power.amount() > 0) {
 			int before = power.amount();

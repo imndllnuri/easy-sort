@@ -1,4 +1,5 @@
 {
+	"entity.easysort.villager.scribe": "Scribe",
 	"block.easysort.magic_chest": "Magic Chest",
 	"item.easysort.magic_core": "Magic Core",
 	"item.easysort.scroll_magic_tricks": "Scroll of Magic Tricks",
@@ -10,7 +11,7 @@
 	"easy-sort.desk.about.chest_reach": "Your magic chests reach farther.",
 	"easy-sort.magic_chest.page": "%1$s (%2$s/%3$s)",
 	"easy-sort.book.machines.title": "Machines",
-	"easy-sort.book.machines.text": "# Magic Chest\nPut items in. Each goes to a chest nearby that already has it. The rest stays.\n- Reach: 8 blocks, up to 32.\n- Size: 27 slots, up to 108.\n- With 108 slots, sneak and use it with empty hands for page 2.\n\n# Coal Generator\nBurns coal or charcoal. One piece makes 32,000 RF.\n\n# Power Cable\nJoins the generator to machines.\n\n# Organiser\nPress Add, then right-click your chests. Right-click the Organiser to finish.\n- Equal items go to the chest with the most.\n- Each stack moved costs 100 RF.\n- Click the boxes with an item to leave it alone.\n- Up to 16 chests, 16 blocks away.",
+	"easy-sort.book.machines.text": "A Magic Chest delivers. An Organiser tidies. A Generator powers the Organiser.\n\nSneak and look at a Magic Chest or Generator to see what it reaches.",
 	"block.easysort.organiser": "Organiser",
 	"item.easysort.organiser_core": "Organiser Core",
 	"item.easysort.scroll_organiser": "Scroll of the Organiser",
@@ -144,10 +145,10 @@
 	"easy-sort.book.keys.text": "# Containers\n- Title row: sort, quick stack, restock, settings.\n- Inventory row: Take All and Put All.\n\n# Your inventory\n- Sort inventory, favorite mode and favorite profile.\n\n# Keys\nGive each action a key in Options > Controls > Key Binds, under Easy Sort.\n\n# Favorite slots\n- Turn on favorite mode and click a slot to star it.\n- Shift-click or pick up that item, and it goes to the starred slot.\n- The drop key does not drop a starred item.\n- With Keep Full active, right-click a star to set its number.",
 	"easy-sort.book.talents.title": "Talents",
 	"easy-sort.book.talents.text": "Learn the talent above before the next one. Learning is forever, but a talent only works while it is active.",
-	"easy-sort.book.slots.title": "Slots & stars",
+	"easy-sort.book.slots.title": "Upgrades",
 	"easy-sort.book.slots.text": "You start with 3 active talent slots, 3 starred slots and 1 profile. Each scroll below adds one step.\n\nStars over your limit are paused, not lost.",
 	"easy-sort.book.desk.title": "Scribing Desk",
-	"easy-sort.book.desk.text": "# Make one\nAn ink sac and a paper on top, 4 planks below.\n\n# Colours in the tree\n- Gold: you can make it now.\n- Green: learned and active.\n- Blue: learned, not active.\n- Grey: learn the one above first.\n\n# Making a scroll\nPick a skill to see its price. Red means you are missing it. XP and materials are taken only when you win.\n\n# Puzzles\nThe desk picks one of three. It stays yours until you win or lose it. Another one costs 1 XP level. Losing or pressing Back costs nothing. After a loss you can buy more tries for 2 XP levels and keep the same board.\n\n# Swapping talents\nUse and Stop using are free.",
+	"easy-sort.book.desk.text": "# Make one\nAn ink sac and a paper on top, 4 planks below.\n\n# Colours in the tree\n- Gold: you can make it now.\n- Green: learned and active.\n- Blue: learned, not active.\n- Grey: learn the one above first.\n\n# Making a scroll\nPick a skill to see its price. Red means you are missing it. XP and materials are taken only when you win.\n\n# Puzzles\nThe desk picks one of three. It stays yours until you win or lose it. Another one costs 1 XP level. Losing or pressing Back costs nothing. After a loss you can buy more tries for 2 XP levels and keep the same board.\n\n# Swapping talents\nUse and Stop using are free.\n\n# The Scribe\nA villager without a job takes a Scribing Desk as its job. It sells paper, materials and three first scrolls (Quick Stack, Fav Slots, Take All) at its second level.\n- A desk placed before an update may need placing again.",
 	"easy-sort.book.memory_pairs.title": "Memory Pairs",
 	"easy-sort.book.memory_pairs.text": "Find every pair before the misses run out.\n\n# How to play\n- Turn two cards.\n- A matching pair stays up.\n- A wrong pair uses up one miss, and turns back when you pick the next card.\n\n# Sizes\nHarder scrolls have more cards: 12, 16 or 20.",
 	"easy-sort.desk.goal.memory_pairs": "Find all pairs. Misses left: %1$s",
@@ -164,5 +165,10 @@
 	"easy-sort.book.recipes.text": "Hover for names.",
 	"easy-sort.book.crafting": "Crafting table",
 	"easy-sort.book.at_desk": "Scrolls (at the desk)",
-	"easy-sort.book.contents": "Contents"
+	"easy-sort.book.contents": "Contents",
+	"easy-sort.book.core": "%1$s, at the desk",
+	"easy-sort.book.machine.generator": "Burns coal or charcoal. One piece makes 32,000 RF. It lights up and crackles while it works.\n- Sneak and look at it to see its cables and machines.\n- Needs a pickaxe to break.",
+	"easy-sort.book.machine.cable": "Joins the Generator to machines.\n- Needs a pickaxe to break.",
+	"easy-sort.book.machine.organiser": "Learn the Organiser talent to make its core. Press Add, then right-click your chests. Right-click the Organiser to finish.\n- Equal items go to the chest with the most.\n- Each stack moved costs 100 RF.\n- Click a box with an item to leave that item alone.\n- Up to 16 chests, 16 blocks away.",
+	"easy-sort.book.machine.magic_chest": "Learn Magic Tricks to make its core. Put items in. Each goes to a chest nearby that already has it. The rest stays.\n- Reach: 8 blocks, up to 32.\n- Size: 27 slots, up to 108.\n- With 108 slots, sneak and use it with both hands empty for page 2.\n- Sneak and look at it to see its reach and the chests in it."
 }
