@@ -37,6 +37,19 @@ Every button also has its own key binding under Controls > Key Binds > Easy
 Sort. All of them start unbound, so the mod never takes a key you already use.
 They work while a container or inventory screen is open.
 
+## In development (not released yet)
+
+- **Talents** — the buttons above are learned first. A game rule
+  (`easysort:require_scrolls`) turns this off
+- **Scribing Desk** — win small puzzles for scrolls and machine cores
+- **Sorter's Handbook** — an in-game book with every talent, recipe and machine
+- **Scribe** — a villager job that uses the Scribing Desk
+- **Magic Chest** — sends what you put in to nearby chests that already have it
+- **Organiser** — moves equal items in linked chests together, for power
+- **Coal Generator and Power Cable** — make and carry RF power
+
+See [ROADMAP.md](ROADMAP.md) for the next plans.
+
 ## Status
 
 Stable (`1.7.0`). MVP and all post-MVP-so-far features (Restock, Quick

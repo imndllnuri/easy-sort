@@ -41,6 +41,66 @@
       by default. Only when the player closes the container themselves.
 - [ ] Opt-in auto-sort on an interval
 
+## Next plans (after 1.7.0)
+
+Built on the feature branch, waiting for in-game testing and a release: talents,
+the Scribing Desk and scrolls, the handbook, the Scribe villager, the Coal
+Generator and power cables, the Organiser and the Magic Chest.
+
+### 1. Finish testing what is built
+
+- [ ] Run the whole manual test list on NeoForge and on Fabric.
+- [ ] Save and reload: chest settings, links and the "show area" buttons.
+- [ ] Power to and from another mod's blocks, and a land-claim mod.
+
+### 2. Item cables (planned, not approved yet)
+
+Each cable end is set to Pull or Push by right-clicking it. No power needed.
+Separate from power cables.
+
+| Cable | Items per move, once a second | Longest line | Unlock |
+|---|---|---|---|
+| Copper | 4 | 16 cables | Item Cables talent |
+| Gold | 16 | 48 cables | Cable Tier step 1 |
+| Diamond | 32 | 128 cables | Cable Tier step 2 |
+
+Desk upgrades: Cable Speed (2 steps), Stack (double items), Filter (5 boxes,
+allow or block), Priority (on Push ends) and Split (share equally).
+
+### 3. Tiered power cables (RF) (proposal)
+
+| Cable | RF per tick | Longest line | Unlock |
+|---|---|---|---|
+| Copper (today's cable) | 100 | 256 cables, as now | free recipe, as now |
+| Gold | 400 | 256 cables | Power Cables talent |
+| Diamond | 1600 | 256 cables | Cable Tier step |
+
+- The slowest cable on a path sets the limit of that path.
+- One Coal Generator makes only 20 RF per tick, so tiers matter only together
+  with the next two points.
+- [ ] Cables also carry power from other mods' generators (today they carry only
+      ours).
+- [ ] Better generators (a faster one, or generator upgrades at the desk).
+- Unlocking works like the item cables, so both can share the Cable Tier scroll.
+
+### 4. Auto-compact talent (proposal)
+
+A container turns loose items into blocks by itself. Set per container: 2x2 and
+3x3 switches, ghost filter slots, and a minimum and maximum number of compacted
+items.
+
+### 5. Inventory help (ideas)
+
+- Find an item: show which chest has it.
+- Chest labels.
+- A junk filter.
+
+### 6. Release
+
+- [ ] Screenshots and store text.
+- [ ] Release notes must say that the buttons are locked until learned (the game
+      rule `easysort:require_scrolls` turns that off).
+
 ## v2 / stretch
 
 - [ ] Inventory profiles
