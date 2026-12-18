@@ -21,7 +21,7 @@ public final class SortPlayerInventoryServerHandler {
 				context.server().execute(() -> handle(context.player(), payload.primarySortKey(), payload.favorites())));
 	}
 
-	private static void handle(ServerPlayer player, SortKey primarySortKey, FavoriteSlots favorites) {
+	static void handle(ServerPlayer player, SortKey primarySortKey, FavoriteSlots favorites) {
 		if (!MenuContainers.canPlayerInteract(player)) {
 			return;
 		}

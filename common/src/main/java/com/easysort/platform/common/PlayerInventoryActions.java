@@ -58,8 +58,8 @@ public final class PlayerInventoryActions {
 				if (!isMissing(inventory, favorites, slot)) {
 					continue;
 				}
-				int source = largestStack(inventory, Inventory.SELECTION_SIZE, Inventory.INVENTORY_SIZE,
-						favorites.favoriteItemId(slot), favorites);
+				int source = largestFavorite(inventory, Inventory.SELECTION_SIZE, Inventory.INVENTORY_SIZE,
+						favorites, slot, true);
 				if (source != NONE) {
 					ItemStack displaced = inventory.getItem(slot);
 					inventory.setItem(slot, inventory.getItem(source));
@@ -97,7 +97,7 @@ public final class PlayerInventoryActions {
 			if (!isMissing(inventory, favorites, slot)) {
 				continue;
 			}
-			int source = largestStack(container, 0, container.getContainerSize(), favorites.favoriteItemId(slot), null);
+			int source = largestFavorite(container, 0, container.getContainerSize(), favorites, slot, false);
 			if (source == NONE) {
 				continue;
 			}
@@ -119,16 +119,21 @@ public final class PlayerInventoryActions {
 	}
 
 	private static boolean isInPlace(Inventory inventory, FavoriteSlots favorites, int slot) {
-		return favorites.isProtected(slot, PlayerFavorites.itemId(inventory.getItem(slot)));
+		return PlayerFavorites.isProtected(favorites, slot, inventory.getItem(slot));
 	}
 
-	/** @param favorites when given, stacks that already are in their favorite slot are skipped */
-	private static int largestStack(Container container, int from, int toExclusive, String itemId, FavoriteSlots favorites) {
+	/**
+	 * The biggest stack in the range that is the target slot's favorite.
+	 *
+	 * @param skipInPlace leave stacks that already are in their own favorite slot
+	 */
+	private static int largestFavorite(Container container, int from, int toExclusive, FavoriteSlots favorites,
+			int target, boolean skipInPlace) {
 		int best = NONE;
 		for (int i = from; i < toExclusive; i++) {
 			ItemStack stack = container.getItem(i);
-			if (itemId.equals(PlayerFavorites.itemId(stack))
-					&& (favorites == null || !favorites.isProtected(i, itemId))
+			if (PlayerFavorites.isProtected(favorites, target, stack)
+					&& !(skipInPlace && PlayerFavorites.isProtected(favorites, i, stack))
 					&& (best == NONE || stack.getCount() > container.getItem(best).getCount())) {
 				best = i;
 			}

@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- A favorite sword, tool or piece of armor is now that exact item: starring it
+  gives it a hidden tag, so another one of the same type is not protected and is
+  not pulled into its slot. Other items are still matched by type.
+  When a starred tool breaks, a spare is not pulled in: star the new one. Favorites
+  made earlier match by type until you remove the star and add it again. Needs
+  this version on the server too.
 - Favorite items can no longer be dropped by accident with the drop key (Q or
   Ctrl+Q), neither on an inventory screen nor while held in the hand. Picking one up and clicking outside still drops it.
 

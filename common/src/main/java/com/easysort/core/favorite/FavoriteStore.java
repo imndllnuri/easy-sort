@@ -10,6 +10,7 @@ import java.io.Reader;
 import java.io.Writer;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -44,9 +45,7 @@ public final class FavoriteStore {
 		try (Reader reader = Files.newBufferedReader(file)) {
 			Data data = GSON.fromJson(reader, Data.class);
 			if (data != null && data.configVersion == CURRENT_VERSION && data.worlds != null) {
-				data.worlds.forEach((world, saved) -> worlds.put(world, new FavoriteProfiles(saved.activeProfile,
-						saved.profiles == null ? List.of() : saved.profiles.stream()
-								.map(slots -> slots == null ? new FavoriteSlots() : new FavoriteSlots(slots)).toList())));
+				data.worlds.forEach((world, saved) -> worlds.put(world, saved.toProfiles()));
 			}
 		} catch (IOException | RuntimeException e) {
 			LOGGER.warn("Failed to load Easy Sort favorites, starting without any", e);
@@ -63,6 +62,7 @@ public final class FavoriteStore {
 				WorldData saved = new WorldData();
 				saved.activeProfile = profiles.number() - 1;
 				saved.profiles = profiles.all().stream().map(FavoriteSlots::asMap).toList();
+				saved.tags = profiles.all().stream().map(FavoriteSlots::tags).toList();
 				data.worlds.put(world, saved);
 			}
 		});
@@ -84,5 +84,18 @@ public final class FavoriteStore {
 	private static final class WorldData {
 		int activeProfile;
 		List<Map<Integer, String>> profiles;
+		/** Added after version 1.7.0, which ignores it and matches by item type. */
+		List<Map<Integer, String>> tags;
+
+		FavoriteProfiles toProfiles() {
+			List<FavoriteSlots> slots = new ArrayList<>();
+			for (int i = 0; profiles != null && i < profiles.size(); i++) {
+				Map<Integer, String> itemIds = profiles.get(i);
+				Map<Integer, String> itemTags = tags != null && i < tags.size() ? tags.get(i) : null;
+				slots.add(itemIds == null ? new FavoriteSlots()
+						: new FavoriteSlots(itemIds, itemTags == null ? Map.of() : itemTags));
+			}
+			return new FavoriteProfiles(activeProfile, slots);
+		}
 	}
 }

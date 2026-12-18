@@ -50,6 +50,8 @@ Run before every tagged release, on every platform being released
       still drop, and so does a favorite picked up and clicked outside
 - [ ] Favorites: with no screen open, Q and Ctrl+Q keep a held favorite; a
       different item in the same slot drops
+- [ ] Favorites: with two identical swords, star one; Q, Sort Inventory, Quick
+      Stack and Restock treat only that one as the favorite (survival and creative)
 - [ ] Favorites: misplaced ones go back with Sort Inventory, ones in the chest with
       Restock; switching profiles changes which slots are green
 - [ ] Creative inventory: sort, then pick up an item from its new slot and put it

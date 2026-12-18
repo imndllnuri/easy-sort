@@ -6,6 +6,7 @@ package com.easysort.core.action;
  * its key can't drift apart.
  */
 public enum EasySortAction {
+	// Sent over the network by position: add new actions at the end only.
 	SORT_CONTAINER("sort_container", "sort", ButtonIcon.EQUALS, true),
 	QUICK_STACK("quick_stack", "quick_stack", ButtonIcon.ARROW_UP, true),
 	RESTOCK("restock", "restock", ButtonIcon.ARROW_DOWN, true),

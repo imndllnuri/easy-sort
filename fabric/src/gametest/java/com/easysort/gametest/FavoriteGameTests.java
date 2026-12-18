@@ -3,6 +3,7 @@ package com.easysort.gametest;
 import com.easysort.core.favorite.FavoriteSlots;
 import com.easysort.core.sort.SortKey;
 import com.easysort.platform.common.FavoritesCodec;
+import com.easysort.platform.common.PlayerFavorites;
 import com.easysort.platform.common.PlayerInventoryActions;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
@@ -29,6 +30,68 @@ public class FavoriteGameTests {
 	private static final String SWORD = "minecraft:diamond_sword";
 	private static final String TORCH = "minecraft:torch";
 	private static final String DIRT = "minecraft:dirt";
+
+	@GameTest
+	public void aTaggedFavoriteIsOneExactSword(GameTestHelper helper) {
+		Inventory inventory = inventory(helper);
+		inventory.setItem(0, new ItemStack(Items.DIAMOND_SWORD));
+		inventory.setItem(20, new ItemStack(Items.DIAMOND_SWORD));
+		PlayerFavorites.addTag(inventory, 20, "mine");
+		FavoriteSlots favorites = new FavoriteSlots(Map.of(0, SWORD), Map.of(0, "mine"));
+
+		PlayerInventoryActions.sort(inventory, SortKey.ITEM_ID, favorites);
+		helper.assertTrue("mine".equals(PlayerFavorites.tag(inventory.getItem(0))), Component.literal("Sort must bring the tagged sword back"));
+
+		Container chest = new SimpleContainer(27);
+		chest.setItem(0, new ItemStack(Items.DIAMOND_SWORD));
+		PlayerInventoryActions.quickStack(inventory, chest, favorites);
+		helper.assertTrue("mine".equals(PlayerFavorites.tag(inventory.getItem(0))), Component.literal("Quick Stack must keep the tagged sword"));
+		helper.assertTrue(chest.countItem(Items.DIAMOND_SWORD) == 2, Component.literal("the other sword is not a favorite"));
+
+		// The tagged sword is now in the chest, between the two others.
+		chest.setItem(5, inventory.getItem(0));
+		inventory.setItem(0, ItemStack.EMPTY);
+		PlayerInventoryActions.restock(chest, inventory, favorites);
+		helper.assertTrue("mine".equals(PlayerFavorites.tag(inventory.getItem(0))), Component.literal("Restock must take the tagged sword"));
+		helper.succeed();
+	}
+
+	/** Must end: an untagged twin in a main storage favorite slot is not a source for that slot. */
+	@GameTest
+	public void aTwinInTheFavoriteSlotDoesNotLoopForever(GameTestHelper helper) {
+		Inventory inventory = inventory(helper);
+		inventory.setItem(12, new ItemStack(Items.DIAMOND_SWORD));
+
+		PlayerInventoryActions.sort(inventory, SortKey.ITEM_ID, new FavoriteSlots(Map.of(12, SWORD), Map.of(12, "gone")));
+
+		helper.assertTrue(inventory.countItem(Items.DIAMOND_SWORD) == 1, Component.literal("the twin must survive"));
+		helper.succeed();
+	}
+
+	@GameTest
+	public void tagsAreOnlyWrittenOnceAndOnlyOnItemsWithDurability(GameTestHelper helper) {
+		Inventory inventory = inventory(helper);
+		inventory.setItem(0, new ItemStack(Items.DIAMOND_SWORD));
+		inventory.setItem(1, new ItemStack(Items.TORCH, 64));
+		PlayerFavorites.addTag(inventory, 0, "first");
+		PlayerFavorites.addTag(inventory, 0, "second");
+		PlayerFavorites.addTag(inventory, 1, "torch");
+		PlayerFavorites.addTag(inventory, 99, "outside");
+		inventory.setItem(2, new ItemStack(Items.TOTEM_OF_UNDYING));
+		PlayerFavorites.addTag(inventory, 2, "totem");
+		helper.assertTrue(PlayerFavorites.tag(inventory.getItem(2)) == null, Component.literal("a spare totem must still count"));
+
+		helper.assertTrue("first".equals(PlayerFavorites.tag(inventory.getItem(0))), Component.literal("a tag is never replaced"));
+		helper.assertTrue(PlayerFavorites.tag(inventory.getItem(1)) == null, Component.literal("torches must keep stacking"));
+
+		FavoriteSlots favorites = new FavoriteSlots(Map.of(0, SWORD, 1, TORCH), Map.of(0, "first"));
+		ByteBuf buffer = Unpooled.buffer();
+		FavoritesCodec.TAGGED_CODEC.encode(buffer, favorites);
+		FavoriteSlots decoded = FavoritesCodec.TAGGED_CODEC.decode(buffer);
+		helper.assertTrue(decoded.asMap().equals(favorites.asMap()) && decoded.tags().equals(favorites.tags()),
+				Component.literal("tags must survive the network"));
+		helper.succeed();
+	}
 
 	@GameTest
 	public void sortPutsFavoritesIntoEmptyAndOccupiedSlots(GameTestHelper helper) {

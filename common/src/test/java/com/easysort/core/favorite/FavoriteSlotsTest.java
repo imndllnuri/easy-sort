@@ -17,42 +17,72 @@ class FavoriteSlotsTest {
 	private static final String DIRT = "minecraft:dirt";
 
 	@Test
+	void aTagNamesOneExactItem() {
+		FavoriteSlots favorites = new FavoriteSlots();
+		favorites.toggle(5, SWORD, "mine");
+
+		assertTrue(favorites.isProtected(5, SWORD, "mine"));
+		assertTrue(favorites.isProtected(5, "minecraft:netherite_sword", "mine"));
+		assertFalse(favorites.isProtected(5, SWORD, null));
+		assertFalse(favorites.isProtected(5, SWORD, "other"));
+
+		// Another sword replaces the favorite, the same one removes it.
+		favorites.toggle(5, SWORD, "other");
+		assertTrue(favorites.isProtected(5, SWORD, "other"));
+		favorites.toggle(5, SWORD, "other");
+		assertTrue(favorites.isEmpty());
+		assertFalse(favorites.hasTags());
+	}
+
+	@Test
+	void tagsAreSavedAndLoaded(@TempDir Path directory) {
+		Path file = directory.resolve("favorites.json");
+		FavoriteStore store = new FavoriteStore(file);
+		store.forWorld("world:a").current().toggle(5, SWORD, "mine");
+		store.save();
+
+		FavoriteSlots loaded = new FavoriteStore(file).forWorld("world:a").current();
+		assertTrue(loaded.isProtected(5, SWORD, "mine"));
+		assertFalse(loaded.isProtected(5, SWORD, null));
+	}
+
+	@Test
 	void onlyProtectsTheSlotWhileItHoldsItsFavorite() {
 		FavoriteSlots favorites = new FavoriteSlots();
-		favorites.toggle(5, SWORD);
+		favorites.toggle(5, SWORD, null);
 
-		assertTrue(favorites.isProtected(5, SWORD));
-		assertFalse(favorites.isProtected(5, DIRT));
-		assertFalse(favorites.isProtected(5, null));
-		assertFalse(favorites.isProtected(6, SWORD));
+		assertTrue(favorites.isProtected(5, SWORD, null));
+		assertFalse(favorites.isProtected(5, DIRT, null));
+		assertFalse(favorites.isProtected(5, null, null));
+		assertFalse(favorites.isProtected(6, SWORD, null));
 		assertEquals(SWORD, favorites.favoriteItemId(5));
 	}
 
 	@Test
 	void clickingAgainRemovesAndClickingAnotherItemReplaces() {
 		FavoriteSlots favorites = new FavoriteSlots();
-		favorites.toggle(5, SWORD);
-		favorites.toggle(5, DIRT);
-		assertTrue(favorites.isProtected(5, DIRT));
+		favorites.toggle(5, SWORD, null);
+		favorites.toggle(5, DIRT, null);
+		assertTrue(favorites.isProtected(5, DIRT, null));
 
-		favorites.toggle(5, DIRT);
+		favorites.toggle(5, DIRT, null);
 		assertTrue(favorites.isEmpty());
 	}
 
 	@Test
 	void clickingAnEmptySlotOnlyRemoves() {
 		FavoriteSlots favorites = new FavoriteSlots();
-		assertFalse(favorites.toggle(5, null));
+		assertFalse(favorites.toggle(5, null, null));
 
-		favorites.toggle(5, SWORD);
-		assertTrue(favorites.toggle(5, null));
+		favorites.toggle(5, SWORD, null);
+		assertTrue(favorites.toggle(5, null, null));
 		assertTrue(favorites.isEmpty());
 	}
 
 	@Test
 	void profilesAreSeparateAndSwitchingGoesAround() {
 		FavoriteProfiles profiles = new FavoriteProfiles();
-		profiles.current().toggle(5, SWORD);
+		profiles.current().toggle(5, SWORD, null);
 		profiles.switchBy(1);
 		assertEquals(2, profiles.number());
 		assertTrue(profiles.current().isEmpty());
@@ -61,26 +91,26 @@ class FavoriteSlotsTest {
 		assertEquals(FavoriteProfiles.COUNT, profiles.number());
 		profiles.switchBy(1);
 		assertEquals(1, profiles.number());
-		assertTrue(profiles.current().isProtected(5, SWORD));
+		assertTrue(profiles.current().isProtected(5, SWORD, null));
 	}
 
 	@Test
 	void survivesARestartAndKeepsWorldsApart(@TempDir Path dir) {
 		Path file = dir.resolve("config/favorites.json");
 		FavoriteStore store = new FavoriteStore(file);
-		store.forWorld("world:A").current().toggle(5, SWORD);
+		store.forWorld("world:A").current().toggle(5, SWORD, null);
 		store.forWorld("world:A").switchBy(2);
-		store.forWorld("world:A").current().toggle(7, DIRT);
-		store.forWorld("server:b").current().toggle(0, DIRT);
+		store.forWorld("world:A").current().toggle(7, DIRT, null);
+		store.forWorld("server:b").current().toggle(0, DIRT, null);
 		store.save();
 
 		FavoriteStore loaded = new FavoriteStore(file);
 		FavoriteProfiles worldA = loaded.forWorld("world:A");
 		assertEquals(3, worldA.number());
-		assertTrue(worldA.current().isProtected(7, DIRT));
+		assertTrue(worldA.current().isProtected(7, DIRT, null));
 		worldA.switchBy(-2);
-		assertTrue(worldA.current().isProtected(5, SWORD));
-		assertTrue(loaded.forWorld("server:b").current().isProtected(0, DIRT));
+		assertTrue(worldA.current().isProtected(5, SWORD, null));
+		assertTrue(loaded.forWorld("server:b").current().isProtected(0, DIRT, null));
 		assertTrue(loaded.forWorld("world:C").current().isEmpty());
 	}
 

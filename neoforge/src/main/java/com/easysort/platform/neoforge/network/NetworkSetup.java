@@ -1,5 +1,6 @@
 package com.easysort.platform.neoforge.network;
 
+import com.easysort.platform.neoforge.server.FavoriteServerHandler;
 import com.easysort.platform.neoforge.server.QuickStackServerHandler;
 import com.easysort.platform.neoforge.server.RestockServerHandler;
 import com.easysort.platform.neoforge.server.SortContainerServerHandler;
@@ -25,5 +26,7 @@ public final class NetworkSetup {
 		SortPlayerInventoryWithFavoritesPayload.register(optional, SortPlayerInventoryServerHandler::handle);
 		QuickStackWithFavoritesPayload.register(optional, QuickStackServerHandler::handle);
 		RestockWithFavoritesPayload.register(optional, RestockServerHandler::handle);
+		TagFavoritePayload.register(optional, FavoriteServerHandler::handleTag);
+		TaggedFavoritesPayload.register(optional, FavoriteServerHandler::handleAction);
 	}
 }

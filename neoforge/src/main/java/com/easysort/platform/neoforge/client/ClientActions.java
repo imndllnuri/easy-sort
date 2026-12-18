@@ -15,6 +15,7 @@ import com.easysort.platform.neoforge.network.RestockWithFavoritesPayload;
 import com.easysort.platform.neoforge.network.SortContainerPayload;
 import com.easysort.platform.neoforge.network.SortPlayerInventoryPayload;
 import com.easysort.platform.neoforge.network.SortPlayerInventoryWithFavoritesPayload;
+import com.easysort.platform.neoforge.network.TaggedFavoritesPayload;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
@@ -39,16 +40,19 @@ public final class ClientActions {
 		FavoriteSlots favorites = ClientFavorites.current();
 		switch (action) {
 			case SORT_CONTAINER -> ClientPacketDistributor.sendToServer(new SortContainerPayload(menu.containerId, sortKey));
-			case QUICK_STACK -> sendWithFavorites(new QuickStackPayload(menu.containerId),
+			case QUICK_STACK -> sendWithFavorites(new TaggedFavoritesPayload(action, menu.containerId, sortKey, favorites),
+					new QuickStackPayload(menu.containerId),
 					new QuickStackWithFavoritesPayload(menu.containerId, favorites), true);
-			case RESTOCK -> sendWithFavorites(new RestockPayload(menu.containerId),
+			case RESTOCK -> sendWithFavorites(new TaggedFavoritesPayload(action, menu.containerId, sortKey, favorites),
+					new RestockPayload(menu.containerId),
 					new RestockWithFavoritesPayload(menu.containerId, favorites), false);
 			case SETTINGS -> Minecraft.getInstance().setScreenAndShow(new EasySortConfigScreen(screen));
 			case SORT_INVENTORY -> {
 				if (screen instanceof CreativeModeInventoryScreen) {
 					sortCreativeInventory(sortKey, favorites);
 				} else {
-					sendWithFavorites(new SortPlayerInventoryPayload(sortKey),
+					sendWithFavorites(new TaggedFavoritesPayload(action, menu.containerId, sortKey, favorites),
+							new SortPlayerInventoryPayload(sortKey),
 							new SortPlayerInventoryWithFavoritesPayload(sortKey, favorites), true);
 				}
 			}
@@ -76,7 +80,13 @@ public final class ClientActions {
 	 * @param movesFavorites whether the plain request could move a favorite out of its
 	 *     slot. If so, do nothing on such a server while there is one to protect.
 	 */
-	private static void sendWithFavorites(CustomPacketPayload plain, CustomPacketPayload payload, boolean movesFavorites) {
+	private static void sendWithFavorites(TaggedFavoritesPayload tagged, CustomPacketPayload plain,
+			CustomPacketPayload payload, boolean movesFavorites) {
+		// A server that does not know tags gets item ids only, and matches by item type.
+		if (ClientFavorites.current().hasTags() && Minecraft.getInstance().getConnection().hasChannel(TaggedFavoritesPayload.TYPE)) {
+			ClientPacketDistributor.sendToServer(tagged);
+			return;
+		}
 		if (!ClientFavorites.current().isEmpty() && Minecraft.getInstance().getConnection().hasChannel(payload)) {
 			ClientPacketDistributor.sendToServer(payload);
 		} else if (movesFavorites && ClientFavorites.anyInPlace()) {

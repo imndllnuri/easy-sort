@@ -7,6 +7,9 @@ import com.easysort.platform.fabric.network.RestockWithFavoritesPayload;
 import com.easysort.platform.fabric.network.SortContainerPayload;
 import com.easysort.platform.fabric.network.SortPlayerInventoryPayload;
 import com.easysort.platform.fabric.network.SortPlayerInventoryWithFavoritesPayload;
+import com.easysort.platform.fabric.network.TagFavoritePayload;
+import com.easysort.platform.fabric.network.TaggedFavoritesPayload;
+import com.easysort.platform.fabric.server.FavoriteServerHandler;
 import com.easysort.platform.fabric.server.QuickStackServerHandler;
 import com.easysort.platform.fabric.server.RestockServerHandler;
 import com.easysort.platform.fabric.server.SortContainerServerHandler;
@@ -33,5 +36,8 @@ public final class EasySort implements ModInitializer {
 		RestockPayload.register();
 		RestockWithFavoritesPayload.register();
 		RestockServerHandler.register();
+		TagFavoritePayload.register();
+		TaggedFavoritesPayload.register();
+		FavoriteServerHandler.register();
 	}
 }

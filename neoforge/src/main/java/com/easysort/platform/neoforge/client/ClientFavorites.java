@@ -6,6 +6,10 @@ import com.easysort.core.favorite.FavoriteSlots;
 import com.easysort.core.favorite.FavoriteStore;
 import com.easysort.platform.common.PlayerFavorites;
 import com.easysort.platform.neoforge.mixin.client.CreativeModeInventoryScreenAccessor;
+import com.easysort.platform.neoforge.network.TagFavoritePayload;
+import net.minecraft.world.item.ItemStack;
+import java.util.UUID;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
@@ -63,19 +67,49 @@ public final class ClientFavorites {
 	public static boolean isHeldItemProtected(LocalPlayer player) {
 		Inventory inventory = player.getInventory();
 		int slot = inventory.getSelectedSlot();
-		return current().isProtected(slot, PlayerFavorites.itemId(inventory.getItem(slot)));
+		return PlayerFavorites.isProtected(current(), slot, inventory.getItem(slot));
 	}
 
 	public static boolean isProtected(Screen screen, Slot slot) {
 		int index = inventorySlot(screen, slot);
-		return index >= 0 && current().isProtected(index, PlayerFavorites.itemId(slot.getItem()));
+		return index >= 0 && PlayerFavorites.isProtected(current(), index, slot.getItem());
 	}
 
 	public static void toggle(Screen screen, Slot slot) {
 		int index = inventorySlot(screen, slot);
-		if (index >= 0 && current().toggle(index, PlayerFavorites.itemId(slot.getItem()))) {
+		if (index < 0) {
+			return;
+		}
+		ItemStack stack = slot.getItem();
+		FavoriteSlots favorites = current();
+		String itemId = PlayerFavorites.itemId(stack);
+		String tag = PlayerFavorites.tag(stack);
+		if (tag == null && PlayerFavorites.canTag(stack) && !PlayerFavorites.isProtected(favorites, index, stack)) {
+			tag = addTag(screen, index);
+		}
+		if (favorites.toggle(index, itemId, tag)) {
 			STORE.save();
 		}
+	}
+
+	/**
+	 * Tags the item in an inventory slot. The creative inventory is controlled by the
+	 * client (see ClientActions), so there the client writes it. Elsewhere the server does.
+	 *
+	 * @return the new tag, or null when the server cannot write one
+	 */
+	private static String addTag(Screen screen, int index) {
+		String tag = UUID.randomUUID().toString();
+		if (screen instanceof CreativeModeInventoryScreen) {
+			LocalPlayer player = Minecraft.getInstance().player;
+			PlayerFavorites.addTag(player.getInventory(), index, tag);
+			player.inventoryMenu.broadcastChanges();
+		} else if (Minecraft.getInstance().getConnection().hasChannel(TagFavoritePayload.TYPE)) {
+			ClientPacketDistributor.sendToServer(new TagFavoritePayload(index, tag));
+		} else {
+			return null;
+		}
+		return tag;
 	}
 
 	private static int inventorySlot(Screen screen, Slot slot) {
@@ -128,7 +162,7 @@ public final class ClientFavorites {
 			int index = slot.isActive() ? inventorySlot(screen, slot) : PlayerFavorites.NOT_AN_INVENTORY_SLOT;
 			String favorite = index < 0 ? null : favorites.favoriteItemId(index);
 			if (favorite != null) {
-				consumer.accept(slot, favorite, favorites.isProtected(index, PlayerFavorites.itemId(slot.getItem())));
+				consumer.accept(slot, favorite, PlayerFavorites.isProtected(favorites, index, slot.getItem()));
 			}
 		}
 	}

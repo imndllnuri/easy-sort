@@ -22,7 +22,7 @@ public final class SortPlayerInventoryServerHandler {
 		handle((ServerPlayer) context.player(), payload.primarySortKey(), payload.favorites());
 	}
 
-	private static void handle(ServerPlayer player, SortKey primarySortKey, FavoriteSlots favorites) {
+	static void handle(ServerPlayer player, SortKey primarySortKey, FavoriteSlots favorites) {
 		if (!MenuContainers.canPlayerInteract(player)) {
 			return;
 		}

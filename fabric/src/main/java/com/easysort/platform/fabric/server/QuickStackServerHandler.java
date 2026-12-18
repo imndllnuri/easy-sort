@@ -21,7 +21,7 @@ public final class QuickStackServerHandler {
 				context.server().execute(() -> handle(context.player(), payload.containerId(), payload.favorites())));
 	}
 
-	private static void handle(ServerPlayer player, int containerId, FavoriteSlots favorites) {
+	static void handle(ServerPlayer player, int containerId, FavoriteSlots favorites) {
 		if (!MenuContainers.canPlayerInteract(player)) {
 			return;
 		}
