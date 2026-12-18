@@ -32,6 +32,48 @@ public class FavoriteGameTests {
 	private static final String DIRT = "minecraft:dirt";
 
 	@GameTest
+	public void putAllKeepsFavoritesAndWhatDoesNotFit(GameTestHelper helper) {
+		Inventory inventory = inventory(helper);
+		inventory.setItem(0, new ItemStack(Items.DIAMOND_SWORD));
+		inventory.setItem(1, new ItemStack(Items.TORCH, 40));
+		inventory.setItem(9, new ItemStack(Items.DIRT, 30));
+		inventory.setItem(10, new ItemStack(Items.APPLE, 5));
+		Container chest = new SimpleContainer(1);
+		chest.setItem(0, new ItemStack(Items.TORCH, 50));
+
+		PlayerInventoryActions.depositAll(inventory, chest, new FavoriteSlots(Map.of(0, SWORD)), stack -> true);
+
+		helper.assertTrue(inventory.getItem(0).is(Items.DIAMOND_SWORD), Component.literal("favorites stay"));
+		helper.assertTrue(chest.countItem(Items.TORCH) == 64 && inventory.countItem(Items.TORCH) == 26,
+				Component.literal("the stack fills up and the rest stays"));
+		helper.assertTrue(chest.countItem(Items.TORCH) + inventory.countItem(Items.TORCH) == 90
+				&& chest.countItem(Items.DIRT) + inventory.countItem(Items.DIRT) == 30
+				&& inventory.countItem(Items.APPLE) == 5, Component.literal("nothing is lost or copied"));
+		helper.succeed();
+	}
+
+	@GameTest
+	public void takeAllFillsFavoriteSlotsAndKeepsWhatDoesNotFit(GameTestHelper helper) {
+		Inventory inventory = inventory(helper);
+		for (int i = 0; i < Inventory.INVENTORY_SIZE; i++) {
+			inventory.setItem(i, new ItemStack(Items.STONE, 64));
+		}
+		inventory.setItem(0, ItemStack.EMPTY);
+		inventory.setItem(20, ItemStack.EMPTY);
+		Container chest = new SimpleContainer(27);
+		chest.setItem(0, new ItemStack(Items.APPLE, 3));
+		chest.setItem(1, new ItemStack(Items.DIAMOND_SWORD));
+		chest.setItem(2, new ItemStack(Items.DIRT, 7));
+
+		PlayerInventoryActions.takeAll(chest, inventory, new FavoriteSlots(Map.of(0, SWORD)));
+
+		helper.assertTrue(inventory.getItem(0).is(Items.DIAMOND_SWORD), Component.literal("the favorite goes to its slot"));
+		helper.assertTrue(inventory.getItem(20).is(Items.APPLE), Component.literal("the free slot is used"));
+		helper.assertTrue(chest.countItem(Items.DIRT) == 7, Component.literal("what does not fit stays"));
+		helper.succeed();
+	}
+
+	@GameTest
 	public void aTaggedFavoriteIsOneExactSword(GameTestHelper helper) {
 		Inventory inventory = inventory(helper);
 		inventory.setItem(0, new ItemStack(Items.DIAMOND_SWORD));

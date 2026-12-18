@@ -12,7 +12,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 
-/** Sort Inventory, Quick Stack or Restock with favorites that name exact items. */
+/** An action with favorites that name exact items. Take All and Put All always use it. */
 public record TaggedFavoritesPayload(EasySortAction action, int containerId, SortKey primarySortKey, FavoriteSlots favorites) implements CustomPacketPayload {
 
 	public static final Type<TaggedFavoritesPayload> TYPE =

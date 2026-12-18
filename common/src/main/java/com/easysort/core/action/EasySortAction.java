@@ -13,7 +13,9 @@ public enum EasySortAction {
 	SETTINGS("settings", "settings", ButtonIcon.GEAR, true),
 	SORT_INVENTORY("sort_inventory", "sort_inventory", ButtonIcon.EQUALS, false),
 	FAVORITES("favorites", "favorites", ButtonIcon.STAR, false),
-	NEXT_FAVORITE_PROFILE("next_favorite_profile", "favorite_profile", ButtonIcon.DIGIT_1, false);
+	NEXT_FAVORITE_PROFILE("next_favorite_profile", "favorite_profile", ButtonIcon.DIGIT_1, false),
+	TAKE_ALL("take_all", "take_all", ButtonIcon.DOUBLE_ARROW_DOWN, true),
+	DEPOSIT_ALL("deposit_all", "deposit_all", ButtonIcon.DOUBLE_ARROW_UP, true);
 
 	private final String keyId;
 	private final String buttonId;

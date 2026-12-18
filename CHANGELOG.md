@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- **Take All** and **Put All** buttons (double arrows) on storage screens, each with
+  its own key. Put All moves your hotbar and main inventory, but not favorites,
+  armor or offhand. Both need this version on the server.
 - A favorite sword, tool or piece of armor is now that exact item: starring it
   gives it a hidden tag, so another one of the same type is not protected and is
   not pulled into its slot. Other items are still matched by type.

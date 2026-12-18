@@ -26,6 +26,8 @@ partial stacks — no inventory-management suite bloat, no forced GUI overhaul.
   where they are. Sorting, Quick Stack and shift-click into a container leave
   them alone, and the drop key (Q) does not throw them out; you can still pick them up by hand. A favorite sword, tool or armor piece means that exact item; other items mean any item of that type. Sorting your inventory puts a
   misplaced favorite back into its slot and fills up its stack, and Restock also gets it from the container
+- **Take All / Put All** (double arrows) — moves everything out of the container,
+  or your hotbar and main inventory into it. Favorites stay with you
 - **Favorite profiles** (number) — five separate favorite setups per world; click
   for the next one, right-click for the previous one
 

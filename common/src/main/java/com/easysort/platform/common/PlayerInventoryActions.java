@@ -7,6 +7,10 @@ import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 
+import java.util.Comparator;
+import java.util.function.Predicate;
+import java.util.stream.IntStream;
+
 /** The actions that involve the player's own inventory, and how they treat favorites. */
 public final class PlayerInventoryActions {
 
@@ -43,6 +47,69 @@ public final class PlayerInventoryActions {
 		placeFavorites(inventory, favorites);
 		takeMissingFavorites(container, inventory, favorites);
 		ContainerAdapter.restock(container, inventory, 0, Inventory.INVENTORY_SIZE);
+	}
+
+	/**
+	 * Moves everything from the hotbar and main storage into the container, except
+	 * favorites that are in their slot. What does not fit stays.
+	 *
+	 * @param accepts what the container takes, e.g. no shulker box inside a shulker box
+	 */
+	public static void depositAll(Inventory inventory, Container container, FavoriteSlots favorites,
+			Predicate<ItemStack> accepts) {
+		long protectedSlots = PlayerFavorites.protectedSlots(favorites, inventory);
+		int[] from = IntStream.range(0, Inventory.INVENTORY_SIZE).filter(i -> (protectedSlots & (1L << i)) == 0).toArray();
+		int[] to = IntStream.range(0, container.getContainerSize()).toArray();
+		move(inventory, from, container, to, accepts);
+	}
+
+	/**
+	 * Moves everything from the container to the player: favorites to their slots, then
+	 * onto matching stacks, then into main storage, then the hotbar. Empty slots that
+	 * are waiting for a favorite are used last. What does not fit stays.
+	 */
+	public static void takeAll(Container container, Inventory inventory, FavoriteSlots favorites) {
+		placeFavorites(inventory, favorites);
+		takeMissingFavorites(container, inventory, favorites);
+		int[] from = IntStream.range(0, container.getContainerSize()).toArray();
+		int[] to = IntStream.concat(
+						IntStream.range(Inventory.SELECTION_SIZE, Inventory.INVENTORY_SIZE),
+						IntStream.range(0, Inventory.SELECTION_SIZE))
+				.boxed()
+				.sorted(Comparator.comparing((Integer i) -> favorites.favoriteItemId(i) != null))
+				.mapToInt(Integer::intValue)
+				.toArray();
+		move(container, from, inventory, to, stack -> true);
+	}
+
+	/** Fills up matching stacks first, then empty slots, in the order given. */
+	private static void move(Container source, int[] sourceSlots, Container target, int[] targetSlots,
+			Predicate<ItemStack> accepts) {
+		for (int from : sourceSlots) {
+			ItemStack stack = source.getItem(from);
+			if (stack.isEmpty() || !accepts.test(stack)) {
+				continue;
+			}
+			ItemStack left = stack.copy();
+			for (int to : targetSlots) {
+				ItemStack there = target.getItem(to);
+				int moved = Math.min(left.getCount(), target.getMaxStackSize(left) - there.getCount());
+				if (moved > 0 && !there.isEmpty() && ItemStack.isSameItemSameComponents(there, left)) {
+					target.setItem(to, there.copyWithCount(there.getCount() + moved));
+					left.shrink(moved);
+				}
+			}
+			for (int to : targetSlots) {
+				if (!left.isEmpty() && target.getItem(to).isEmpty()) {
+					target.setItem(to, left.split(target.getMaxStackSize(left)));
+				}
+			}
+			if (left.getCount() != stack.getCount()) {
+				source.setItem(from, left.isEmpty() ? ItemStack.EMPTY : left);
+			}
+		}
+		source.setChanged();
+		target.setChanged();
 	}
 
 	/**

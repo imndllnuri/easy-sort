@@ -121,6 +121,11 @@ public abstract class AbstractContainerScreenMixin extends Screen implements Fav
 			return;
 		}
 
+		// On the "Inventory" row, between the container and the inventory they move
+		// items across. The title row has no room left for long container names.
+		this.addRenderableWidget(easysort$button(EasySortAction.DEPOSIT_ALL, 3, inventoryButtonY));
+		this.addRenderableWidget(easysort$button(EasySortAction.TAKE_ALL, 4, inventoryButtonY));
+
 		// Vertically centered on the title row rather than a separate row,
 		// matching the compact inline-with-title reference style.
 		int buttonY = this.topPos + this.titleLabelY - (BUTTON_SIZE - 8) / 2 - 1;

@@ -46,6 +46,13 @@ public final class ClientActions {
 			case RESTOCK -> sendWithFavorites(new TaggedFavoritesPayload(action, menu.containerId, sortKey, favorites),
 					new RestockPayload(menu.containerId),
 					new RestockWithFavoritesPayload(menu.containerId, favorites), false);
+			case TAKE_ALL, DEPOSIT_ALL -> {
+				if (ClientPlayNetworking.canSend(TaggedFavoritesPayload.TYPE)) {
+					ClientPlayNetworking.send(new TaggedFavoritesPayload(action, menu.containerId, sortKey, favorites));
+				} else {
+					Minecraft.getInstance().player.sendSystemMessage(Component.translatable("easy-sort.transfer.old_server"));
+				}
+			}
 			case SETTINGS -> Minecraft.getInstance().setScreenAndShow(new EasySortConfigScreen(screen));
 			case SORT_INVENTORY -> {
 				if (screen instanceof CreativeModeInventoryScreen) {

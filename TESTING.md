@@ -52,6 +52,8 @@ Run before every tagged release, on every platform being released
       different item in the same slot drops
 - [ ] Favorites: with two identical swords, star one; Q, Sort Inventory, Quick
       Stack and Restock treat only that one as the favorite (survival and creative)
+- [ ] Take All / Put All: chest, double chest and shulker box, button and key;
+      favorites, armor and offhand stay; a full target keeps the rest
 - [ ] Favorites: misplaced ones go back with Sort Inventory, ones in the chest with
       Restock; switching profiles changes which slots are green
 - [ ] Creative inventory: sort, then pick up an item from its new slot and put it

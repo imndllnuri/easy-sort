@@ -1,11 +1,15 @@
 package com.easysort.platform.fabric.server;
 
+import com.easysort.core.action.EasySortAction;
 import com.easysort.platform.common.MenuContainers;
 import com.easysort.platform.common.PlayerFavorites;
+import com.easysort.platform.common.PlayerInventoryActions;
 import com.easysort.platform.fabric.network.TagFavoritePayload;
 import com.easysort.platform.fabric.network.TaggedFavoritesPayload;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Container;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 
 public final class FavoriteServerHandler {
 
@@ -32,8 +36,24 @@ public final class FavoriteServerHandler {
 			case SORT_INVENTORY -> SortPlayerInventoryServerHandler.handle(player, payload.primarySortKey(), payload.favorites());
 			case QUICK_STACK -> QuickStackServerHandler.handle(player, payload.containerId(), payload.favorites());
 			case RESTOCK -> RestockServerHandler.handle(player, payload.containerId(), payload.favorites());
+			case TAKE_ALL, DEPOSIT_ALL -> transferAll(player, payload);
 			default -> {
 			}
 		}
+	}
+
+	private static void transferAll(ServerPlayer player, TaggedFavoritesPayload payload) {
+		AbstractContainerMenu menu = player.containerMenu;
+		if (!MenuContainers.canPlayerInteract(player) || menu.containerId != payload.containerId()
+				|| !MenuContainers.isSupported(menu)) {
+			return;
+		}
+		Container container = MenuContainers.extractContainer(menu);
+		if (payload.action() == EasySortAction.TAKE_ALL) {
+			PlayerInventoryActions.takeAll(container, player.getInventory(), payload.favorites());
+		} else {
+			PlayerInventoryActions.depositAll(player.getInventory(), container, payload.favorites(), menu.slots.get(0)::mayPlace);
+		}
+		menu.broadcastFullState();
 	}
 }
