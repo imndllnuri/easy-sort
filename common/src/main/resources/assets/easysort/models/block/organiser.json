@@ -1,0 +1,12 @@
+{
+	"parent": "minecraft:block/cube",
+	"textures": {
+		"particle": "easysort:block/organiser_side",
+		"north": "easysort:block/organiser_front",
+		"south": "easysort:block/organiser_front",
+		"east": "easysort:block/organiser_side",
+		"west": "easysort:block/organiser_side",
+		"up": "easysort:block/organiser_top",
+		"down": "easysort:block/organiser_top"
+	}
+}

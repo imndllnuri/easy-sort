@@ -45,7 +45,8 @@ public final class TalentCommand {
 					.then(Commands.argument("players", EntityArgument.players())
 							.then(Commands.argument("talent", StringArgumentType.word())
 									.suggests((context, builder) -> SharedSuggestionProvider.suggest(
-											Stream.concat(Stream.of(ALL), Arrays.stream(Talent.values()).map(Talent::id)), builder))
+											Stream.concat(Stream.concat(Stream.of(ALL), Arrays.stream(Talent.values()).map(Talent::id)),
+											Arrays.stream(Upgrade.values()).map(Upgrade::id)), builder))
 									.executes(context -> run(context, action)))));
 		}
 		// For trying a puzzle on purpose; the desk picks one at random otherwise.
@@ -71,6 +72,22 @@ public final class TalentCommand {
 		Collection<ServerPlayer> players = EntityArgument.getPlayers(context, "players");
 		String id = StringArgumentType.getString(context, "talent");
 		Talent talent = Talent.byId(id);
+		Upgrade one = Arrays.stream(Upgrade.values()).filter(each -> each.id().equals(id)).findFirst().orElse(null);
+		if (one != null && action == Action.GRANT) {
+			// One step, for testing.
+			for (ServerPlayer player : players) {
+				LearnedTalents data = TalentRules.learned(player);
+				PlayerTalents talents = data.of(player.getUUID());
+				if (one.needs() != null) {
+					one.needs().withParents().stream().sorted().forEach(talents::learn);
+				}
+				talents.upgrade(one);
+				data.setDirty();
+				context.getSource().sendSuccess(() -> Component.translatable("easy-sort.command.upgrade", player.getDisplayName(),
+						one.id(), talents.level(one), one.steps()), false);
+			}
+			return players.size();
+		}
 		if (talent == null && !id.equals(ALL)) {
 			context.getSource().sendFailure(Component.translatable("easy-sort.command.unknown_talent", id));
 			return 0;

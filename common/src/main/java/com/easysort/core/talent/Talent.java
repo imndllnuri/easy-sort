@@ -16,7 +16,8 @@ public enum Talent {
 	EXACT_ITEM("exact_item", FAVORITES, 2, 10),
 	PUT_ALL("put_all", TAKE_ALL, 2, 10),
 	AUTO_SORT("auto_sort", RESTOCK, 3, 20),
-	KEEP_FULL("keep_full", FAVORITES, 4, 30);
+	KEEP_FULL("keep_full", FAVORITES, 4, 30),
+	ORGANISER("organiser", null, 3, 20);
 
 	private final String id;
 	private final Talent parent;
@@ -72,6 +73,11 @@ public enum Talent {
 			}
 		}
 		return talents;
+	}
+
+	/** Machine talents let the desk make a part; they never take an active slot. */
+	public boolean needsSlot() {
+		return this != ORGANISER;
 	}
 
 	/** Another talent that must be active for this one to do anything, or null. */

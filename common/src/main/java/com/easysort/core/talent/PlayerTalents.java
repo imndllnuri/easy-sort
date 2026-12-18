@@ -136,7 +136,7 @@ public final class PlayerTalents {
 		if (!knows(talent)) {
 			return Result.NEEDS_OTHER;
 		}
-		if (active.contains(talent.id())) {
+		if (!talent.needsSlot() || active.contains(talent.id())) {
 			return Result.ALREADY_KNOWN;
 		}
 		if (active().size() >= slots()) {
@@ -171,6 +171,11 @@ public final class PlayerTalents {
 	public Limits limits() {
 		Set<Talent> usable = EnumSet.noneOf(Talent.class);
 		Set<Talent> chosen = active();
+		for (Talent talent : Talent.fromIds(learned)) {
+			if (!talent.needsSlot()) {
+				usable.add(talent);
+			}
+		}
 		for (Talent talent : chosen) {
 			if (talent.worksWith() == null || chosen.contains(talent.worksWith())) {
 				usable.add(talent);

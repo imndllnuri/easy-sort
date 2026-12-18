@@ -31,7 +31,7 @@ public final class CableBlock extends PipeBlock {
 
 	private static boolean connects(LevelReader level, BlockPos neighbour, Direction towards) {
 		Block block = level.getBlockState(neighbour).getBlock();
-		return block instanceof CableBlock || block instanceof GeneratorBlock
+		return block instanceof CableBlock || block instanceof GeneratorBlock || block instanceof OrganiserBlock
 				|| level instanceof Level world && MachineContent.foreignPower.connects(world, neighbour, towards.getOpposite());
 	}
 

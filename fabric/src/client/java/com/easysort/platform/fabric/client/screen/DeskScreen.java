@@ -2,6 +2,7 @@ package com.easysort.platform.fabric.client.screen;
 
 import com.easysort.core.talent.PlayerTalents;
 import com.easysort.core.desk.ChestPacking;
+import com.easysort.core.desk.CoreCost;
 import com.easysort.core.desk.MemoryPairs;
 import com.easysort.core.desk.Puzzle;
 import com.easysort.core.desk.PuzzleType;
@@ -44,7 +45,7 @@ public final class DeskScreen extends AbstractContainerScreen<DeskMenu> {
 
 	// Column and row of every scroll number, in the order of the two enums.
 	private static final int[][] PLACES = {
-			{0, 0}, {1, 0}, {3, 0}, {0, 1}, {1, 1}, {3, 1}, {0, 2}, {2, 1},
+			{0, 0}, {1, 0}, {3, 0}, {0, 1}, {1, 1}, {3, 1}, {0, 2}, {2, 1}, {4, 3},
 			{4, 0}, {4, 1}, {4, 2}};
 
 	private int selected;
@@ -120,6 +121,18 @@ public final class DeskScreen extends AbstractContainerScreen<DeskMenu> {
 				y = line(graphics, Component.literal(material.count() + " ").append(stack.getHoverName()), left, y, has);
 			}
 		}
+		CoreCost core = core(selected);
+		if (core != null) {
+			boolean free = minecraft.player.hasInfiniteMaterials();
+			y = wrapped(graphics, Component.translatable("item.easysort." + core.itemName()), left, y + 2);
+			y = line(graphics, Component.translatable("easy-sort.desk.xp", core.xpLevels()), left, y,
+					free || minecraft.player.experienceLevel >= core.xpLevels());
+			for (ScrollCost.Material material : core.materials()) {
+				ItemStack stack = new ItemStack(DeskMenu.item(material.itemId()));
+				boolean has = free || minecraft.player.getInventory().countItem(stack.getItem()) >= material.count();
+				y = line(graphics, Component.literal(material.count() + " ").append(stack.getHoverName()), left, y, has);
+			}
+		}
 		if (selected < DeskMenu.TALENTS && menu.learned(Talent.values()[selected]) && !menu.active(Talent.values()[selected])
 				&& usedSlots() >= slots()) {
 			wrapped(graphics, Component.translatable("easy-sort.desk.full"), left, y + 2);
@@ -140,7 +153,7 @@ public final class DeskScreen extends AbstractContainerScreen<DeskMenu> {
 	private int usedSlots() {
 		int used = 0;
 		for (Talent talent : Talent.values()) {
-			used += menu.active(talent) ? 1 : 0;
+			used += talent.needsSlot() && menu.active(talent) ? 1 : 0;
 		}
 		return used;
 	}
@@ -331,6 +344,9 @@ public final class DeskScreen extends AbstractContainerScreen<DeskMenu> {
 				}
 			}
 			if (action(selected) != null && inside(x, y, leftPos + PANEL_LEFT, topPos + BUTTON_TOP, 122, 20)) {
+				if (core(selected) != null) {
+					return press(DeskMenu.CRAFT + selected);
+				}
 				boolean toggle = selected < DeskMenu.TALENTS && menu.learned(Talent.values()[selected]);
 				return press((toggle ? DeskMenu.TOGGLE : DeskMenu.SOLVE) + selected);
 			}
@@ -413,7 +429,15 @@ public final class DeskScreen extends AbstractContainerScreen<DeskMenu> {
 		return ScrollCost.of(upgrade, menu.level(upgrade));
 	}
 
+	/** The machine part the chosen talent makes, once it is learned. */
+	private CoreCost core(int scroll) {
+		return scroll < DeskMenu.TALENTS && menu.learned(Talent.values()[scroll]) ? CoreCost.of(Talent.values()[scroll]) : null;
+	}
+
 	private Component action(int scroll) {
+		if (core(scroll) != null) {
+			return Component.translatable("easy-sort.desk.make");
+		}
 		if (scroll < DeskMenu.TALENTS && menu.learned(Talent.values()[scroll])) {
 			return Component.translatable(menu.active(Talent.values()[scroll]) ? "easy-sort.desk.stop" : "easy-sort.desk.use");
 		}
@@ -446,6 +470,9 @@ public final class DeskScreen extends AbstractContainerScreen<DeskMenu> {
 			return Component.translatable("easy-sort.desk.needs_also", Component.translatable(talent.worksWith().translationKey()));
 		}
 		if (menu.learned(talent)) {
+			if (!talent.needsSlot()) {
+				return Component.translatable("easy-sort.desk.learned");
+			}
 			return Component.translatable(menu.active(talent) ? "easy-sort.desk.active" : "easy-sort.desk.waiting");
 		}
 		return canMake(scroll) ? Component.translatable("easy-sort.desk.open")

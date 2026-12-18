@@ -1,0 +1,16 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"key": {
+		"I": "minecraft:iron_ingot",
+		"X": "easysort:organiser_core",
+		"H": "minecraft:hopper"
+	},
+	"pattern": [
+		" I ",
+		"IXI",
+		" H "
+	],
+	"result": {
+		"id": "easysort:organiser"
+	}
+}

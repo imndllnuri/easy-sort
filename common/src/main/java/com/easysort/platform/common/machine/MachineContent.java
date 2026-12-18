@@ -14,9 +14,14 @@ public final class MachineContent {
 
 	public static final String GENERATOR = "generator";
 	public static final String CABLE = "cable";
+	public static final String ORGANISER = "organiser";
+	public static final String ORGANISER_CORE = "organiser_core";
 
 	public static BlockEntityType<GeneratorBlockEntity> generatorType;
 	public static MenuType<GeneratorMenu> generatorMenu;
+
+	public static BlockEntityType<OrganiserBlockEntity> organiserType;
+	public static MenuType<OrganiserMenu> organiserMenu;
 
 	/** Replaced by each loader. */
 	public static ForeignPower foreignPower = new ForeignPower() {

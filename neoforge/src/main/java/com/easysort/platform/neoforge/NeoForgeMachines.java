@@ -5,6 +5,16 @@ import com.easysort.platform.common.machine.ForeignPower;
 import com.easysort.platform.common.machine.GeneratorBlock;
 import com.easysort.platform.common.machine.GeneratorBlockEntity;
 import com.easysort.platform.common.machine.GeneratorMenu;
+import com.easysort.platform.common.machine.Linking;
+import com.easysort.platform.common.machine.OrganiserBlock;
+import com.easysort.platform.common.machine.OrganiserBlockEntity;
+import com.easysort.platform.common.machine.OrganiserMenu;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.item.Item;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import com.easysort.platform.common.machine.MachineContent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -43,17 +53,35 @@ final class NeoForgeMachines {
 				properties -> properties.mapColor(MapColor.METAL).strength(0.5F).sound(SoundType.METAL).noOcclusion());
 		added.add(items.registerSimpleBlockItem(cable));
 
+		DeferredBlock<OrganiserBlock> organiser = blocks.registerBlock(MachineContent.ORGANISER, OrganiserBlock::new,
+				properties -> properties.mapColor(MapColor.METAL).strength(3.5F).sound(SoundType.METAL));
+		added.add(items.registerSimpleBlockItem(organiser));
+		added.add(items.registerItem(MachineContent.ORGANISER_CORE, Item::new));
+
 		DeferredRegister<BlockEntityType<?>> entities = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, "easysort");
 		entities.register(MachineContent.GENERATOR,
 				() -> MachineContent.generatorType = new BlockEntityType<>(GeneratorBlockEntity::new, generator.get()));
+		entities.register(MachineContent.ORGANISER,
+				() -> MachineContent.organiserType = new BlockEntityType<>(OrganiserBlockEntity::new, organiser.get()));
 		entities.register(modEventBus);
 		DeferredRegister<MenuType<?>> menus = DeferredRegister.create(Registries.MENU, "easysort");
 		menus.register(MachineContent.GENERATOR,
 				() -> MachineContent.generatorMenu = new MenuType<>(GeneratorMenu::new, FeatureFlags.VANILLA_SET));
+		menus.register(MachineContent.ORGANISER,
+				() -> MachineContent.organiserMenu = new MenuType<>(OrganiserMenu::new, FeatureFlags.VANILLA_SET));
 		menus.register(modEventBus);
 
 		modEventBus.addListener((RegisterCapabilitiesEvent event) -> event.registerBlockEntity(Capabilities.Energy.BLOCK,
 				MachineContent.generatorType, (entity, side) -> new BufferHandler(entity, entity.power(), false)));
+		modEventBus.addListener((RegisterCapabilitiesEvent event) -> event.registerBlockEntity(Capabilities.Energy.BLOCK,
+				MachineContent.organiserType, (entity, side) -> new BufferHandler(entity, entity.power(), true)));
+		NeoForge.EVENT_BUS.addListener((PlayerInteractEvent.RightClickBlock event) -> {
+			if (event.getEntity() instanceof ServerPlayer user && event.getHand() == InteractionHand.MAIN_HAND
+					&& Linking.onUseBlock(user, event.getPos())) {
+				event.setCancellationResult(InteractionResult.SUCCESS);
+				event.setCanceled(true);
+			}
+		});
 		MachineContent.foreignPower = new ForeignPower() {
 			@Override
 			public boolean connects(Level level, BlockPos pos, Direction side) {

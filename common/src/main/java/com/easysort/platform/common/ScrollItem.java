@@ -68,7 +68,7 @@ public final class ScrollItem extends Item {
 				: talents.upgrade(upgrade, stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getIntOr(STEP, 0));
 		Component name = stack.getHoverName();
 		Component message = switch (result) {
-			case LEARNED -> talent != null && !talents.activeIds().contains(talent.id())
+			case LEARNED -> talent != null && talent.needsSlot() && !talents.activeIds().contains(talent.id())
 					? Component.translatable("easy-sort.scroll.learned_no_slot", name)
 					: Component.translatable("easy-sort.scroll.learned", name);
 			case ACTIVATED -> Component.translatable("easy-sort.scroll.activated", name);

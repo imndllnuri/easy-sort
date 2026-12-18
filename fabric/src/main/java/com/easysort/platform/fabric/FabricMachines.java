@@ -5,6 +5,14 @@ import com.easysort.platform.common.machine.ForeignPower;
 import com.easysort.platform.common.machine.GeneratorBlock;
 import com.easysort.platform.common.machine.GeneratorBlockEntity;
 import com.easysort.platform.common.machine.GeneratorMenu;
+import com.easysort.platform.common.machine.Linking;
+import com.easysort.platform.common.machine.OrganiserBlock;
+import com.easysort.platform.common.machine.OrganiserBlockEntity;
+import com.easysort.platform.common.machine.OrganiserMenu;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import com.easysort.platform.common.machine.MachineContent;
 import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
 import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
@@ -45,6 +53,19 @@ final class FabricMachines {
 		block(MachineContent.CABLE, CableBlock::new,
 				properties -> properties.mapColor(MapColor.METAL).strength(0.5F).sound(SoundType.METAL).noOcclusion(), items);
 
+		Block organiser = block(MachineContent.ORGANISER, OrganiserBlock::new,
+				properties -> properties.mapColor(MapColor.METAL).strength(3.5F).sound(SoundType.METAL), items);
+		item(MachineContent.ORGANISER_CORE, items);
+		MachineContent.organiserType = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id(MachineContent.ORGANISER),
+				FabricBlockEntityTypeBuilder.create(OrganiserBlockEntity::new, organiser).build());
+		MachineContent.organiserMenu = Registry.register(BuiltInRegistries.MENU, id(MachineContent.ORGANISER),
+				new MenuType<>(OrganiserMenu::new, FeatureFlags.VANILLA_SET));
+		EnergyStorage.SIDED.registerForBlockEntity((entity, side) -> new BufferStorage(entity, entity.power(), true),
+				MachineContent.organiserType);
+		UseBlockCallback.EVENT.register((player, level, hand, hit) -> player instanceof ServerPlayer user
+				&& hand == InteractionHand.MAIN_HAND && Linking.onUseBlock(user, hit.getBlockPos())
+						? InteractionResult.SUCCESS : InteractionResult.PASS);
+
 		MachineContent.generatorType = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id(MachineContent.GENERATOR),
 				FabricBlockEntityTypeBuilder.create(GeneratorBlockEntity::new, generator).build());
 		MachineContent.generatorMenu = Registry.register(BuiltInRegistries.MENU, id(MachineContent.GENERATOR),
@@ -72,6 +93,11 @@ final class FabricMachines {
 			}
 		};
 		return items;
+	}
+
+	private static void item(String name, List<Item> items) {
+		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, id(name));
+		items.add(Registry.register(BuiltInRegistries.ITEM, key, new Item(new Item.Properties().setId(key))));
 	}
 
 	private static Identifier id(String name) {

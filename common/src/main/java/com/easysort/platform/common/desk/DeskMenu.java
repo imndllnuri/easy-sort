@@ -1,6 +1,7 @@
 package com.easysort.platform.common.desk;
 
 import com.easysort.platform.common.ScrollItem;
+import com.easysort.core.desk.CoreCost;
 import com.easysort.core.desk.Puzzle;
 import com.easysort.core.desk.PuzzleType;
 import com.easysort.core.desk.ScrollCost;
@@ -23,6 +24,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.UUID;
@@ -45,6 +47,8 @@ public final class DeskMenu extends AbstractContainerMenu {
 	public static final int LEAVE = 100;
 	/** A different kind of puzzle, for one XP level. */
 	public static final int CHANGE = 101;
+	/** The crafting part of a machine talent: this plus the talent's number. */
+	public static final int CRAFT = 103;
 	/** More tries on a lost board, for XP. */
 	public static final int BUY = 102;
 	private static final int MAX_ACTION = LEAVE - ACT;
@@ -119,6 +123,9 @@ public final class DeskMenu extends AbstractContainerMenu {
 		PlayerTalents talents = saved.of(serverPlayer.getUUID());
 		if (button >= TOGGLE && button < TOGGLE + TALENTS) {
 			Talent talent = Talent.values()[button - TOGGLE];
+			if (!talent.needsSlot()) {
+				return false;
+			}
 			if (talents.activeIds().contains(talent.id())) {
 				talents.deactivate(talent);
 			} else {
@@ -133,6 +140,8 @@ public final class DeskMenu extends AbstractContainerMenu {
 			}
 		} else if (button == CHANGE && state == State.PLAYING) {
 			change(serverPlayer, talents);
+		} else if (button >= CRAFT && button < CRAFT + TALENTS) {
+			craft(serverPlayer, talents, Talent.values()[button - CRAFT]);
 		} else if (button == BUY && state == State.LOST) {
 			buy(serverPlayer, talents);
 		} else if (button == LEAVE) {
@@ -143,6 +152,35 @@ public final class DeskMenu extends AbstractContainerMenu {
 		}
 		broadcastChanges();
 		return true;
+	}
+
+	/** Pays for and hands out a machine part. */
+	private void craft(ServerPlayer user, PlayerTalents talents, Talent talent) {
+		CoreCost cost = CoreCost.of(talent);
+		if (cost == null || !talents.knows(talent) || !canPay(user, cost.xpLevels(), cost.materials())) {
+			return;
+		}
+		pay(user, cost.xpLevels(), cost.materials());
+		give(user, new ItemStack(item("easysort:" + cost.itemName())));
+	}
+
+	private static void pay(ServerPlayer user, int xpLevels, List<ScrollCost.Material> materials) {
+		if (user.hasInfiniteMaterials()) {
+			return;
+		}
+		user.giveExperienceLevels(-xpLevels);
+		materials.forEach(material -> {
+			Item wanted = item(material.itemId());
+			user.getInventory().clearOrCountMatchingItems(stack -> stack.is(wanted), false, material.count(),
+					user.inventoryMenu.getCraftSlots());
+		});
+		user.inventoryMenu.broadcastChanges();
+	}
+
+	private static void give(ServerPlayer user, ItemStack stack) {
+		if (!user.getInventory().add(stack)) {
+			user.spawnAtLocation((ServerLevel) user.level(), stack);
+		}
 	}
 
 	private static boolean canMake(PlayerTalents talents, int scroll) {
@@ -169,8 +207,12 @@ public final class DeskMenu extends AbstractContainerMenu {
 	}
 
 	public static boolean canPay(Player user, ScrollCost cost) {
-		return user.hasInfiniteMaterials() || user.experienceLevel >= cost.xpLevels()
-				&& cost.materials().stream().allMatch(material -> user.getInventory().countItem(item(material.itemId())) >= material.count());
+		return canPay(user, cost.xpLevels(), cost.materials());
+	}
+
+	public static boolean canPay(Player user, int xpLevels, List<ScrollCost.Material> materials) {
+		return user.hasInfiniteMaterials() || user.experienceLevel >= xpLevels && materials.stream()
+				.allMatch(material -> user.getInventory().countItem(item(material.itemId())) >= material.count());
 	}
 
 	private void start(ServerPlayer user, PlayerTalents talents, int scroll) {
@@ -248,22 +290,12 @@ public final class DeskMenu extends AbstractContainerMenu {
 				return;
 			}
 			ScrollCost cost = cost(talents, target);
-			if (!user.hasInfiniteMaterials()) {
-				user.giveExperienceLevels(-cost.xpLevels());
-				cost.materials().forEach(material -> {
-					Item wanted = item(material.itemId());
-					user.getInventory().clearOrCountMatchingItems(stack -> stack.is(wanted), false, material.count(),
-							user.inventoryMenu.getCraftSlots());
-				});
-				user.inventoryMenu.broadcastChanges();
-			}
+			pay(user, cost.xpLevels(), cost.materials());
 			ItemStack scroll = new ItemStack(scrollItem(target));
 			if (target >= TALENTS) {
 				ScrollItem.writeStep(scroll, talents.level(Upgrade.values()[target - TALENTS]) + 1);
 			}
-			if (!user.getInventory().add(scroll)) {
-				user.spawnAtLocation((ServerLevel) user.level(), scroll);
-			}
+			give(user, scroll);
 			state = State.WON;
 		}
 	}
@@ -277,7 +309,7 @@ public final class DeskMenu extends AbstractContainerMenu {
 		int active = 0;
 		for (Talent talent : Talent.values()) {
 			learned |= talents.knows(talent) ? 1 << talent.ordinal() : 0;
-			active |= talents.activeIds().contains(talent.id()) ? 1 << talent.ordinal() : 0;
+			active |= talents.activeIds().contains(talent.id()) || !talent.needsSlot() && talents.knows(talent) ? 1 << talent.ordinal() : 0;
 		}
 		data.set(LEARNED, learned);
 		data.set(ACTIVE, active);
