@@ -1,5 +1,6 @@
 package com.easysort.platform.neoforge;
 
+import com.easysort.platform.common.HandbookItem;
 import com.easysort.platform.common.desk.DeskMenu;
 import net.minecraft.world.flag.FeatureFlags;
 import net.neoforged.neoforge.registries.DeferredBlock;
@@ -68,6 +69,7 @@ public final class EasySortNeoForge {
 		DeferredBlock<ScribingDeskBlock> desk = blocks.registerBlock(DeskContent.NAME, ScribingDeskBlock::new,
 				properties -> properties.mapColor(MapColor.WOOD).strength(2.5F).sound(SoundType.WOOD));
 		DeferredItem<?> deskItem = items.registerSimpleBlockItem(desk);
+		DeferredItem<?> handbook = items.registerItem(HandbookItem.NAME, HandbookItem::new);
 		blocks.register(modEventBus);
 		items.register(modEventBus);
 		DeferredRegister<MenuType<?>> menus = DeferredRegister.create(Registries.MENU, "easysort");
@@ -79,6 +81,7 @@ public final class EasySortNeoForge {
 				.icon(() -> new ItemStack(scrolls.get(Talent.FAVORITES.ordinal()).get()))
 				.displayItems((parameters, output) -> {
 					output.accept(deskItem.get());
+					output.accept(handbook.get());
 					scrolls.forEach(scroll -> output.accept(scroll.get()));
 				})
 				.build());

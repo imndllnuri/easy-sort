@@ -1,7 +1,8 @@
 package com.easysort.platform.common.desk;
 
 import com.easysort.platform.common.ScrollItem;
-import com.easysort.core.desk.MemoryPairs;
+import com.easysort.core.desk.Puzzle;
+import com.easysort.core.desk.PuzzleType;
 import com.easysort.core.desk.ScrollCost;
 import com.easysort.core.talent.PlayerTalents;
 import com.easysort.core.talent.Talent;
@@ -21,25 +22,30 @@ import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Random;
+import java.util.UUID;
 
 /**
  * The desk has no item slots. The player's screen clicks "menu buttons" and reads a
  * few numbers back; the server keeps the puzzle and checks everything itself.
  *
- * <p>A "scroll number" is a talent's ordinal, or {@code TALENTS + upgrade ordinal}.
+ * <p>The puzzle kinds are in core. A "scroll number" is a talent's ordinal, or {@code TALENTS + upgrade ordinal}.
  */
 public final class DeskMenu extends AbstractContainerMenu {
 
 	public static final int TALENTS = Talent.values().length;
 	public static final int SCROLLS = TALENTS + Upgrade.values().length;
-	public static final int MAX_CARDS = 20;
 
-	// Button ids: one of these plus a scroll or card number.
+	// Button ids: one of these plus a scroll number or a puzzle action. All under 128.
 	public static final int TOGGLE = 0;
 	public static final int SOLVE = 20;
-	public static final int TURN = 40;
-	public static final int LEAVE = 70;
+	public static final int ACT = 40;
+	public static final int LEAVE = 100;
+	/** A different kind of puzzle, for one XP level. */
+	public static final int CHANGE = 101;
+	private static final int MAX_ACTION = LEAVE - ACT;
 
 	public enum State {
 		IDLE, PLAYING, WON, LOST, CANNOT_PAY
@@ -49,15 +55,25 @@ public final class DeskMenu extends AbstractContainerMenu {
 	private static final int ACTIVE = 1;
 	private static final int UPGRADES = 2;
 	private static final int TARGET = UPGRADES + Upgrade.values().length;
-	private static final int MISSES = TARGET + 1;
-	private static final int STATE = MISSES + 1;
-	private static final int FIRST_CARD = STATE + 1;
-	private static final int FOUND = 100;
+	private static final int MOVES = TARGET + 1;
+	private static final int STATE = MOVES + 1;
+	private static final int TYPE = STATE + 1;
+	private static final int FIRST_VIEW = TYPE + 1;
 
-	private final ContainerData data = new SimpleContainerData(FIRST_CARD + MAX_CARDS);
+	// Which kind of puzzle each player gets next, and had last. A kind stays until it
+	// is solved or failed, so leaving and coming back does not change it for free.
+	private static final Map<UUID, PuzzleType> NEXT = new HashMap<>();
+	private static final Map<UUID, PuzzleType> LAST = new HashMap<>();
+	// Set by an operator's command, to try one kind.
+	private static final Map<UUID, PuzzleType> FORCED = new HashMap<>();
+
+	private static final Random RANDOM = new Random();
+
+	private final ContainerData data = new SimpleContainerData(FIRST_VIEW + Puzzle.VIEW_SIZE);
 	private final ContainerLevelAccess access;
 	private final Player player;
-	private MemoryPairs puzzle;
+	private Puzzle puzzle;
+	private PuzzleType type;
 	private int target;
 	private State state = State.IDLE;
 
@@ -108,10 +124,12 @@ public final class DeskMenu extends AbstractContainerMenu {
 			saved.setDirty();
 		} else if (button >= SOLVE && button < SOLVE + SCROLLS) {
 			start(serverPlayer, talents, button - SOLVE);
-		} else if (button >= TURN && button < TURN + MAX_CARDS && state == State.PLAYING) {
-			if (puzzle.turn(button - TURN)) {
+		} else if (button >= ACT && button < ACT + MAX_ACTION && state == State.PLAYING) {
+			if (puzzle.act(button - ACT)) {
 				finish(serverPlayer, talents);
 			}
+		} else if (button == CHANGE && state == State.PLAYING) {
+			change(serverPlayer, talents);
 		} else if (button == LEAVE) {
 			puzzle = null;
 			state = State.IDLE;
@@ -161,12 +179,45 @@ public final class DeskMenu extends AbstractContainerMenu {
 			state = State.CANNOT_PAY;
 			return;
 		}
-		puzzle = new MemoryPairs(cost.pairs(), cost.misses(), new Random());
+		deal(user.getUUID(), cost);
+	}
+
+	private void deal(UUID user, ScrollCost cost) {
+		type = FORCED.containsKey(user) ? FORCED.get(user)
+				: NEXT.computeIfAbsent(user, id -> PuzzleType.other(LAST.get(id), RANDOM));
+		puzzle = type.create(cost.difficulty(), RANDOM);
 		state = State.PLAYING;
+	}
+
+	/** Never leaves the player unable to pay for the scroll itself afterwards. */
+	private void change(ServerPlayer user, PlayerTalents talents) {
+		ScrollCost cost = cost(talents, target);
+		if (!user.hasInfiniteMaterials()) {
+			if (user.experienceLevel <= cost.xpLevels()) {
+				return;
+			}
+			user.giveExperienceLevels(-1);
+		}
+		FORCED.remove(user.getUUID());
+		NEXT.put(user.getUUID(), PuzzleType.other(type, RANDOM));
+		deal(user.getUUID(), cost);
+	}
+
+	/** Which kind this player gets from now on, or null for random again. */
+	public static void force(UUID user, PuzzleType kind) {
+		if (kind == null) {
+			FORCED.remove(user);
+		} else {
+			FORCED.put(user, kind);
+		}
 	}
 
 	/** Takes the price only now, after checking it all again. */
 	private void finish(ServerPlayer user, PlayerTalents talents) {
+		if (puzzle.won() || puzzle.lost()) {
+			LAST.put(user.getUUID(), type);
+			NEXT.remove(user.getUUID());
+		}
 		if (puzzle.lost()) {
 			state = State.LOST;
 		} else if (puzzle.won()) {
@@ -212,15 +263,15 @@ public final class DeskMenu extends AbstractContainerMenu {
 			data.set(UPGRADES + upgrade.ordinal(), talents.level(upgrade));
 		}
 		data.set(TARGET, target);
-		data.set(MISSES, puzzle == null ? 0 : puzzle.missesLeft());
+		data.set(MOVES, puzzle == null ? 0 : puzzle.movesLeft());
 		data.set(STATE, state.ordinal());
-		for (int card = 0; card < MAX_CARDS; card++) {
-			int value = 0;
-			if (puzzle != null && card < puzzle.size()) {
-				// 1 is face down, 2 and up are a face.
-				value = puzzle.visibleFace(card) + 2 + (puzzle.found(card) ? FOUND : 0);
-			}
-			data.set(FIRST_CARD + card, value);
+		data.set(TYPE, puzzle == null ? 0 : type.ordinal() + 1);
+		int[] view = new int[Puzzle.VIEW_SIZE];
+		if (puzzle != null) {
+			puzzle.view(view);
+		}
+		for (int i = 0; i < view.length; i++) {
+			data.set(FIRST_VIEW + i, view[i]);
 		}
 	}
 
@@ -243,30 +294,22 @@ public final class DeskMenu extends AbstractContainerMenu {
 		return data.get(TARGET);
 	}
 
-	public int missesLeft() {
-		return data.get(MISSES);
+	public int movesLeft() {
+		return data.get(MOVES);
+	}
+
+	/** The puzzle on the table, or null. */
+	public PuzzleType puzzleType() {
+		int type = data.get(TYPE);
+		return type == 0 ? null : PuzzleType.values()[type - 1];
+	}
+
+	/** One of the puzzle's numbers. They travel as 16 bits, so read them without a sign. */
+	public int view(int index) {
+		return data.get(FIRST_VIEW + index) & 0xFFFF;
 	}
 
 	public State state() {
 		return State.values()[data.get(STATE)];
-	}
-
-	/** Cards on the table: 0 when there is no puzzle. */
-	public int cards() {
-		int count = 0;
-		while (count < MAX_CARDS && data.get(FIRST_CARD + count) != 0) {
-			count++;
-		}
-		return count;
-	}
-
-	/** The face of a showing card, or -1 for one that is face down. */
-	public int face(int card) {
-		int value = data.get(FIRST_CARD + card) % FOUND;
-		return value < 2 ? -1 : value - 2;
-	}
-
-	public boolean found(int card) {
-		return data.get(FIRST_CARD + card) >= FOUND;
 	}
 }

@@ -1,6 +1,8 @@
 package com.easysort.platform.common;
 
+import com.easysort.core.desk.PuzzleType;
 import com.easysort.core.talent.PlayerTalents;
+import com.easysort.platform.common.desk.DeskMenu;
 import com.easysort.core.talent.Talent;
 import com.easysort.core.talent.Upgrade;
 import com.mojang.brigadier.CommandDispatcher;
@@ -46,9 +48,23 @@ public final class TalentCommand {
 											Stream.concat(Stream.of(ALL), Arrays.stream(Talent.values()).map(Talent::id)), builder))
 									.executes(context -> run(context, action)))));
 		}
+		// For trying a puzzle on purpose; the desk picks one at random otherwise.
+		LiteralArgumentBuilder<CommandSourceStack> puzzle = Commands.literal("puzzle");
+		for (PuzzleType type : PuzzleType.values()) {
+			puzzle.then(Commands.literal(type.id()).executes(context -> puzzle(context, type)));
+		}
+		puzzle.then(Commands.literal("random").executes(context -> puzzle(context, null)));
 		dispatcher.register(Commands.literal("easysort")
 				.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
-				.then(talent));
+				.then(talent)
+				.then(puzzle));
+	}
+
+	private static int puzzle(CommandContext<CommandSourceStack> context, PuzzleType type) throws CommandSyntaxException {
+		DeskMenu.force(context.getSource().getPlayerOrException().getUUID(), type);
+		context.getSource().sendSuccess(() -> Component.translatable("easy-sort.command.puzzle",
+				type == null ? "random" : type.id()), false);
+		return 1;
 	}
 
 	private static int run(CommandContext<CommandSourceStack> context, Action action) throws CommandSyntaxException {

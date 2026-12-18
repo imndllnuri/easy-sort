@@ -22,8 +22,13 @@ public final class LearnedTalents extends SavedData {
 			Codec.STRING.listOf().optionalFieldOf("active", List.of()).forGetter(PlayerTalents::activeIds),
 			Codec.INT.optionalFieldOf("slots", 0).forGetter(player -> player.level(Upgrade.TALENT_SLOT)),
 			Codec.INT.optionalFieldOf("stars", 0).forGetter(player -> player.level(Upgrade.MORE_STARS)),
-			Codec.INT.optionalFieldOf("profiles", 0).forGetter(player -> player.level(Upgrade.MORE_PROFILES)))
-			.apply(instance, PlayerTalents::new));
+			Codec.INT.optionalFieldOf("profiles", 0).forGetter(player -> player.level(Upgrade.MORE_PROFILES)),
+			Codec.BOOL.optionalFieldOf("handbook", false).forGetter(PlayerTalents::gotHandbook))
+			.apply(instance, (learned, active, slots, stars, profiles, handbook) -> {
+				PlayerTalents player = new PlayerTalents(learned, active, slots, stars, profiles);
+				player.setGotHandbook(handbook);
+				return player;
+			}));
 
 	public static final Codec<LearnedTalents> CODEC = Codec.unboundedMap(UUIDUtil.STRING_CODEC, PLAYER)
 			.xmap(LearnedTalents::new, data -> data.players);

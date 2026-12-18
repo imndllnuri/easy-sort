@@ -6,7 +6,9 @@ import java.util.List;
 import java.util.Random;
 
 /** Turn two cards at a time and find every pair before the misses run out. */
-public final class MemoryPairs {
+public final class MemoryPairs implements Puzzle {
+
+	public static final int FOUND = 100;
 
 	private final int[] faces;
 	private final boolean[] found;
@@ -50,6 +52,24 @@ public final class MemoryPairs {
 			missesLeft--;
 		}
 		return true;
+	}
+
+	@Override
+	public boolean act(int action) {
+		return turn(action);
+	}
+
+	@Override
+	public int movesLeft() {
+		return missesLeft;
+	}
+
+	/** Per card: 1 face down, 2 and up a face, 100 more once found. */
+	@Override
+	public void view(int[] out) {
+		for (int card = 0; card < faces.length; card++) {
+			out[card] = visibleFace(card) + 2 + (found[card] ? FOUND : 0);
+		}
 	}
 
 	public int size() {

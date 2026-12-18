@@ -6,7 +6,7 @@ import com.easysort.core.talent.Upgrade;
 import java.util.List;
 
 /** What the desk takes for a scroll, and how hard its puzzle is. */
-public record ScrollCost(int xpLevels, List<Material> materials, int pairs, int misses) {
+public record ScrollCost(int xpLevels, List<Material> materials, int difficulty) {
 
 	public record Material(String itemId, int count) {
 	}
@@ -33,10 +33,6 @@ public record ScrollCost(int xpLevels, List<Material> materials, int pairs, int 
 	}
 
 	private static ScrollCost withPuzzle(int xpLevels, List<Material> materials, int tier) {
-		return switch (Math.min(tier, 3)) {
-			case 1 -> new ScrollCost(xpLevels, materials, 6, 8);
-			case 2 -> new ScrollCost(xpLevels, materials, 8, 9);
-			default -> new ScrollCost(xpLevels, materials, 10, 10);
-		};
+		return new ScrollCost(xpLevels, materials, Math.min(tier, 3));
 	}
 }

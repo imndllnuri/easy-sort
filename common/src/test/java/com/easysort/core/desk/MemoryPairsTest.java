@@ -70,8 +70,8 @@ class MemoryPairsTest {
 	@Test
 	void costsGrowWithTheStep() {
 		assertEquals(5, ScrollCost.of(Talent.FAVORITES).xpLevels());
-		assertEquals(6, ScrollCost.of(Talent.FAVORITES).pairs());
+		assertEquals(1, ScrollCost.of(Talent.FAVORITES).difficulty());
 		assertEquals(35, ScrollCost.of(Upgrade.TALENT_SLOT, 2).xpLevels());
-		assertEquals(10, ScrollCost.of(Upgrade.MORE_PROFILES, 3).pairs());
+		assertEquals(3, ScrollCost.of(Upgrade.MORE_PROFILES, 3).difficulty());
 	}
 }

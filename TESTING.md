@@ -63,6 +63,9 @@ Run before every tagged release, on every platform being released
       too-early scroll is kept; 3 stars, 1 profile until upgraded; kept after restart
 - [ ] Scribing Desk: craft, place, break (drops itself); tree and slots correct; win a
       puzzle takes XP and materials and gives the scroll; losing or leaving takes nothing
+- [ ] Handbook: given once; opens from hand and from the desk's `?`; search finds pages;
+      long pages scroll
+- [ ] Puzzles and the rest of the talent system: go through `TALENT_TESTS.md`
 - [ ] Favorites: misplaced ones go back with Sort Inventory, ones in the chest with
       Restock; switching profiles changes which slots are green
 - [ ] Creative inventory: sort, then pick up an item from its new slot and put it

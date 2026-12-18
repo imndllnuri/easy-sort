@@ -1,5 +1,9 @@
 package com.easysort.gametest;
 
+import net.minecraft.server.level.ServerPlayer;
+import com.easysort.platform.common.desk.DeskMenu;
+import com.easysort.core.desk.StackMerge;
+import com.easysort.core.desk.PuzzleType;
 import net.minecraft.resources.Identifier;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.CreativeModeTab;
@@ -62,8 +66,34 @@ public class FavoriteGameTests {
 		helper.assertTrue(tab != null, Component.literal("no Easy Sort tab"));
 		tab.buildContents(new CreativeModeTab.ItemDisplayParameters(helper.getLevel().enabledFeatures(), false,
 				helper.getLevel().registryAccess()));
-		helper.assertTrue(tab.getDisplayItems().size() == Talent.values().length + Upgrade.values().length + 1,
+		helper.assertTrue(tab.getDisplayItems().size() == Talent.values().length + Upgrade.values().length + 2,
 				Component.literal("tab has " + tab.getDisplayItems().size()));
+		helper.succeed();
+	}
+
+	@GameTest
+	public void leavingThePuzzleIsFreeAndAnotherOneCostsALevel(GameTestHelper helper) {
+		ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		player.setGameMode(GameType.SURVIVAL);
+		player.giveExperienceLevels(12);
+		player.getInventory().add(new ItemStack(Items.COPPER_INGOT, 3));
+		player.getInventory().add(new ItemStack(Items.PAPER, 1));
+		DeskMenu.force(player.getUUID(), PuzzleType.STACK_MERGE);
+		DeskMenu menu = new DeskMenu(1, player.getInventory());
+
+		menu.clickMenuButton(player, DeskMenu.SOLVE + Talent.FAVORITES.ordinal());
+		helper.assertTrue(menu.puzzleType() == PuzzleType.STACK_MERGE && menu.state() == DeskMenu.State.PLAYING,
+				Component.literal("forced puzzle, got " + menu.puzzleType() + " " + menu.state()));
+		helper.assertTrue(menu.view(StackMerge.SIDE * StackMerge.SIDE) == 5, Component.literal("target 32"));
+		menu.clickMenuButton(player, DeskMenu.LEAVE);
+		helper.assertTrue(player.experienceLevel == 12 && player.getInventory().countItem(Items.COPPER_INGOT) == 3,
+				Component.literal("leaving is free"));
+
+		menu.clickMenuButton(player, DeskMenu.SOLVE + Talent.FAVORITES.ordinal());
+		menu.clickMenuButton(player, DeskMenu.CHANGE);
+		helper.assertTrue(menu.puzzleType() != PuzzleType.STACK_MERGE && player.experienceLevel == 11,
+				Component.literal("another puzzle for one level, got " + menu.puzzleType() + " " + player.experienceLevel));
+		DeskMenu.force(player.getUUID(), null);
 		helper.succeed();
 	}
 

@@ -1,5 +1,9 @@
 package com.easysort.platform.common;
 
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Item;
+import net.minecraft.core.registries.BuiltInRegistries;
+import com.easysort.core.talent.PlayerTalents;
 import com.easysort.core.favorite.FavoriteSlots;
 import com.easysort.core.talent.Limits;
 import com.easysort.core.talent.Talent;
@@ -56,6 +60,18 @@ public final class TalentRules {
 				limits.talents().contains(Talent.KEEP_FULL), limits.stars());
 	}
 
+	/** The first time a player is seen in a world. */
+	private static void giveHandbook(ServerPlayer player) {
+		LearnedTalents data = learned(player);
+		PlayerTalents talents = data.of(player.getUUID());
+		Item handbook = BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath("easysort", HandbookItem.NAME));
+		// A full inventory gets it on a later join.
+		if (!talents.gotHandbook() && player.getInventory().add(new ItemStack(handbook))) {
+			talents.setGotHandbook(true);
+			data.setDirty();
+		}
+	}
+
 	/**
 	 * Tells a player's game when what they can use has changed, whatever changed it: a
 	 * scroll, a command, the game rule or their game mode.
@@ -64,6 +80,9 @@ public final class TalentRules {
 	 */
 	public static void sync(ServerPlayer player, BiPredicate<ServerPlayer, Limits> send) {
 		Limits limits = limits(player);
+		if (!TOLD.containsKey(player)) {
+			giveHandbook(player);
+		}
 		if (!limits.equals(TOLD.get(player)) && send.test(player, limits)) {
 			TOLD.put(player, limits);
 		}

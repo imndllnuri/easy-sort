@@ -1,5 +1,6 @@
 package com.easysort.platform.fabric;
 
+import com.easysort.platform.common.HandbookItem;
 import com.easysort.platform.common.desk.DeskMenu;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.inventory.MenuType;
@@ -84,6 +85,8 @@ public final class EasySort implements ModInitializer {
 		Item deskItem = Registry.register(BuiltInRegistries.ITEM, deskItemKey,
 				new BlockItem(desk, new Item.Properties().setId(deskItemKey).useBlockDescriptionPrefix()));
 		DeskContent.menu = Registry.register(BuiltInRegistries.MENU, deskId, new MenuType<>(DeskMenu::new, FeatureFlags.VANILLA_SET));
+		ResourceKey<Item> bookKey = ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("easysort", HandbookItem.NAME));
+		Item handbook = Registry.register(BuiltInRegistries.ITEM, bookKey, new HandbookItem(new Item.Properties().setId(bookKey)));
 		List<Item> scrolls = new ArrayList<>();
 		for (ScrollItem.Entry entry : ScrollItem.all()) {
 			ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("easysort", entry.name()));
@@ -95,6 +98,7 @@ public final class EasySort implements ModInitializer {
 						.icon(() -> new ItemStack(scrolls.get(Talent.FAVORITES.ordinal())))
 						.displayItems((parameters, output) -> {
 							output.accept(deskItem);
+							output.accept(handbook);
 							scrolls.forEach(output::accept);
 						})
 						.build());

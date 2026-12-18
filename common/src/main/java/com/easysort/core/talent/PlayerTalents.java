@@ -22,6 +22,7 @@ public final class PlayerTalents {
 	private final List<String> learned;
 	private final List<String> active;
 	private final int[] upgrades = new int[Upgrade.values().length];
+	private boolean gotHandbook;
 
 	public PlayerTalents() {
 		this(List.of(), List.of(), 0, 0, 0);
@@ -34,6 +35,14 @@ public final class PlayerTalents {
 		for (Upgrade upgrade : Upgrade.values()) {
 			upgrades[upgrade.ordinal()] = Math.clamp(saved[upgrade.ordinal()], 0, upgrade.steps());
 		}
+	}
+
+	public boolean gotHandbook() {
+		return gotHandbook;
+	}
+
+	public void setGotHandbook(boolean got) {
+		gotHandbook = got;
 	}
 
 	public List<String> learnedIds() {

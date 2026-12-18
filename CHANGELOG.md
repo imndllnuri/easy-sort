@@ -12,6 +12,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - **Scribing Desk** (step 3): craft it (ink sac, paper, 4 planks). It shows the
   talent tree, switches talents on and off, and makes scrolls: win Memory Pairs to
   pay XP and materials and get the scroll.
+- **More puzzles** (step 5): Chest Packing and Stack Merge join Memory Pairs. The desk
+  picks one at random; another kind costs 1 XP level. Operators can pick one with
+  `/easysort puzzle memory_pairs|chest_packing|stack_merge|random`.
+- **Sorter's Handbook** (step 4): a book with pages and a search box. Everyone gets
+  one; craft another from a book and paper. The desk's `?` button opens it.
 - **Talent scrolls** (step 2): right-click to learn. 3 active talent slots (6 with
   Talent Slot scrolls), 3 starred slots and 1 profile, each grown by its own scroll.
   Find them in the creative Easy Sort tab or with `/give`. A talent learned with
