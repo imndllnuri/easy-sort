@@ -45,6 +45,11 @@ Run before every tagged release, on every platform being released
 - [ ] Auto-sort on close: off leaves a closed chest alone, on sorts it
 - [ ] Favorites: mark a main and a hotbar slot (survival and creative), then Sort
       Inventory, Quick Stack and shift-click into a chest must leave them alone
+- [ ] Favorites: Q and Ctrl+Q on a favorite drop nothing (survival inventory,
+      chest, creative Inventory tab, hotbar on another creative tab); other items
+      still drop, and so does a favorite picked up and clicked outside
+- [ ] Favorites: with no screen open, Q and Ctrl+Q keep a held favorite; a
+      different item in the same slot drops
 - [ ] Favorites: misplaced ones go back with Sort Inventory, ones in the chest with
       Restock; switching profiles changes which slots are green
 - [ ] Creative inventory: sort, then pick up an item from its new slot and put it

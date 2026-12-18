@@ -5,7 +5,9 @@
 	"compatibilityLevel": "JAVA_25",
 	"client": [
 		"client.AbstractContainerScreenMixin",
-		"client.CreativeModeInventoryScreenAccessor"
+		"client.CreativeModeInventoryScreenAccessor",
+		"client.CreativeModeInventoryScreenMixin",
+		"client.MultiPlayerGameModeMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

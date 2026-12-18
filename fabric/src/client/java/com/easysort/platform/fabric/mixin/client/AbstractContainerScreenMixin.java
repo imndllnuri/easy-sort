@@ -181,7 +181,12 @@ public abstract class AbstractContainerScreenMixin extends Screen implements Fav
 	// other one only converts the mouse button and calls this one.
 	@Inject(method = "slotClicked(Lnet/minecraft/world/inventory/Slot;IILnet/minecraft/world/inventory/ContainerInput;)V",
 			at = @At("HEAD"), cancellable = true)
-	private void easysort$keepFavoriteOutOfContainer(Slot slot, int slotId, int button, ContainerInput input, CallbackInfo ci) {
+	private void easysort$protectFavorite(Slot slot, int slotId, int button, ContainerInput input, CallbackInfo ci) {
+		// The drop key (Q, or Ctrl+Q for the stack). Dropping by hand still works:
+		// picking the item up and clicking outside is not a THROW on this slot.
+		if (input == ContainerInput.THROW && ClientFavorites.isProtected(this, slot)) {
+			ci.cancel();
+		}
 		if (input == ContainerInput.QUICK_MOVE && MenuContainers.isSupported(this.menu) && ClientFavorites.isProtected(this, slot)) {
 			ci.cancel();
 		}

@@ -11,6 +11,8 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.multiplayer.ServerData;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.CreativeModeTab;
@@ -55,6 +57,13 @@ public final class ClientFavorites {
 	/** Whether any inventory slot holds its favorite right now. */
 	public static boolean anyInPlace() {
 		return PlayerFavorites.protectedSlots(current(), Minecraft.getInstance().player.getInventory()) != 0;
+	}
+
+	/** Whether the selected hotbar slot holds its favorite right now. */
+	public static boolean isHeldItemProtected(LocalPlayer player) {
+		Inventory inventory = player.getInventory();
+		int slot = inventory.getSelectedSlot();
+		return current().isProtected(slot, PlayerFavorites.itemId(inventory.getItem(slot)));
 	}
 
 	public static boolean isProtected(Screen screen, Slot slot) {

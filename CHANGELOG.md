@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- Favorite items can no longer be dropped by accident with the drop key (Q or
+  Ctrl+Q), neither on an inventory screen nor while held in the hand. Picking one up and clicking outside still drops it.
+
 ## [1.7.0] - 2026-12-14
 
 ### Changed
