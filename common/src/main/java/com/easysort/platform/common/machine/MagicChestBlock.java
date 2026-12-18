@@ -92,6 +92,13 @@ public final class MagicChestBlock extends Block implements EntityBlock {
 		};
 	}
 
+	/** Passes the lid's open and shut messages on to the block entity, on both sides. */
+	@Override
+	protected boolean triggerEvent(BlockState state, Level level, BlockPos pos, int id, int value) {
+		BlockEntity entity = level.getBlockEntity(pos);
+		return entity != null && entity.triggerEvent(id, value);
+	}
+
 	/** Asked for by the open counter, to notice a player who left without closing. */
 	@Override
 	protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
