@@ -1,0 +1,168 @@
+{
+	"multipart": [
+		{
+			"apply": {
+				"model": "easysort:block/item_cable_diamond_core"
+			}
+		},
+		{
+			"when": {
+				"north": "arm|pull|push"
+			},
+			"apply": {
+				"model": "easysort:block/item_cable_diamond_arm"
+			}
+		},
+		{
+			"when": {
+				"north": "pull"
+			},
+			"apply": {
+				"model": "easysort:block/item_plug_pull"
+			}
+		},
+		{
+			"when": {
+				"north": "push"
+			},
+			"apply": {
+				"model": "easysort:block/item_plug_push"
+			}
+		},
+		{
+			"when": {
+				"east": "arm|pull|push"
+			},
+			"apply": {
+				"model": "easysort:block/item_cable_diamond_arm",
+				"y": 90
+			}
+		},
+		{
+			"when": {
+				"east": "pull"
+			},
+			"apply": {
+				"model": "easysort:block/item_plug_pull",
+				"y": 90
+			}
+		},
+		{
+			"when": {
+				"east": "push"
+			},
+			"apply": {
+				"model": "easysort:block/item_plug_push",
+				"y": 90
+			}
+		},
+		{
+			"when": {
+				"south": "arm|pull|push"
+			},
+			"apply": {
+				"model": "easysort:block/item_cable_diamond_arm",
+				"y": 180
+			}
+		},
+		{
+			"when": {
+				"south": "pull"
+			},
+			"apply": {
+				"model": "easysort:block/item_plug_pull",
+				"y": 180
+			}
+		},
+		{
+			"when": {
+				"south": "push"
+			},
+			"apply": {
+				"model": "easysort:block/item_plug_push",
+				"y": 180
+			}
+		},
+		{
+			"when": {
+				"west": "arm|pull|push"
+			},
+			"apply": {
+				"model": "easysort:block/item_cable_diamond_arm",
+				"y": 270
+			}
+		},
+		{
+			"when": {
+				"west": "pull"
+			},
+			"apply": {
+				"model": "easysort:block/item_plug_pull",
+				"y": 270
+			}
+		},
+		{
+			"when": {
+				"west": "push"
+			},
+			"apply": {
+				"model": "easysort:block/item_plug_push",
+				"y": 270
+			}
+		},
+		{
+			"when": {
+				"up": "arm|pull|push"
+			},
+			"apply": {
+				"model": "easysort:block/item_cable_diamond_arm",
+				"x": 270
+			}
+		},
+		{
+			"when": {
+				"up": "pull"
+			},
+			"apply": {
+				"model": "easysort:block/item_plug_pull",
+				"x": 270
+			}
+		},
+		{
+			"when": {
+				"up": "push"
+			},
+			"apply": {
+				"model": "easysort:block/item_plug_push",
+				"x": 270
+			}
+		},
+		{
+			"when": {
+				"down": "arm|pull|push"
+			},
+			"apply": {
+				"model": "easysort:block/item_cable_diamond_arm",
+				"x": 90
+			}
+		},
+		{
+			"when": {
+				"down": "pull"
+			},
+			"apply": {
+				"model": "easysort:block/item_plug_pull",
+				"x": 90
+			}
+		},
+		{
+			"when": {
+				"down": "push"
+			},
+			"apply": {
+				"model": "easysort:block/item_plug_push",
+				"x": 90
+			}
+		}
+	]
+}

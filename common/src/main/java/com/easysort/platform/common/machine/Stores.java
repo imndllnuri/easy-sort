@@ -54,7 +54,7 @@ public final class Stores {
 		return usable(entity) && entity instanceof Container container ? container : null;
 	}
 
-	private static boolean usable(BlockEntity entity) {
+	static boolean usable(BlockEntity entity) {
 		return entity instanceof BaseContainerBlockEntity container && !container.isLocked()
 				&& !(entity instanceof RandomizableContainer random && random.getLootTable() != null);
 	}

@@ -1,0 +1,16 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"key": {
+		"M": "minecraft:diamond",
+		"C": "easysort:gold_cable_core"
+	},
+	"pattern": [
+		" M ",
+		"MCM",
+		" M "
+	],
+	"result": {
+		"id": "easysort:item_cable_gold",
+		"count": 8
+	}
+}

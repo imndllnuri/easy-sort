@@ -1,6 +1,9 @@
 package com.easysort.platform.fabric;
 
+import com.easysort.core.machine.CableRules;
 import com.easysort.platform.common.machine.CableBlock;
+import com.easysort.platform.common.machine.ItemCableBlock;
+import com.easysort.platform.common.machine.ItemCableBlockEntity;
 import com.easysort.platform.common.machine.ForeignPower;
 import com.easysort.platform.common.machine.GeneratorBlock;
 import com.easysort.platform.common.machine.GeneratorBlockEntity;
@@ -58,6 +61,15 @@ final class FabricMachines {
 		block(MachineContent.CABLE, CableBlock::new,
 				properties -> properties.mapColor(MapColor.METAL).strength(2.0F).sound(SoundType.METAL).noOcclusion()
 						.requiresCorrectToolForDrops(), items);
+
+		Block[] itemCables = new Block[CableRules.Tier.values().length];
+		for (CableRules.Tier tier : CableRules.Tier.values()) {
+			itemCables[tier.ordinal()] = block(MachineContent.itemCable(tier), properties -> new ItemCableBlock(properties, tier),
+					properties -> properties.mapColor(MapColor.METAL).strength(2.0F).sound(SoundType.METAL).noOcclusion()
+							.requiresCorrectToolForDrops(), items);
+		}
+		MachineContent.itemCableType = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("item_cable"),
+				FabricBlockEntityTypeBuilder.create(ItemCableBlockEntity::new, itemCables).build());
 
 		Block organiser = block(MachineContent.ORGANISER, OrganiserBlock::new,
 				properties -> properties.mapColor(MapColor.METAL).strength(3.5F).sound(SoundType.METAL).requiresCorrectToolForDrops(), items);

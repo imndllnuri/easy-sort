@@ -22,9 +22,15 @@ public final class MachineContent {
 	public static final String COPPER_CABLE_CORE = "copper_cable_core";
 	public static final String GOLD_CABLE_CORE = "gold_cable_core";
 	public static final String DIAMOND_CABLE_CORE = "diamond_cable_core";
+	public static final String COPPER_ITEM_CABLE = "item_cable_copper";
+	public static final String GOLD_ITEM_CABLE = "item_cable_gold";
+	public static final String DIAMOND_ITEM_CABLE = "item_cable_diamond";
 
 	public static BlockEntityType<GeneratorBlockEntity> generatorType;
 	public static MenuType<GeneratorMenu> generatorMenu;
+
+	/** One type for the three item cable blocks. */
+	public static BlockEntityType<ItemCableBlockEntity> itemCableType;
 
 	public static BlockEntityType<OrganiserBlockEntity> organiserType;
 	public static MenuType<OrganiserMenu> organiserMenu;
@@ -46,6 +52,11 @@ public final class MachineContent {
 			return 0;
 		}
 	};
+
+	/** The registered name of an item cable block. */
+	public static String itemCable(com.easysort.core.machine.CableRules.Tier tier) {
+		return "item_cable_" + tier.id();
+	}
 
 	private MachineContent() {
 	}

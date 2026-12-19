@@ -1,0 +1,70 @@
+{
+	"textures": {
+		"particle": "easysort:block/item_cable_gold",
+		"cable": "easysort:block/item_cable_gold",
+		"ring": "easysort:block/item_cable_gold_ring"
+	},
+	"elements": [
+		{
+			"from": [
+				5,
+				5,
+				0
+			],
+			"to": [
+				11,
+				11,
+				5
+			],
+			"faces": {
+				"east": {
+					"texture": "#cable"
+				},
+				"west": {
+					"texture": "#cable"
+				},
+				"up": {
+					"texture": "#cable"
+				},
+				"down": {
+					"texture": "#cable"
+				},
+				"north": {
+					"texture": "#cable"
+				}
+			}
+		},
+		{
+			"from": [
+				4,
+				4,
+				1.5
+			],
+			"to": [
+				12,
+				12,
+				3.5
+			],
+			"faces": {
+				"north": {
+					"texture": "#ring"
+				},
+				"south": {
+					"texture": "#ring"
+				},
+				"east": {
+					"texture": "#ring"
+				},
+				"west": {
+					"texture": "#ring"
+				},
+				"up": {
+					"texture": "#ring"
+				},
+				"down": {
+					"texture": "#ring"
+				}
+			}
+		}
+	]
+}

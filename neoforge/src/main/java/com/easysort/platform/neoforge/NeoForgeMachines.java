@@ -1,6 +1,9 @@
 package com.easysort.platform.neoforge;
 
+import com.easysort.core.machine.CableRules;
 import com.easysort.platform.common.machine.CableBlock;
+import com.easysort.platform.common.machine.ItemCableBlock;
+import com.easysort.platform.common.machine.ItemCableBlockEntity;
 import com.easysort.platform.common.machine.ForeignPower;
 import com.easysort.platform.common.machine.GeneratorBlock;
 import com.easysort.platform.common.machine.GeneratorBlockEntity;
@@ -59,6 +62,16 @@ final class NeoForgeMachines {
 						.requiresCorrectToolForDrops());
 		added.add(items.registerSimpleBlockItem(cable));
 
+		List<DeferredBlock<ItemCableBlock>> itemCables = new ArrayList<>();
+		for (CableRules.Tier tier : CableRules.Tier.values()) {
+			DeferredBlock<ItemCableBlock> itemCable = blocks.registerBlock(MachineContent.itemCable(tier),
+					properties -> new ItemCableBlock(properties, tier),
+					properties -> properties.mapColor(MapColor.METAL).strength(2.0F).sound(SoundType.METAL).noOcclusion()
+							.requiresCorrectToolForDrops());
+			itemCables.add(itemCable);
+			added.add(items.registerSimpleBlockItem(itemCable));
+		}
+
 		DeferredBlock<OrganiserBlock> organiser = blocks.registerBlock(MachineContent.ORGANISER, OrganiserBlock::new,
 				properties -> properties.mapColor(MapColor.METAL).strength(3.5F).sound(SoundType.METAL).requiresCorrectToolForDrops());
 		added.add(items.registerSimpleBlockItem(organiser));
@@ -75,6 +88,8 @@ final class NeoForgeMachines {
 		DeferredRegister<BlockEntityType<?>> entities = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, "easysort");
 		entities.register(MachineContent.GENERATOR,
 				() -> MachineContent.generatorType = new BlockEntityType<>(GeneratorBlockEntity::new, generator.get()));
+		entities.register("item_cable", () -> MachineContent.itemCableType = new BlockEntityType<>(ItemCableBlockEntity::new,
+				itemCables.stream().map(DeferredBlock::get).toArray(net.minecraft.world.level.block.Block[]::new)));
 		entities.register(MachineContent.ORGANISER,
 				() -> MachineContent.organiserType = new BlockEntityType<>(OrganiserBlockEntity::new, organiser.get()));
 		entities.register(MachineContent.MAGIC_CHEST,
