@@ -136,4 +136,27 @@ public class PowerGameTests {
 		helper.assertTrue(helper.getBlockState(new BlockPos(1, 1, 1)).getValue(CableBlock.EAST), Component.literal("gold and diamond should join"));
 		helper.succeed();
 	}
+
+	/** Every Easy Sort item says what it is on Shift, and every line of that text exists in the language file. */
+	@GameTest
+	public void everyEasySortItemHasATooltip(GameTestHelper helper) throws Exception {
+		com.google.gson.JsonObject lang;
+		try (java.io.Reader reader = new java.io.InputStreamReader(
+				PowerGameTests.class.getResourceAsStream("/assets/easy-sort/lang/en_us.json"), java.nio.charset.StandardCharsets.UTF_8)) {
+			lang = com.google.gson.JsonParser.parseReader(reader).getAsJsonObject();
+		}
+		int checked = 0;
+		for (net.minecraft.world.item.Item item : net.minecraft.core.registries.BuiltInRegistries.ITEM) {
+			var id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item);
+			if (!id.getNamespace().equals("easysort")) {
+				continue;
+			}
+			for (String key : com.easysort.platform.common.EasySortTooltips.staticKeys(id.getPath())) {
+				helper.assertTrue(lang.has(key), Component.literal(id + " needs the text " + key));
+			}
+			checked++;
+		}
+		helper.assertTrue(checked >= 40, Component.literal("only " + checked + " Easy Sort items were found"));
+		helper.succeed();
+	}
 }

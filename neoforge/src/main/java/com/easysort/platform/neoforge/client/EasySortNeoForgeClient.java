@@ -11,7 +11,9 @@ import com.easysort.platform.common.desk.DeskContent;
 import com.easysort.platform.common.machine.MachineContent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import com.easysort.platform.neoforge.client.screen.GeneratorScreen;
+import com.easysort.platform.common.EasySortTooltips;
 import com.easysort.platform.neoforge.client.screen.ItemCableScreen;
+import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import com.easysort.platform.neoforge.client.screen.OrganiserScreen;
 import com.easysort.core.action.EasySortAction;
 import com.easysort.platform.common.ClientTalents;
@@ -61,6 +63,9 @@ public final class EasySortNeoForgeClient {
 		});
 		NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> ClientFavorites.tick());
 		NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> MachineOutlines.tick());
+		// Under the name of every Easy Sort item: "Hold Shift for details", and the details on Shift.
+		NeoForge.EVENT_BUS.addListener((ItemTooltipEvent event) ->
+				EasySortTooltips.add(event.getItemStack(), net.minecraft.client.Minecraft.getInstance().hasShiftDown(), event.getToolTip()));
 		modEventBus.addListener((EntityRenderersEvent.RegisterRenderers event) -> event.registerBlockEntityRenderer(
 				MachineContent.magicChestType, MagicChestRenderer::new));
 		NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> ClientTalents.reset());

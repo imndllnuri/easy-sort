@@ -61,6 +61,17 @@ loader-agnostic `core` / loader-specific `platform` boundary. New code that
 touches `net.minecraft.*` or `net.fabricmc.*` belongs under `fabric/`, never
 under `common/`.
 
+## Rules for every new thing
+
+- **Every new item or block needs a tooltip text** under `easy-sort.tip.<registry name>` in both
+  language files (a scroll uses the talent's "about" text; the cables build theirs from the rule
+  numbers in `EasySortTooltips`). A GameTest (`everyEasySortItemHasATooltip`) fails without it.
+  The tooltip shows "Hold Shift for details" and the details on Shift.
+- **Every new feature gets a handbook page** (`easy-sort.book.*` in both language files, and the
+  recipe grids in both `HandbookScreen` files).
+- A new talent or upgrade needs its id appended (never reordered), a place in `DeskLayout`, a cost
+  in `ScrollCost`, scroll assets and the language keys.
+
 ## Version matrix
 
 Minecraft, loader, Fabric API and NeoForge versions are all defined in

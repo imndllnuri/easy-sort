@@ -11,7 +11,9 @@ import com.easysort.platform.common.desk.DeskContent;
 import com.easysort.platform.common.machine.MachineContent;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 import com.easysort.platform.fabric.client.screen.GeneratorScreen;
+import com.easysort.platform.common.EasySortTooltips;
 import com.easysort.platform.fabric.client.screen.ItemCableScreen;
+import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import com.easysort.platform.fabric.client.screen.OrganiserScreen;
 import com.easysort.core.action.EasySortAction;
 import com.easysort.platform.fabric.EasySort;
@@ -56,6 +58,8 @@ public final class EasySortClient implements ClientModInitializer {
 		MenuScreens.register(MachineContent.magicChestMenu, MagicChestScreen::new);
 		BlockEntityRenderers.register(MachineContent.magicChestType, MagicChestRenderer::new);
 		ClientTickEvents.END_CLIENT_TICK.register(minecraft -> MachineOutlines.tick());
+		// Under the name of every Easy Sort item: "Hold Shift for details", and the details on Shift.
+		ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> EasySortTooltips.add(stack, Minecraft.getInstance().hasShiftDown(), lines));
 		HandbookItem.opener = () -> Minecraft.getInstance().setScreenAndShow(new HandbookScreen(null, HandbookScreen.CONTENTS));
 
 		ClientPlayNetworking.registerGlobalReceiver(TalentsPayload.TYPE,
