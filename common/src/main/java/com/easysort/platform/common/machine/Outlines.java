@@ -19,11 +19,18 @@ public final class Outlines {
 	public static final int CABLE = 0xFFFF9A3C;
 	public static final int MACHINE = 0xFFFF4D3D;
 
-	/** @param onTop drawn through walls and ground */
-	public record Mark(AABB box, int color, boolean onTop) {
+	/** Clear paint (alpha only) for the faces of the reach box and of the chests inside it. */
+	public static final int REACH_FILL = 0x2EB76BFF;
+	public static final int STORE_FILL = 0x66B76BFF;
+
+	/**
+	 * @param onTop drawn through walls and ground
+	 * @param fill  colour (with alpha) painted on the faces, or 0 for just the lines
+	 */
+	public record Mark(AABB box, int color, boolean onTop, int fill) {
 
 		Mark(AABB box, int color) {
-			this(box, color, true);
+			this(box, color, true, 0);
 		}
 	}
 
@@ -68,9 +75,9 @@ public final class Outlines {
 			int reach = MachineRules.chestReach(state.getValue(MagicChestBlock.REACH));
 			// The ground hides what is under it, or the far edges seem to lie on the grass.
 			AABB area = new AABB(pos).inflate(reach);
-			marks.add(new Mark(area, REACH, false));
+			marks.add(new Mark(area, REACH, false, REACH_FILL));
 			double floor = pos.getY() + 0.05;
-			marks.add(new Mark(new AABB(area.minX, floor, area.minZ, area.maxX, floor, area.maxZ), REACH, false));
+			marks.add(new Mark(new AABB(area.minX, floor, area.minZ, area.maxX, floor, area.maxZ), REACH, false, 0));
 			for (int x = pos.getX() - reach >> 4; x <= pos.getX() + reach >> 4; x++) {
 				for (int z = pos.getZ() - reach >> 4; z <= pos.getZ() + reach >> 4; z++) {
 					LevelChunk chunk = level.getChunkSource().getChunkNow(x, z);
@@ -80,7 +87,7 @@ public final class Outlines {
 					for (BlockPos found : chunk.getBlockEntities().keySet()) {
 						if (found.distChessboard(pos) <= reach && Stores.isStore(level, found)) {
 							// Both halves of a double chest give the same box.
-							Mark mark = new Mark(store(level, found), REACH);
+							Mark mark = new Mark(store(level, found), REACH, true, STORE_FILL);
 							if (!marks.contains(mark)) {
 								marks.add(mark);
 							}
@@ -91,10 +98,8 @@ public final class Outlines {
 		} else if (state.getBlock() instanceof GeneratorBlock) {
 			PowerNetwork.Network network = PowerNetwork.walk(level, pos);
 			network.cables().forEach(cable -> marks.add(new Mark(new AABB(cable).deflate(0.3), CABLE)));
-			network.targets().forEach(target -> {
-				marks.add(new Mark(new AABB(target.pos()), MACHINE));
-				addLinks(level, target.pos(), marks);
-			});
+			// Only cables and the machines they power. An organiser's chests belong to its own button.
+			network.targets().forEach(target -> marks.add(new Mark(new AABB(target.pos()), MACHINE)));
 		} else {
 			addLinks(level, pos, marks);
 		}
