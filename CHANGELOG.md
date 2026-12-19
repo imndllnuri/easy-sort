@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- **Inventory help** (key H): find an item in chests near you (they glow), put labels on
+  chests (shown above the hotbar when you look at them), and a "never pick up" junk list.
+  New handbook chapter.
 - **Sorting extras**: sorting also puts the items inside bundles in order. With the Auto-sort
   talent, settings can sort your inventory every 30 s to 5 min while no window is open (off by default).
 - **Gold and Diamond Generators**: they make 80 and 320 RF per tick and send 800 and 3,200,

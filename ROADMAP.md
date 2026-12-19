@@ -118,13 +118,16 @@ Inventory help (junk filter = "never pick up", chest labels = text on the screen
       planks never turn into tables by surprise. Chosen: opened by sneak-click, not by a button.
 - [x] Better generators (gold and diamond, same talents as the cables)
 - [x] Sorting extras: sorting also orders the items inside bundles; Auto-sort can sort the inventory on a timer (settings, off by default; only with no window open).
-- [ ] Inventory help (find item, chest labels, junk filter)
+- [x] Inventory help (find item, chest labels, junk filter)
 
-### 5. Inventory help (ideas)
+### 5. Inventory help
 
-- Find an item: show which chest has it.
-- Chest labels.
-- A junk filter.
+No talent: these are small helpers for everyone. Key H opens the window (changeable).
+
+- [x] Find an item: chests within 24 blocks that hold it glow for 15 seconds. Only loaded
+      chunks. Ignores claim protection, so it can show where an item is (not what else is inside).
+- [x] Chest labels: text above the hotbar while you look at a labelled chest.
+- [x] Junk filter: "never pick up". Junk stays on the ground, nothing is deleted.
 
 ### 6. Release
 

@@ -32,6 +32,10 @@ public final class NetworkSetup {
 		TagFavoritePayload.register(optional, FavoriteServerHandler::handleTag);
 		TaggedFavoritesPayload.register(optional, FavoriteServerHandler::handleAction);
 		KeepFullPayload.register(optional, FavoriteServerHandler::handleKeepFull);
+		HelpRequestPayload.register(optional, com.easysort.platform.neoforge.server.HelpServerHandler::handle);
+		HelpReplyPayload.register(optional, (payload, context) -> com.easysort.platform.common.ClientHelp.receive(
+				new com.easysort.platform.common.machine.InventoryHelp.Reply(payload.kind(), payload.positions(), payload.texts()),
+				context.player().level().getGameTime()));
 		TalentsPayload.register(optional,
 				(payload, context) -> ClientTalents.set(new Limits(Talent.fromIds(payload.talents()), payload.stars(), payload.profiles())));
 	}

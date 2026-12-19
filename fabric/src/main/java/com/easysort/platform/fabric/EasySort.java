@@ -77,6 +77,9 @@ public final class EasySort implements ModInitializer {
 		TaggedFavoritesPayload.register();
 		KeepFullPayload.register();
 		TalentsPayload.register();
+		com.easysort.platform.fabric.network.HelpRequestPayload.register();
+		com.easysort.platform.fabric.network.HelpReplyPayload.register();
+		com.easysort.platform.fabric.server.HelpServerHandler.register();
 
 		Registry.register(BuiltInRegistries.GAME_RULE, TalentRules.REQUIRE_SCROLLS_ID, TalentRules.REQUIRE_SCROLLS);
 		Identifier deskId = Identifier.fromNamespaceAndPath("easysort", DeskContent.NAME);

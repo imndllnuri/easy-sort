@@ -65,17 +65,23 @@ public final class EasySortNeoForgeClient {
 		});
 		NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> ClientFavorites.tick());
 		NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> ClientActions.autoSortTick());
+		NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> HelpClient.tick());
 		NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> MachineOutlines.tick());
 		// Under the name of every Easy Sort item: "Hold Shift for details", and the details on Shift.
 		NeoForge.EVENT_BUS.addListener((ItemTooltipEvent event) ->
 				EasySortTooltips.add(event.getItemStack(), net.minecraft.client.Minecraft.getInstance().hasShiftDown(), event.getToolTip()));
 		modEventBus.addListener((EntityRenderersEvent.RegisterRenderers event) -> event.registerBlockEntityRenderer(
 				MachineContent.magicChestType, MagicChestRenderer::new));
-		NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> ClientTalents.reset());
+		NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> {
+			ClientTalents.reset();
+			com.easysort.platform.common.ClientHelp.reset();
+		});
 		NeoForge.EVENT_BUS.addListener(EasySortNeoForgeClient::onScreenKeyPressed);
 	}
 
 	private static void registerKeyMappings(RegisterKeyMappingsEvent event) {
+		HelpClient.key = new KeyMapping("key.easy-sort.help", 72 /* H */, CATEGORY);
+		event.register(HelpClient.key);
 		for (EasySortAction action : EasySortAction.values()) {
 			KeyMapping key = new KeyMapping(action.keyTranslationKey(), InputConstants.UNKNOWN.getValue(), CATEGORY);
 			KEYS.put(action, key);

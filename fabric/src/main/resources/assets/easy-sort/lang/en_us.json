@@ -334,5 +334,22 @@
 	"easy-sort.book.machine.generator_gold": "A faster generator: 80 RF per tick, sends 800 RF per tick, stores 40,000 RF.\n- Fuel burns 4 times faster, so one coal still gives 32,000 RF in all.\n- Learn Gold Power Cables to place it.\n- Craft: 1 Coal Generator in the middle, 4 gold ingots in the corners, 4 redstone on the sides.",
 	"easy-sort.book.machine.generator_diamond": "The fastest generator: 320 RF per tick, sends 3,200 RF per tick, stores 60,000 RF.\n- Fuel burns 16 times faster, so one coal still gives 32,000 RF in all.\n- Learn Diamond Power Cables to place it.\n- Craft: 1 Gold Generator in the middle, 4 diamonds in the corners, 4 redstone blocks on the sides.",
 	"easy-sort.config.auto_sort_timer": "Auto-sort inventory every: %s",
-	"easy-sort.config.auto_sort_timer.tooltip": "Sorts your inventory (not the hotbar) now and then, only while no window is open. Off by default."
+	"easy-sort.config.auto_sort_timer.tooltip": "Sorts your inventory (not the hotbar) now and then, only while no window is open. Off by default.",
+	"key.easy-sort.help": "Inventory Help",
+	"easy-sort.help.title": "Inventory help",
+	"easy-sort.help.find": "Find an item in chests near you",
+	"easy-sort.help.find_hint": "for example: iron ingot",
+	"easy-sort.help.find_button": "Find",
+	"easy-sort.help.found": "Found in %s chests. They glow for 15 seconds.",
+	"easy-sort.help.found_none": "Nothing found within 24 blocks.",
+	"easy-sort.help.junk_title": "Never pick up (items stay on the ground):",
+	"easy-sort.help.junk_add": "Add the item in my hand",
+	"easy-sort.help.junk_empty": "Nothing yet.",
+	"easy-sort.help.junk_more": "... and %s more",
+	"easy-sort.help.label_title": "Label for the chest you looked at:",
+	"easy-sort.help.label_look": "Look at a chest, then press the key again, to label it.",
+	"easy-sort.help.label_hint": "empty removes the label",
+	"easy-sort.help.label_button": "Set label",
+	"easy-sort.book.inventory_help.title": "Inventory Help",
+	"easy-sort.book.inventory_help.text": "Three small helpers. They need no talent. Press H (you can change the key) when no window is open.\n\n# Find an item\n- Type a name, like iron ingot, and press Find.\n- Chests, barrels and shulker boxes within 24 blocks that hold it glow for 15 seconds, also through walls.\n- Only loaded chunks are searched. Locked chests and chests with unopened loot are skipped.\n- It shows which chest has the item, not what else is inside.\n\n# Chest labels\n- Look at a chest and press H. Type a name and press Set label.\n- Whoever looks at that chest later sees the name above the hotbar.\n- Empty text removes the label.\n- A double chest has one label.\n\n# Never pick up\n- Hold an item and press Add the item in my hand.\n- You walk over it and it stays on the ground. Nothing is deleted.\n- Press x to take an item off the list.\n- The list is yours and is kept in the world."
 }

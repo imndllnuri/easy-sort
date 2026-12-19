@@ -302,3 +302,21 @@ Give yourself the scroll: `/easysort talent grant @s auto_compact` (or `all`).
 | L4 | Set 30 s, mess up your inventory, walk around for 30 s | the inventory sorts by itself; the hotbar does not change | [ ] |
 | L5 | Open any window (chest, inventory) | nothing sorts while it is open | [ ] |
 | L6 | Without the talent | the button is grey | [ ] |
+
+## M. Inventory help
+
+Press H with no window open. On NeoForge and Fabric.
+
+| # | Do | You should see | OK? |
+|---|---|---|---|
+| M1 | Put iron ingots in a chest, type `iron` in Find, press Find or Enter | the chest glows through walls for about 15 seconds; the window says "Found in 1 chests" | [ ] |
+| M2 | Search for something that is nowhere | "Nothing found within 24 blocks." | [ ] |
+| M3 | Search twice fast | no crash; the second may be ignored | [ ] |
+| M4 | Look at a chest, press H, type `Iron`, press Set label | after closing, looking at the chest shows "Iron" above the hotbar | [ ] |
+| M5 | Label a double chest from one half, look at the other half | the same label | [ ] |
+| M6 | Press H while looking at the sky | "Look at a chest..." and Set label is grey | [ ] |
+| M7 | Hold dirt, press "Add the item in my hand" | Dirt appears in the list | [ ] |
+| M8 | Drop dirt and walk over it | it is not picked up. Other items are | [ ] |
+| M9 | Press x next to Dirt | you pick it up again | [ ] |
+| M10 | Leave the world and come back | the junk list and labels are still there | [ ] |
+| M11 | Break the labelled chest and place a new one | no label | [ ] |
