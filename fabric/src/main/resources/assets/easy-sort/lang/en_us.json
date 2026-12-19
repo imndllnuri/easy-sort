@@ -219,5 +219,15 @@
 	"easy-sort.machine.chests_on": "Chests: ON",
 	"easy-sort.machine.chests_off": "Chests: OFF",
 	"easy-sort.machine.links_on": "Links: ON",
-	"easy-sort.machine.links_off": "Links: OFF"
+	"easy-sort.machine.links_off": "Links: OFF",
+	"block.easysort.cable_gold": "Gold Power Cable",
+	"block.easysort.cable_diamond": "Diamond Power Cable",
+	"item.easysort.scroll_gold_power_cables": "Scroll of Gold Power Cables",
+	"easy-sort.talent.gold_power_cables": "Gold Power Cables",
+	"easy-sort.desk.about.gold_power_cables": "You can place gold power cables. They carry 800 power per tick, four times a copper cable.",
+	"item.easysort.scroll_diamond_power_cables": "Scroll of Diamond Power Cables",
+	"easy-sort.talent.diamond_power_cables": "Diamond Power Cables",
+	"easy-sort.desk.about.diamond_power_cables": "You can place diamond power cables. They carry 3,200 power per tick. A cable line is only as fast as its slowest cable.",
+	"easy-sort.desk.power": "Power",
+	"easy-sort.cable.needs_power_talent": "You need the %s talent to place this cable"
 }

@@ -1,0 +1,40 @@
+{
+	"textures": {
+		"particle": "easysort:block/cable_gold_plug",
+		"plug": "easysort:block/cable_gold_plug"
+	},
+	"elements": [
+		{
+			"from": [
+				3,
+				3,
+				0
+			],
+			"to": [
+				13,
+				13,
+				2
+			],
+			"faces": {
+				"north": {
+					"texture": "#plug"
+				},
+				"south": {
+					"texture": "#plug"
+				},
+				"east": {
+					"texture": "#plug"
+				},
+				"west": {
+					"texture": "#plug"
+				},
+				"up": {
+					"texture": "#plug"
+				},
+				"down": {
+					"texture": "#plug"
+				}
+			}
+		}
+	]
+}

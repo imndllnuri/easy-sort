@@ -173,6 +173,19 @@ start with `/easysort talent`. A Magic chest never gets smaller.
 | P1 | Place a cable next to a generator or organiser | a plug shows where it joins (place old cables again) | [ ] |
 | P2 | Turn on a magic chest's Area and look from high up | the ground hides the box below it; a square marks the chest's floor | [ ] |
 
+### Power cables (tiers)
+
+| # | Do | You should see | OK? |
+|---|---|---|---|
+| P3 | `/easysort talent revoke @s all`, survival, try to place a gold power cable | refused, message names Gold Power Cables | [ ] |
+| P4 | `/easysort talent grant @s gold_power_cables` | gold cable places; diamond is still refused | [ ] |
+| P5 | `/easysort talent grant @s diamond_power_cables` | diamond places too | [ ] |
+| P6 | Desk, Machines tab | a **Power** column with Gold then Diamond power cables | [ ] |
+| P7 | Craft 8 copper cables around a gold ingot, then 8 gold cables around a diamond | 8 gold cables, then 8 diamond cables | [ ] |
+| P8 | Join copper, gold and diamond cables in one line | they join each other, and never join item cables | [ ] |
+| P9 | Break gold and diamond cables with a pickaxe | they drop | [ ] |
+| P10 | Another mod's generator or battery next to a cable that leads to an Organiser (or touching it) | the Organiser's power bar fills | [ ] |
+
 ### Scribe villager
 
 1. Place a **new** Scribing Desk near a villager that has no job (not a green

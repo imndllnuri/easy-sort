@@ -24,7 +24,9 @@ public enum Talent {
 	CABLE_PUSH("cable_push", ITEM_CABLES, 2, 10),
 	CABLE_FILTER("cable_filter", ITEM_CABLES, 2, 15),
 	CABLE_PRIORITY("cable_priority", CABLE_PUSH, 3, 15),
-	CABLE_SPLIT("cable_split", CABLE_PULL, 3, 15);
+	CABLE_SPLIT("cable_split", CABLE_PULL, 3, 15),
+	GOLD_POWER_CABLES("gold_power_cables", null, 2, 15),
+	DIAMOND_POWER_CABLES("diamond_power_cables", GOLD_POWER_CABLES, 3, 25);
 
 	private final String id;
 	private final Talent parent;
@@ -90,7 +92,8 @@ public enum Talent {
 	/** True for the talents of the Machines and Cables tabs. */
 	public boolean isMachine() {
 		return switch (this) {
-			case ORGANISER, MAGIC_TRICKS, ITEM_CABLES, CABLE_PULL, CABLE_PUSH, CABLE_FILTER, CABLE_PRIORITY, CABLE_SPLIT -> true;
+			case ORGANISER, MAGIC_TRICKS, ITEM_CABLES, CABLE_PULL, CABLE_PUSH, CABLE_FILTER, CABLE_PRIORITY, CABLE_SPLIT,
+					GOLD_POWER_CABLES, DIAMOND_POWER_CABLES -> true;
 			default -> false;
 		};
 	}

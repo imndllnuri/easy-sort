@@ -26,6 +26,7 @@ import java.util.List;
 /** Once a second, brings equal items in its linked chests together, for power. */
 public final class OrganiserBlockEntity extends BlockEntity implements PowerHolder, AreaShown {
 
+	private List<PowerNetwork.Source> sources = List.of();
 	private final EnergyBuffer power = new EnergyBuffer(MachineRules.ORGANISER_CAPACITY);
 	private final List<BlockPos> links = new ArrayList<>();
 	/** Pictures of the items to leave alone, not real items. */
@@ -102,6 +103,17 @@ public final class OrganiserBlockEntity extends BlockEntity implements PowerHold
 	}
 
 	public void serverTick() {
+		if (age % 20 == 0) {
+			sources = PowerNetwork.walk(level, worldPosition).sources();
+		}
+		// Power from other mods' generators and batteries, through cables or touching.
+		if (!sources.isEmpty() && power.space() > 0) {
+			int before = power.amount();
+			PowerNetwork.draw(level, sources, power);
+			if (power.amount() != before) {
+				setChanged();
+			}
+		}
 		if (age++ % 20 == 0) {
 			organise();
 		}

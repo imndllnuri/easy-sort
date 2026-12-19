@@ -77,21 +77,31 @@ Speed and Cable Stack. They use no active slot.
 - [ ] Rework the Scribing Desk talent screen first (tabs, details panel, search). See
       TALENTS_PLAN.md section 11.
 
-### 3. Tiered power cables (RF) (proposal)
+### 3. Tiered power cables (RF)
+
+Built, waiting for in-game testing.
 
 | Cable | RF per tick | Longest line | Unlock |
 |---|---|---|---|
-| Copper (today's cable) | 100 | 256 cables, as now | free recipe, as now |
-| Gold | 400 | 256 cables | Power Cables talent |
-| Diamond | 1600 | 256 cables | Cable Tier step |
+| Copper (today's cable) | 200 | 256 cables | free recipe, as now |
+| Gold | 800 | 256 cables | Gold Power Cables talent (Machines tab) |
+| Diamond | 3,200 | 256 cables | Diamond Power Cables talent (needs the gold one) |
 
-- The slowest cable on a path sets the limit of that path.
-- One Coal Generator makes only 20 RF per tick, so tiers matter only together
-  with the next two points.
-- [ ] Cables also carry power from other mods' generators (today they carry only
-      ours).
-- [ ] Better generators (a faster one, or generator upgrades at the desk).
-- Unlocking works like the item cables, so both can share the Cable Tier scroll.
+- The slowest cable on the best way to a machine sets the limit for that machine.
+  Two generators that share one cable can go over that cable's limit together
+  (each one is counted alone).
+- The copper limit stays 200, as the saved worlds already had it.
+- Recipes: 8 copper cables around 1 gold ingot make 8 gold cables; 8 gold cables around
+  1 diamond make 8 diamond cables. The talents are learned from scrolls, like the others.
+- Placing gold or diamond cables is refused without the talent (checked on the server).
+- Other mods' generators and batteries feed our **Organiser**: it draws their power
+  through the cables, or when they touch it. Works on Fabric (Team Reborn Energy)
+  and NeoForge.
+- Our own generator pushes power out at 200 RF per tick, so on its own it cannot use
+  more than a copper cable. Faster tiers pay off with other mods' power.
+- [ ] Better generators (a faster one, or generator upgrades at the desk). Not built.
+- [ ] Other mods' machines get power from our generator only; other mods' generators
+      do not push into our cables (our Organiser pulls instead).
 
 ### 4. Auto-compact talent (proposal)
 

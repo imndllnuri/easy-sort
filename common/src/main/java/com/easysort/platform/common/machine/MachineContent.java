@@ -53,6 +53,11 @@ public final class MachineContent {
 		}
 	};
 
+	/** The registered name of a power cable block. Copper keeps the first name, "cable", for old worlds. */
+	public static String powerCable(com.easysort.core.machine.PowerRules.Tier tier) {
+		return tier == com.easysort.core.machine.PowerRules.Tier.COPPER ? CABLE : CABLE + "_" + tier.id();
+	}
+
 	/** The registered name of an item cable block. */
 	public static String itemCable(com.easysort.core.machine.CableRules.Tier tier) {
 		return "item_cable_" + tier.id();

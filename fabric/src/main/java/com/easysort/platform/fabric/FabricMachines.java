@@ -1,6 +1,7 @@
 package com.easysort.platform.fabric;
 
 import com.easysort.core.machine.CableRules;
+import com.easysort.core.machine.PowerRules;
 import com.easysort.platform.common.machine.CableBlock;
 import com.easysort.platform.common.machine.ItemCableBlock;
 import com.easysort.platform.common.machine.ItemCableBlockEntity;
@@ -58,9 +59,11 @@ final class FabricMachines {
 		Block generator = block(MachineContent.GENERATOR, GeneratorBlock::new,
 				properties -> properties.mapColor(MapColor.METAL).strength(3.5F).sound(SoundType.METAL)
 						.requiresCorrectToolForDrops().lightLevel(state -> state.getValue(GeneratorBlock.LIT) ? 13 : 0), items);
-		block(MachineContent.CABLE, CableBlock::new,
-				properties -> properties.mapColor(MapColor.METAL).strength(2.0F).sound(SoundType.METAL).noOcclusion()
-						.requiresCorrectToolForDrops(), items);
+		for (PowerRules.Tier tier : PowerRules.Tier.values()) {
+			block(MachineContent.powerCable(tier), properties -> new CableBlock(properties, tier),
+					properties -> properties.mapColor(MapColor.METAL).strength(2.0F).sound(SoundType.METAL).noOcclusion()
+							.requiresCorrectToolForDrops(), items);
+		}
 
 		Block[] itemCables = new Block[CableRules.Tier.values().length];
 		for (CableRules.Tier tier : CableRules.Tier.values()) {
@@ -111,6 +114,25 @@ final class FabricMachines {
 			@Override
 			public boolean connects(Level level, BlockPos pos, Direction side) {
 				return EnergyStorage.SIDED.find(level, pos, side) != null;
+			}
+
+			@Override
+			public boolean supplies(Level level, BlockPos pos, Direction side) {
+				EnergyStorage storage = EnergyStorage.SIDED.find(level, pos, side);
+				return storage != null && storage.supportsExtraction();
+			}
+
+			@Override
+			public int extract(Level level, BlockPos pos, Direction side, int wanted) {
+				EnergyStorage storage = EnergyStorage.SIDED.find(level, pos, side);
+				if (storage == null || !storage.supportsExtraction()) {
+					return 0;
+				}
+				try (Transaction transaction = Transaction.openOuter()) {
+					int given = (int) storage.extract(wanted, transaction);
+					transaction.commit();
+					return given;
+				}
 			}
 
 			@Override

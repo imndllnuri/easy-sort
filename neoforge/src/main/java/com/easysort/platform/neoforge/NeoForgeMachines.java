@@ -1,6 +1,7 @@
 package com.easysort.platform.neoforge;
 
 import com.easysort.core.machine.CableRules;
+import com.easysort.core.machine.PowerRules;
 import com.easysort.platform.common.machine.CableBlock;
 import com.easysort.platform.common.machine.ItemCableBlock;
 import com.easysort.platform.common.machine.ItemCableBlockEntity;
@@ -57,10 +58,13 @@ final class NeoForgeMachines {
 				properties -> properties.mapColor(MapColor.METAL).strength(3.5F).sound(SoundType.METAL)
 						.requiresCorrectToolForDrops().lightLevel(state -> state.getValue(GeneratorBlock.LIT) ? 13 : 0));
 		added.add(items.registerSimpleBlockItem(generator));
-		DeferredBlock<CableBlock> cable = blocks.registerBlock(MachineContent.CABLE, CableBlock::new,
-				properties -> properties.mapColor(MapColor.METAL).strength(2.0F).sound(SoundType.METAL).noOcclusion()
-						.requiresCorrectToolForDrops());
-		added.add(items.registerSimpleBlockItem(cable));
+		for (PowerRules.Tier tier : PowerRules.Tier.values()) {
+			DeferredBlock<CableBlock> cable = blocks.registerBlock(MachineContent.powerCable(tier),
+					properties -> new CableBlock(properties, tier),
+					properties -> properties.mapColor(MapColor.METAL).strength(2.0F).sound(SoundType.METAL).noOcclusion()
+							.requiresCorrectToolForDrops());
+			added.add(items.registerSimpleBlockItem(cable));
+		}
 
 		List<DeferredBlock<ItemCableBlock>> itemCables = new ArrayList<>();
 		for (CableRules.Tier tier : CableRules.Tier.values()) {
@@ -122,6 +126,31 @@ final class NeoForgeMachines {
 			@Override
 			public boolean connects(Level level, BlockPos pos, Direction side) {
 				return level.getCapability(Capabilities.Energy.BLOCK, pos, side) != null;
+			}
+
+			@Override
+			public boolean supplies(Level level, BlockPos pos, Direction side) {
+				EnergyHandler handler = level.getCapability(Capabilities.Energy.BLOCK, pos, side);
+				if (handler == null) {
+					return false;
+				}
+				// Asks for one unit and gives it back, to see if it lets power out.
+				try (Transaction transaction = Transaction.openRoot()) {
+					return handler.extract(1, transaction) > 0;
+				}
+			}
+
+			@Override
+			public int extract(Level level, BlockPos pos, Direction side, int wanted) {
+				EnergyHandler handler = level.getCapability(Capabilities.Energy.BLOCK, pos, side);
+				if (handler == null) {
+					return 0;
+				}
+				try (Transaction transaction = Transaction.openRoot()) {
+					int given = handler.extract(wanted, transaction);
+					transaction.commit();
+					return given;
+				}
 			}
 
 			@Override

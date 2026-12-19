@@ -6,6 +6,8 @@
 		"easysort:organiser",
 		"easysort:item_cable_copper",
 		"easysort:item_cable_gold",
-		"easysort:item_cable_diamond"
+		"easysort:item_cable_diamond",
+		"easysort:cable_gold",
+		"easysort:cable_diamond"
 	]
 }

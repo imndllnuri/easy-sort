@@ -12,4 +12,14 @@ public interface ForeignPower {
 
 	/** @return how much it took */
 	int insert(Level level, BlockPos pos, Direction side, int offered);
+
+	/** Whether that block can give power out on that side (a generator or battery). */
+	default boolean supplies(Level level, BlockPos pos, Direction side) {
+		return false;
+	}
+
+	/** @return how much it gave */
+	default int extract(Level level, BlockPos pos, Direction side, int wanted) {
+		return 0;
+	}
 }

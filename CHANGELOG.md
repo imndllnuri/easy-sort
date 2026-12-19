@@ -21,6 +21,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - **Coal Generator** and **Power Cable**: burn anything a furnace burns (coal, logs, planks, ...) for RF. Works with
   other mods' machines; on Fabric through the Team Reborn Energy library, packed
   inside the mod.
+- **Gold and Diamond Power Cables**: they carry 800 and 3,200 RF per tick (copper:
+  200). Two new talents unlock them (Gold Power Cables, then Diamond Power Cables).
+  A cable line is as fast as its slowest cable. Recipe: 8 cables around a gold ingot
+  makes 8 gold cables; 8 gold cables around a diamond makes 8 diamond cables.
+- Power cables now carry power **from other mods' generators and batteries** to the
+  Organiser, also when they only touch it.
 - **Organiser** (new talent): link up to 16 chests and it moves equal items into the
   chest that has the most, for 100 RF a stack. Items can be marked to be left alone.
 - **Magic Chest** (new talent, Magic Tricks): sends what you put in it to nearby

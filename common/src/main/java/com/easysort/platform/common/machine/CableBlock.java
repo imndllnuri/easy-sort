@@ -1,6 +1,11 @@
 package com.easysort.platform.common.machine;
 
+import com.easysort.core.machine.PowerRules;
+import com.easysort.core.talent.Talent;
+import com.easysort.platform.common.TalentRules;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -28,8 +33,15 @@ public final class CableBlock extends PipeBlock {
 		}
 	}
 
+	private final PowerRules.Tier tier;
+
 	public CableBlock(Properties properties) {
+		this(properties, PowerRules.Tier.COPPER);
+	}
+
+	public CableBlock(Properties properties, PowerRules.Tier tier) {
 		super(6.0F, properties);
+		this.tier = tier;
 		BlockState state = stateDefinition.any();
 		for (Direction direction : Direction.values()) {
 			state = state.setValue(PROPERTY_BY_DIRECTION.get(direction), false).setValue(PLUGS.get(direction), false);
@@ -41,6 +53,24 @@ public final class CableBlock extends PipeBlock {
 	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
 		builder.add(NORTH, EAST, SOUTH, WEST, UP, DOWN);
 		PLUGS.values().forEach(builder::add);
+	}
+
+	public PowerRules.Tier tier() {
+		return tier;
+	}
+
+	/** How much power this cable lets through each tick. */
+	public int perTick() {
+		return tier.perTick();
+	}
+
+	/** The talent needed to place this cable, or null for copper. */
+	public Talent needed() {
+		return switch (tier) {
+			case COPPER -> null;
+			case GOLD -> Talent.GOLD_POWER_CABLES;
+			case DIAMOND -> Talent.DIAMOND_POWER_CABLES;
+		};
 	}
 
 	private static boolean connects(LevelReader level, BlockPos neighbour, Direction towards) {
@@ -57,6 +87,18 @@ public final class CableBlock extends PipeBlock {
 
 	@Override
 	public BlockState getStateForPlacement(BlockPlaceContext context) {
+		Talent needed = needed();
+		// Checked on the server, and on the player's game too, so there is no ghost block.
+		if (needed != null) {
+			if (context.getPlayer() instanceof ServerPlayer player && !TalentRules.allows(player, needed)) {
+				player.sendOverlayMessage(Component.translatable("easy-sort.cable.needs_power_talent",
+						Component.translatable(needed.translationKey())));
+				return null;
+			}
+			if (context.getLevel().isClientSide() && !com.easysort.platform.common.ClientTalents.has(needed)) {
+				return null;
+			}
+		}
 		BlockState state = defaultBlockState();
 		for (Direction direction : Direction.values()) {
 			state = arm(state, context.getLevel(), context.getClickedPos().relative(direction), direction);

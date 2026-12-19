@@ -1,0 +1,16 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"key": {
+		"C": "easysort:cable",
+		"M": "minecraft:gold_ingot"
+	},
+	"pattern": [
+		"CCC",
+		"CMC",
+		"CCC"
+	],
+	"result": {
+		"id": "easysort:cable_gold",
+		"count": 8
+	}
+}
