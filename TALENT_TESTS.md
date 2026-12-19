@@ -1,0 +1,199 @@
+# In-game tests: talents, desk, book, puzzles
+
+Do them in order. Tick each box. If something is wrong, write what you did and what you saw.
+
+**Setup:** a world with **Allow Commands: ON**. Type commands in the chat (`T` key).
+
+Start clean at any time:
+
+```
+/easysort talent revoke @s all
+/clear @s
+```
+
+## A. Locks and scrolls (Survival)
+
+| # | Do | You should see | OK? |
+|---|---|---|---|
+| A1 | `/gamemode survival`, open a chest | Sort and Settings work, the other buttons are grey | [ ] |
+| A2 | Point at a grey button | it says which talent you need | [ ] |
+| A3 | `/give @s easysort:scroll_favorites`, right-click it | "Learned", the scroll is used up | [ ] |
+| A4 | Put items in 4 slots (`/give @s dirt 64`, then split it), and star all 4 | the 4th is refused | [ ] |
+| A5 | `/give @s easysort:scroll_more_stars`, read it, star again | up to 9 | [ ] |
+
+## B. Scribing Desk (Survival)
+
+Supplies:
+
+```
+/gamemode survival
+/give @s easysort:scribing_desk
+/give @s copper_ingot 32
+/give @s paper 32
+/give @s gold_ingot 32
+/give @s lapis_lazuli 32
+/give @s diamond 8
+/experience add @s 60 levels
+```
+
+| # | Do | You should see | OK? |
+|---|---|---|---|
+| B1 | Place the desk, right-click it | the talent tree | [ ] |
+| B2 | Pick Quick Stack, Solve, then press Back | XP and materials unchanged | [ ] |
+| B3 | Solve it and win | 5 levels, 3 copper, 1 paper are taken; you get the scroll | [ ] |
+| B4 | Read the scroll, open the desk again | Quick Stack is green | [ ] |
+| B5 | Click it, **Stop using**, then **Use** | the chest button turns grey, then works again | [ ] |
+| B6 | Make and read Take All, then Restock | Restock is blue: "All slots are full" | [ ] |
+| B7 | Break the desk with an axe | you get the desk back | [ ] |
+
+## C. Puzzles
+
+The desk picks a random puzzle. To test one on purpose:
+
+```
+/easysort puzzle memory_pairs
+/easysort puzzle chest_packing
+/easysort puzzle stack_merge
+/easysort puzzle random
+```
+
+Switch to Creative: the desk then takes no XP or materials.
+
+```
+/gamemode creative
+```
+
+Pick a **gold** skill (a learned one has no Solve button). If you press **Other puzzle**,
+type the puzzle command again to get your chosen kind back.
+
+| # | Do | You should see | OK? |
+|---|---|---|---|
+| C1 | Memory Pairs: win | "You won!", scroll in inventory | [ ] |
+| C2 | Memory Pairs: miss until 0 | "You did not make it", **Try again** button | [ ] |
+| C3 | Chest Packing: choose a piece, press `R`, right-click, **Turn** | the piece turns each time | [ ] |
+| C4 | Chest Packing: point at the grid | white marks show where the piece goes | [ ] |
+| C5 | Chest Packing: click a placed piece | it comes back | [ ] |
+| C6 | Chest Packing: fill the grid | "You won!" | [ ] |
+| C7 | Stack Merge: arrow keys and arrow buttons | tiles slide and equal ones join | [ ] |
+| C8 | Stack Merge: reach the number | "You won!" | [ ] |
+
+Harder sizes: `/easysort talent grant @s favorites`, then try **Keep Full** (20 cards,
+5x5 grid, a 128 tile). Is it too easy or too hard? Tell me.
+
+Now back to Survival:
+
+```
+/gamemode survival
+/easysort puzzle random
+```
+
+| # | Do | You should see | OK? |
+|---|---|---|---|
+| C9 | Open a puzzle, Back, open again | the **same kind**, with a new layout | [ ] |
+| C10 | **Other puzzle (1 XP)** | a different kind, 1 level less | [ ] |
+| C11 | `/experience set @s 10 levels`, pick **Put All**, Solve | no Other puzzle button (the scroll costs all 10) | [ ] |
+
+| C12 | Lose a puzzle with enough XP | a **+4 tries (2 XP)** button (Stack Merge: +20) | [ ] |
+| C13 | Press it | 2 levels gone, same board, you can go on | [ ] |
+| C14 | Stack Merge: fill the board until nothing can move | no buy button, only Try again | [ ] |
+| C15 | Lose with only the XP the scroll costs | no buy button | [ ] |
+
+## D. Handbook
+
+| # | Do | You should see | OK? |
+|---|---|---|---|
+| D1 | Join a **new** world | one Sorter's Handbook in your inventory | [ ] |
+| D2 | Leave and join again | still only one | [ ] |
+| D3 | Right-click the book, search `keep full` | only the matching pages and talent | [ ] |
+| D4 | Press `?` in a puzzle | the page for that puzzle; `Esc` goes back | [ ] |
+| D5 | Craft 1 book + 1 paper | a new handbook | [ ] |
+| D6 | Right-click the book | the Minecraft book look, with a contents page and a search line | [ ] |
+| D7 | Click **Recipes** | the Recipes chapter, `Page 1 of ...`, with the desk recipe | [ ] |
+| D8 | Turn pages: page arrows, mouse wheel, Left and Right keys | all three turn the page | [ ] |
+| D9 | Press **Contents**, then **Done** | back to the list, then the book closes | [ ] |
+| D10 | Point at an item picture | its name shows | [ ] |
+
+## E. Server setting
+
+| # | Do | You should see | OK? |
+|---|---|---|---|
+| E1 | `/gamerule easysort:require_scrolls false` | every button works | [ ] |
+| E2 | `/gamerule easysort:require_scrolls true` | locks are back, learned skills stay | [ ] |
+
+## F. Machines
+
+Get everything fast (needs cheats; "all" also opens the chest upgrades):
+
+```
+/easysort talent grant @s all
+/give @s easysort:generator
+/give @s easysort:cable 16
+/give @s easysort:organiser
+/give @s easysort:magic_chest
+/give @s coal 16
+/give @s chest 8
+```
+
+Creative mode makes the magic chest full size and the desk free. Use
+`/gamemode survival` to test the real rules. The `revoke` and `grant` commands
+start with `/easysort talent`. A Magic chest never gets smaller.
+
+| # | Do | You should see | OK? |
+|---|---|---|---|
+| F1 | Generator, 3 cables, Organiser in a line. Put coal in the generator | the Organiser's power bar fills (the generator's own bar stays low while power is taken) | [ ] |
+| F2 | Organiser: **Add**, right-click 3 chests, then right-click the Organiser | "Linked chests: 3 / 16" | [ ] |
+| F3 | Put iron in all 3 chests, most in one | within a few seconds it is all in that one | [ ] |
+| F4 | Hold iron, click a "Leave alone" box, split iron again | iron stays split | [ ] |
+| F5 | **Working: OFF** | nothing moves | [ ] |
+| F6 | Break a linked chest | the linked number goes down | [ ] |
+| F7 | Place the Magic chest near a chest with dirt. Put dirt and a stick in it | dirt leaves, the stick stays | [ ] |
+| F8 | Same, with the other chest 40 blocks away | nothing moves | [ ] |
+| F9 | `revoke @s all`, then `grant @s magic_tricks`, stay in survival, place a **new** Magic chest | 27 slots | [ ] |
+| F10 | `/easysort talent grant @s chest_size`, wait a second, open. Then grant it again | 54 slots, then 108 in two pages. Sneak with **both** hands empty shows page 2 | [ ] |
+| F11 | Desk: pick learned **Organiser** or **Magic Tricks** | **Make the core** button, takes XP and materials | [ ] |
+| F12 | Break a generator or Magic chest with items in it | the items drop | [ ] |
+| F13 | Save, quit, open the world again | links, power and chest items are still there | [ ] |
+
+## G. Looks, outlines and the Scribe
+
+| # | Do | You should see | OK? |
+|---|---|---|---|
+| G1 | Break a cable, a generator and an organiser by hand (survival) | nothing drops | [ ] |
+| G2 | Break them with a pickaxe | they drop | [ ] |
+| G3 | Put coal in a generator that has a machine to feed | front glows, flames, smoke, crackle sound | [ ] |
+| G3b | Put a log, then planks, a stick, a blaze rod and a lava bucket in a generator (one at a time) | each is accepted; the flame bar matches its burn time; the lava bucket leaves an empty bucket; a dirt block is refused | [ ] |
+| G4 | Take the coal out and wait for the last piece to burn | goes dark and quiet | [ ] |
+| G5 | Open a magic chest, then close it | the lid opens and shuts, with sounds | [ ] |
+| G6 | Open a magic chest, press **Area: OFF**, close it | a purple box (its reach, 16 blocks at most) and one purple box per chest inside it, double chests too | [ ] |
+| G7 | Open an organiser with linked chests, press **Chests: OFF** | green boxes on the linked chests only | [ ] |
+| G8 | Open a generator, press **Links: OFF** | orange on cables, red on machines, **no** boxes on chests | [ ] |
+| G9 | Press each button again | the boxes go away | [ ] |
+| G10 | Turn one on, leave the world and join again | the boxes are still there | [ ] |
+
+| P1 | Place a cable next to a generator or organiser | a plug shows where it joins (place old cables again) | [ ] |
+| P2 | Turn on a magic chest's Area and look from high up | the ground hides the box below it; a square marks the chest's floor | [ ] |
+
+### Scribe villager
+
+1. Place a **new** Scribing Desk near a villager that has no job (not a green
+   "nitwit"). Or summon one:
+
+```
+/summon villager ~2 ~ ~
+/setblock ~3 ~ ~ easysort:scribing_desk
+```
+
+2. Wait up to 30 seconds. Its clothes change.
+
+To jump straight to the scroll trades:
+
+```
+/summon villager ~ ~ ~2 {VillagerData:{profession:"easysort:scribe",level:2,type:"minecraft:plains"},Xp:10}
+```
+
+| # | Do | You should see | OK? |
+|---|---|---|---|
+| G11 | A jobless villager near a desk | it becomes a **Scribe** | [ ] |
+| G12 | Trade with a new Scribe | two of: paper for emerald, emerald for paper, emerald for copper | [ ] |
+| G13 | Trade with a level 2 Scribe | the three scrolls, 8 emeralds each | [ ] |
+

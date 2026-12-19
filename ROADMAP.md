@@ -55,14 +55,18 @@ Generator and power cables, the Organiser and the Magic Chest.
 
 #### Test feedback, to fix
 
-- [ ] Generator **Links: ON** also marks the organiser's linked chests. It should
+- [x] Generator **Links: ON** also marked the organiser's linked chests. It should
       mark only the cables and the machines it powers, either touching its sides
       or joined by cable. The organiser's own **Chests** button shows its chests.
 
-### 2. Item cables (planned, not approved yet)
+### 2. Item cables (design agreed, not built yet)
 
-Each cable end is set to Pull or Push by right-clicking it. No power needed.
-Separate from power cables.
+See [ITEM_CABLES_PLAN.md](ITEM_CABLES_PLAN.md). Each cable end is set to Pull or Push
+by right-clicking it. No power needed. Separate from power cables.
+
+The cable, each mode and each extra are **talents**: Item Cables, Cable Pull, Cable
+Push, Cable Filter, Cable Priority, Cable Split, plus the upgrades Cable Tier, Cable
+Speed and Cable Stack. They use no active slot.
 
 | Cable | Items per move, once a second | Longest line | Unlock |
 |---|---|---|---|
@@ -70,8 +74,8 @@ Separate from power cables.
 | Gold | 16 | 48 cables | Cable Tier step 1 |
 | Diamond | 32 | 128 cables | Cable Tier step 2 |
 
-Desk upgrades: Cable Speed (2 steps), Stack (double items), Filter (5 boxes,
-allow or block), Priority (on Push ends) and Split (share equally).
+- [ ] Rework the Scribing Desk talent screen first (tabs, details panel, search). See
+      TALENTS_PLAN.md section 11.
 
 ### 3. Tiered power cables (RF) (proposal)
 
