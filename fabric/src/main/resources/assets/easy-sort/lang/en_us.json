@@ -153,7 +153,7 @@
 	"easy-sort.desk.about.restock": "Fills your part stacks from a container.",
 	"easy-sort.desk.about.exact_item": "A star means that one tool, not any like it.",
 	"easy-sort.desk.about.put_all": "Puts everything into a container.",
-	"easy-sort.desk.about.auto_sort": "Sorts a container when you close it.",
+	"easy-sort.desk.about.auto_sort": "Sorts a container when you close it. In the settings you can also let it sort your inventory every so often.",
 	"easy-sort.desk.about.keep_full": "Keeps a starred slot at your number.",
 	"easy-sort.desk.about.slot": "One more talent can be active.",
 	"easy-sort.desk.about.more_stars": "Lets you star more slots.",
@@ -332,5 +332,7 @@
 	"easy-sort.tip.generator_gold": "Burns fuel 4 times faster than the Coal Generator, so one coal still makes 32,000 RF.\nMakes 80 RF per tick, sends up to 800, stores 40,000 RF.\nFills a gold power cable.\nLearn Gold Power Cables to place it.",
 	"easy-sort.tip.generator_diamond": "Burns fuel 16 times faster than the Coal Generator, so one coal still makes 32,000 RF.\nMakes 320 RF per tick, sends up to 3,200, stores 60,000 RF.\nFills a diamond power cable.\nLearn Diamond Power Cables to place it.",
 	"easy-sort.book.machine.generator_gold": "A faster generator: 80 RF per tick, sends 800 RF per tick, stores 40,000 RF.\n- Fuel burns 4 times faster, so one coal still gives 32,000 RF in all.\n- Learn Gold Power Cables to place it.\n- Craft: 1 Coal Generator in the middle, 4 gold ingots in the corners, 4 redstone on the sides.",
-	"easy-sort.book.machine.generator_diamond": "The fastest generator: 320 RF per tick, sends 3,200 RF per tick, stores 60,000 RF.\n- Fuel burns 16 times faster, so one coal still gives 32,000 RF in all.\n- Learn Diamond Power Cables to place it.\n- Craft: 1 Gold Generator in the middle, 4 diamonds in the corners, 4 redstone blocks on the sides."
+	"easy-sort.book.machine.generator_diamond": "The fastest generator: 320 RF per tick, sends 3,200 RF per tick, stores 60,000 RF.\n- Fuel burns 16 times faster, so one coal still gives 32,000 RF in all.\n- Learn Diamond Power Cables to place it.\n- Craft: 1 Gold Generator in the middle, 4 diamonds in the corners, 4 redstone blocks on the sides.",
+	"easy-sort.config.auto_sort_timer": "Auto-sort inventory every: %s",
+	"easy-sort.config.auto_sort_timer.tooltip": "Sorts your inventory (not the hotbar) now and then, only while no window is open. Off by default."
 }

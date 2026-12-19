@@ -51,6 +51,7 @@ public final class ContainerAdapter {
 		SortResult result = SortEngine.sort(toSortableItems(container, slots, variants), config);
 
 		writeBack(container, slots, result.items(), variants);
+		BundleSorting.sortInside(container, slots, config);
 	}
 
 	/**

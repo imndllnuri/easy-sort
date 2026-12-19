@@ -291,3 +291,14 @@ Give yourself the scroll: `/easysort talent grant @s auto_compact` (or `all`).
 | K5 | Craft and place a Diamond Generator | stores 60,000 RF; one coal lasts about 5 seconds | [ ] |
 | K6 | Hold each generator, press Shift | numbers for RF per tick, output and storage | [ ] |
 | K7 | Open the handbook, Machines chapter | both generators have pages with recipes | [ ] |
+
+## L. Sorting extras
+
+| # | Do | You should see | OK? |
+|---|---|---|---|
+| L1 | Put a bundle with mixed items in your inventory and press Sort | the items inside the bundle are in order and merged | [ ] |
+| L2 | Sort a chest that holds a bundle | same for the bundle inside it | [ ] |
+| L3 | Settings (gear) with Auto-sort learned: press "Auto-sort inventory every" | cycles Off, 30 s, 60 s, 120 s, 300 s | [ ] |
+| L4 | Set 30 s, mess up your inventory, walk around for 30 s | the inventory sorts by itself; the hotbar does not change | [ ] |
+| L5 | Open any window (chest, inventory) | nothing sorts while it is open | [ ] |
+| L6 | Without the talent | the button is grey | [ ] |

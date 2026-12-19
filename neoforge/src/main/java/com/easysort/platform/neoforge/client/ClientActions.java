@@ -133,6 +133,25 @@ public final class ClientActions {
 		}
 	}
 
+	private static int sinceAutoSort;
+
+	/**
+	 * Sorts the inventory now and then when the player asked for it: only with no screen open, so
+	 * nothing moves under the player's hand, and never faster than the chosen time.
+	 */
+	public static void autoSortTick() {
+		Minecraft minecraft = Minecraft.getInstance();
+		int seconds = EasySortClientConfig.getAutoSortSeconds();
+		if (seconds <= 0 || minecraft.player == null || minecraft.gui.screen() != null || !ClientTalents.has(Talent.AUTO_SORT)) {
+			sinceAutoSort = 0;
+			return;
+		}
+		if (++sinceAutoSort >= seconds * 20) {
+			sinceAutoSort = 0;
+			perform(EasySortAction.SORT_INVENTORY, null, minecraft.player.inventoryMenu);
+		}
+	}
+
 	/** An item the player has more of than when the container was opened was taken by hand. */
 	private static void refillKeptSlots(AbstractContainerMenu menu, Map<String, Integer> countsAtOpen) {
 		if (!MenuContainers.canRefillFrom(menu) || countsAtOpen == null) {

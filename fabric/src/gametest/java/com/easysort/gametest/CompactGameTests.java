@@ -93,4 +93,20 @@ public class CompactGameTests {
 		helper.assertTrue(count(chest, Items.IRON_BLOCK) == 1, net.minecraft.network.chat.Component.literal("block fits in freed slot"));
 		helper.succeed();
 	}
+
+	@GameTest
+	public void sortingAlsoSortsInsideBundles(GameTestHelper helper) {
+		ItemStack bundle = new ItemStack(Items.BUNDLE);
+		bundle.set(net.minecraft.core.component.DataComponents.BUNDLE_CONTENTS, new net.minecraft.world.item.component.BundleContents(
+				List.of(new net.minecraft.world.item.ItemStackTemplate(Items.STICK, 1), new net.minecraft.world.item.ItemStackTemplate(Items.APPLE, 1),
+						new net.minecraft.world.item.ItemStackTemplate(Items.STICK, 2), new net.minecraft.world.item.ItemStackTemplate(Items.APPLE, 1))));
+		net.minecraft.world.SimpleContainer container = new net.minecraft.world.SimpleContainer(9);
+		container.setItem(0, bundle);
+		com.easysort.platform.common.ContainerAdapter.sort(container, com.easysort.core.config.SortConfig.withPrimary(com.easysort.core.sort.SortKey.DISPLAY_NAME));
+		List<ItemStack> inside = container.getItem(0).get(net.minecraft.core.component.DataComponents.BUNDLE_CONTENTS).itemCopies().toList();
+		helper.assertTrue(inside.size() == 2, net.minecraft.network.chat.Component.literal("merged to 2 stacks, got " + inside.size()));
+		helper.assertTrue(inside.get(0).is(Items.APPLE) && inside.get(0).getCount() == 2
+				&& inside.get(1).is(Items.STICK) && inside.get(1).getCount() == 3, net.minecraft.network.chat.Component.literal("apples first, then sticks: " + inside));
+		helper.succeed();
+	}
 }

@@ -117,7 +117,7 @@ Inventory help (junk filter = "never pick up", chest labels = text on the screen
       Talent Auto-compact (Packing, after Auto-sort). Empty list does nothing, so 4
       planks never turn into tables by surprise. Chosen: opened by sneak-click, not by a button.
 - [x] Better generators (gold and diamond, same talents as the cables)
-- [ ] Sorting extras (bundles, optional auto-sort on a timer)
+- [x] Sorting extras: sorting also orders the items inside bundles; Auto-sort can sort the inventory on a timer (settings, off by default; only with no window open).
 - [ ] Inventory help (find item, chest labels, junk filter)
 
 ### 5. Inventory help (ideas)

@@ -17,12 +17,14 @@ public final class EasySortConfigScreen extends Screen {
 	private final Screen parent;
 	private SortKey primarySortKey;
 	private boolean autoSortOnClose;
+	private int autoSortSeconds;
 
 	public EasySortConfigScreen(Screen parent) {
 		super(Component.translatable("easy-sort.config.title"));
 		this.parent = parent;
 		this.primarySortKey = EasySortClientConfig.getPrimarySortKey();
 		this.autoSortOnClose = EasySortClientConfig.isAutoSortOnClose();
+		this.autoSortSeconds = EasySortClientConfig.getAutoSortSeconds();
 	}
 
 	@Override
@@ -47,11 +49,24 @@ public final class EasySortConfigScreen extends Screen {
 					Component.translatable(Talent.AUTO_SORT.translationKey()))));
 		}
 
+		Button timer = this.addRenderableWidget(Button.builder(timerLabel(), button -> {
+					autoSortSeconds = nextTimer(autoSortSeconds);
+					button.setMessage(timerLabel());
+				})
+				.tooltip(Tooltip.create(Component.translatable("easy-sort.config.auto_sort_timer.tooltip")))
+				.bounds(this.width / 2 - 100, this.height / 2 + 14, 200, 20)
+				.build());
+		if (!ClientTalents.has(Talent.AUTO_SORT)) {
+			timer.active = false;
+			timer.setTooltip(Tooltip.create(Component.translatable("easy-sort.talent.locked",
+					Component.translatable(Talent.AUTO_SORT.translationKey()))));
+		}
+
 		this.addRenderableWidget(Button.builder(Component.translatable("gui.done"), button -> {
-					EasySortClientConfig.update(primarySortKey, autoSortOnClose);
+					EasySortClientConfig.update(primarySortKey, autoSortOnClose, autoSortSeconds);
 					this.onClose();
 				})
-				.bounds(this.width / 2 - 100, this.height / 2 + 20, 200, 20)
+				.bounds(this.width / 2 - 100, this.height / 2 + 44, 200, 20)
 				.build());
 	}
 
@@ -62,6 +77,22 @@ public final class EasySortConfigScreen extends Screen {
 
 	private Component sortByLabel() {
 		return Component.translatable("easy-sort.config.sort_by", Component.translatable(keyTranslationKey(primarySortKey)));
+	}
+
+	private static final int[] TIMER_CHOICES = {0, 30, 60, 120, 300};
+
+	private static int nextTimer(int seconds) {
+		for (int choice : TIMER_CHOICES) {
+			if (choice > seconds) {
+				return choice;
+			}
+		}
+		return 0;
+	}
+
+	private Component timerLabel() {
+		return Component.translatable("easy-sort.config.auto_sort_timer", autoSortSeconds == 0
+				? Component.translatable("options.off") : Component.literal(autoSortSeconds + " s"));
 	}
 
 	private Component autoSortLabel() {

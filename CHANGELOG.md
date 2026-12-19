@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- **Sorting extras**: sorting also puts the items inside bundles in order. With the Auto-sort
+  talent, settings can sort your inventory every 30 s to 5 min while no window is open (off by default).
 - **Gold and Diamond Generators**: they make 80 and 320 RF per tick and send 800 and 3,200,
   so they fill gold and diamond power cables. Fuel burns faster, so one coal still gives
   32,000 RF. Placing them needs the Gold / Diamond Power Cables talent.

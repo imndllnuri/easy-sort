@@ -67,6 +67,7 @@ public final class EasySortClient implements ClientModInitializer {
 		ClientPlayNetworking.registerGlobalReceiver(TalentsPayload.TYPE,
 				(payload, context) -> ClientTalents.set(new Limits(Talent.fromIds(payload.talents()), payload.stars(), payload.profiles())));
 		ClientTickEvents.END_CLIENT_TICK.register(client -> ClientFavorites.tick());
+		ClientTickEvents.END_CLIENT_TICK.register(client -> ClientActions.autoSortTick());
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> ClientTalents.reset());
 
 		for (EasySortAction action : EasySortAction.values()) {

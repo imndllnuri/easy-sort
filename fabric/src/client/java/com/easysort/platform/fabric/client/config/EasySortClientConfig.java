@@ -25,6 +25,8 @@ public final class EasySortClientConfig {
 
 	private static SortKey primarySortKey = SortKey.MOD_ID;
 	private static boolean autoSortOnClose = false;
+	/** Sort the inventory by itself this often while no screen is open; 0 = never. */
+	private static int autoSortSeconds = 0;
 
 	private EasySortClientConfig() {
 	}
@@ -37,9 +39,14 @@ public final class EasySortClientConfig {
 		return autoSortOnClose;
 	}
 
-	public static void update(SortKey newPrimarySortKey, boolean newAutoSortOnClose) {
+	public static int getAutoSortSeconds() {
+		return autoSortSeconds;
+	}
+
+	public static void update(SortKey newPrimarySortKey, boolean newAutoSortOnClose, int newAutoSortSeconds) {
 		primarySortKey = newPrimarySortKey;
 		autoSortOnClose = newAutoSortOnClose;
+		autoSortSeconds = newAutoSortSeconds;
 		save();
 	}
 
@@ -52,6 +59,7 @@ public final class EasySortClientConfig {
 			if (data != null && data.configVersion == CURRENT_VERSION) {
 				// Missing in files written before auto-sort existed, which reads as false.
 				autoSortOnClose = data.autoSortOnClose;
+				autoSortSeconds = Math.max(0, data.autoSortSeconds);
 				if (data.primarySortKey != null) {
 					primarySortKey = SortKey.valueOf(data.primarySortKey);
 				}
@@ -68,6 +76,7 @@ public final class EasySortClientConfig {
 			data.configVersion = CURRENT_VERSION;
 			data.primarySortKey = primarySortKey.name();
 			data.autoSortOnClose = autoSortOnClose;
+			data.autoSortSeconds = autoSortSeconds;
 			try (Writer writer = Files.newBufferedWriter(FILE)) {
 				GSON.toJson(data, writer);
 			}
@@ -80,5 +89,6 @@ public final class EasySortClientConfig {
 		int configVersion;
 		String primarySortKey;
 		boolean autoSortOnClose;
+		int autoSortSeconds;
 	}
 }
