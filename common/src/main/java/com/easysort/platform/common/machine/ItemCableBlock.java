@@ -77,7 +77,7 @@ public final class ItemCableBlock extends Block implements EntityBlock {
 			SIDES.put(direction, EnumProperty.create(direction.getSerializedName(), Side.class));
 		}
 		VoxelShape core = Block.box(5, 5, 5, 11, 11, 11);
-		VoxelShape pumpCore = Block.box(3, 3, 3, 13, 13, 13);
+		VoxelShape pumpCore = Block.box(2, 2, 2, 14, 14, 14);
 		for (int mask = 0; mask < SHAPES.length; mask++) {
 			VoxelShape shape = core;
 			VoxelShape pumpShape = pumpCore;

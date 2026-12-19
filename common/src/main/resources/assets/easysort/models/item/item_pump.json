@@ -3,19 +3,19 @@
 	"textures": {
 		"particle": "easysort:block/item_pump",
 		"cable": "easysort:block/item_pump",
-		"ring": "easysort:block/item_pump"
+		"ring": "easysort:block/item_pump_plate"
 	},
 	"elements": [
 		{
 			"from": [
-				3,
-				3,
-				3
+				4,
+				4,
+				4
 			],
 			"to": [
-				13,
-				13,
-				13
+				12,
+				12,
+				12
 			],
 			"faces": {
 				"north": {
@@ -42,10 +42,106 @@
 			"from": [
 				3,
 				3,
-				3
+				2
 			],
 			"to": [
 				13,
+				13,
+				4
+			],
+			"faces": {
+				"north": {
+					"texture": "#ring"
+				},
+				"south": {
+					"texture": "#ring"
+				},
+				"east": {
+					"texture": "#ring"
+				},
+				"west": {
+					"texture": "#ring"
+				},
+				"up": {
+					"texture": "#ring"
+				},
+				"down": {
+					"texture": "#ring"
+				}
+			}
+		},
+		{
+			"from": [
+				3,
+				3,
+				12
+			],
+			"to": [
+				13,
+				13,
+				14
+			],
+			"faces": {
+				"north": {
+					"texture": "#ring"
+				},
+				"south": {
+					"texture": "#ring"
+				},
+				"east": {
+					"texture": "#ring"
+				},
+				"west": {
+					"texture": "#ring"
+				},
+				"up": {
+					"texture": "#ring"
+				},
+				"down": {
+					"texture": "#ring"
+				}
+			}
+		},
+		{
+			"from": [
+				2,
+				3,
+				3
+			],
+			"to": [
+				4,
+				13,
+				13
+			],
+			"faces": {
+				"north": {
+					"texture": "#ring"
+				},
+				"south": {
+					"texture": "#ring"
+				},
+				"east": {
+					"texture": "#ring"
+				},
+				"west": {
+					"texture": "#ring"
+				},
+				"up": {
+					"texture": "#ring"
+				},
+				"down": {
+					"texture": "#ring"
+				}
+			}
+		},
+		{
+			"from": [
+				12,
+				3,
+				3
+			],
+			"to": [
+				14,
 				13,
 				13
 			],
@@ -73,12 +169,44 @@
 		{
 			"from": [
 				3,
-				3,
+				2,
 				3
 			],
 			"to": [
 				13,
+				4,
+				13
+			],
+			"faces": {
+				"north": {
+					"texture": "#ring"
+				},
+				"south": {
+					"texture": "#ring"
+				},
+				"east": {
+					"texture": "#ring"
+				},
+				"west": {
+					"texture": "#ring"
+				},
+				"up": {
+					"texture": "#ring"
+				},
+				"down": {
+					"texture": "#ring"
+				}
+			}
+		},
+		{
+			"from": [
+				3,
+				12,
+				3
+			],
+			"to": [
 				13,
+				14,
 				13
 			],
 			"faces": {

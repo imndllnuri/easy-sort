@@ -1,0 +1,38 @@
+{
+	"textures": {
+		"particle": "easysort:block/item_pump",
+		"cable": "easysort:block/item_pump",
+		"ring": "easysort:block/item_pump_plate"
+	},
+	"elements": [
+		{
+			"from": [
+				5,
+				5,
+				0
+			],
+			"to": [
+				11,
+				11,
+				4
+			],
+			"faces": {
+				"north": {
+					"texture": "#cable"
+				},
+				"east": {
+					"texture": "#cable"
+				},
+				"west": {
+					"texture": "#cable"
+				},
+				"up": {
+					"texture": "#cable"
+				},
+				"down": {
+					"texture": "#cable"
+				}
+			}
+		}
+	]
+}

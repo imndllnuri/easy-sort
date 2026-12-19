@@ -10,7 +10,7 @@
 				"north": "arm|pull|push"
 			},
 			"apply": {
-				"model": "easysort:block/item_cable_copper_arm"
+				"model": "easysort:block/item_pump_arm"
 			}
 		},
 		{
@@ -18,7 +18,7 @@
 				"east": "arm|pull|push"
 			},
 			"apply": {
-				"model": "easysort:block/item_cable_copper_arm",
+				"model": "easysort:block/item_pump_arm",
 				"y": 90
 			}
 		},
@@ -27,7 +27,7 @@
 				"south": "arm|pull|push"
 			},
 			"apply": {
-				"model": "easysort:block/item_cable_copper_arm",
+				"model": "easysort:block/item_pump_arm",
 				"y": 180
 			}
 		},
@@ -36,7 +36,7 @@
 				"west": "arm|pull|push"
 			},
 			"apply": {
-				"model": "easysort:block/item_cable_copper_arm",
+				"model": "easysort:block/item_pump_arm",
 				"y": 270
 			}
 		},
@@ -45,7 +45,7 @@
 				"up": "arm|pull|push"
 			},
 			"apply": {
-				"model": "easysort:block/item_cable_copper_arm",
+				"model": "easysort:block/item_pump_arm",
 				"x": 270
 			}
 		},
@@ -54,7 +54,7 @@
 				"down": "arm|pull|push"
 			},
 			"apply": {
-				"model": "easysort:block/item_cable_copper_arm",
+				"model": "easysort:block/item_pump_arm",
 				"x": 90
 			}
 		}
