@@ -149,6 +149,10 @@ public final class ClientActions {
 			sinceAutoSort = 0;
 			return;
 		}
+		// Nobody pressed anything, so a server without Easy Sort must not get this.
+		if (!ClientPlayNetworking.canSend(SortPlayerInventoryPayload.TYPE)) {
+			return;
+		}
 		if (++sinceAutoSort >= seconds * 20) {
 			sinceAutoSort = 0;
 			perform(EasySortAction.SORT_INVENTORY, null, minecraft.player.inventoryMenu);

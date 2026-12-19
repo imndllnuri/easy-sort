@@ -146,6 +146,9 @@ public final class ClientActions {
 			sinceAutoSort = 0;
 			return;
 		}
+		if (minecraft.getConnection() == null || !minecraft.getConnection().hasChannel(SortPlayerInventoryPayload.TYPE)) {
+			return;
+		}
 		if (++sinceAutoSort >= seconds * 20) {
 			sinceAutoSort = 0;
 			perform(EasySortAction.SORT_INVENTORY, null, minecraft.player.inventoryMenu);
