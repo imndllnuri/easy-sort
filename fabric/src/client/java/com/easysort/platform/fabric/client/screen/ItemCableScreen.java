@@ -64,12 +64,15 @@ public final class ItemCableScreen extends AbstractContainerScreen<ItemCableMenu
 			filter.setTooltip(Tooltip.create(Component.translatable("easy-sort.cable.locked", Component.translatable(Talent.CABLE_FILTER.translationKey()))));
 			menu.filterOpen = false;
 		}
-		only = button(Component.empty(), ItemCableMenu.ONLY, 8, 88, 100, Talent.CABLE_FILTER, null);
-		clear = button(Component.translatable("easy-sort.cable.clear"), ItemCableMenu.CLEAR, 110, 88, 58, Talent.CABLE_FILTER, null);
-		exact = button(Component.empty(), ItemCableMenu.EXACT, 8, 106, 160, Talent.CABLE_FILTER, "easy-sort.cable.tip.exact");
+		only = button(Component.empty(), ItemCableMenu.ONLY, 8, 86, 100, Talent.CABLE_FILTER, null);
+		clear = button(Component.translatable("easy-sort.cable.clear"), ItemCableMenu.CLEAR, 110, 86, 58, Talent.CABLE_FILTER, null);
+		exact = button(Component.empty(), ItemCableMenu.EXACT, 8, 102, 160, Talent.CABLE_FILTER, "easy-sort.cable.tip.exact");
 		down = button(Component.literal("-"), ItemCableMenu.PRIORITY_DOWN, 76, 88, 16, Talent.CABLE_PRIORITY, null);
 		up = button(Component.literal("+"), ItemCableMenu.PRIORITY_UP, 94, 88, 16, Talent.CABLE_PRIORITY, null);
 		split = button(Component.empty(), ItemCableMenu.SPLIT, 114, 88, 54, Talent.CABLE_SPLIT, null);
+		for (Button b : new Button[] {only, clear, exact}) {
+			b.setHeight(14);
+		}
 	}
 
 	private int listed() {

@@ -273,8 +273,8 @@ Give yourself the scroll: `/easysort talent grant @s auto_compact` (or `all`).
 | J2 | Without the talent, do the same | the chest opens as usual | [ ] |
 | J3 | Switch 3x3 on, hold iron ingots and click the first box | the box shows an ingot; the row below shows an iron block | [ ] |
 | J4 | Put 29 ingots in the chest and wait a second | 3 iron blocks and 2 ingots | [ ] |
-| J5 | Set Make at least to 2, then use 15 ingots | nothing happens | [ ] |
-| J6 | Set Keep at most to 64 with 60 blocks and 90 ingots | the chest ends with 64 blocks | [ ] |
+| J5 | Set Min to 2, then use 15 ingots | nothing happens | [ ] |
+| J6 | Set Max to 64 with 60 blocks and 90 ingots | the chest ends with 64 blocks | [ ] |
 | J7 | Leave the chest, come back later, add ingots | it still works | [ ] |
 | J8 | Break the chest, place a new one | the new chest does nothing | [ ] |
 | J9 | Try a double chest (click either half) | works for both halves | [ ] |

@@ -116,7 +116,7 @@ public final class HelpScreen extends Screen {
 		int found = ClientHelp.foundCount();
 		if (found >= 0) {
 			graphics.text(font, found == 0 ? Component.translatable("easy-sort.help.found_none")
-					: Component.translatable("easy-sort.help.found", found), left, top + 50, found == 0 ? 0xFFFF7777 : 0xFF77FF77, false);
+					: Component.translatable(found == 1 ? "easy-sort.help.found_one" : "easy-sort.help.found", found), left, top + 50, found == 0 ? 0xFFFF7777 : 0xFF77FF77, false);
 		}
 		graphics.text(font, Component.translatable("easy-sort.help.junk_title"), left, top + 64, 0xFFDDDDDD, false);
 		List<String> junk = ClientHelp.junk();

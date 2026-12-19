@@ -55,6 +55,8 @@ public final class HandbookScreen extends Screen {
 	private static final int SLOT = 18;
 	private static final int ENTRY = 10;
 	private static final int FIRST_ENTRY = 28;
+	/** The contents list shows this many chapters per page; the rest are on the next page. */
+	private static final int ENTRIES_PER_PAGE = 9;
 
 	private static final int INK = 0xFF000000;
 	private static final int HEADING_INK = 0xFF6B3A0E;
@@ -96,7 +98,11 @@ public final class HandbookScreen extends Screen {
 			search.setTextShadow(false);
 			search.setTextColor(INK);
 			search.setValue(query);
-			search.setResponder(value -> query = value);
+			search.setResponder(value -> {
+				query = value;
+				page = 0;
+				turn(0);
+			});
 			this.searchBox = this.addRenderableWidget(search);
 		} else {
 			this.addRenderableWidget(Button.builder(Component.translatable("easy-sort.book.contents"), button -> open(CONTENTS))
@@ -128,8 +134,9 @@ public final class HandbookScreen extends Screen {
 	}
 
 	private void turn(int steps) {
-		page = Math.clamp(page + steps, 0, Math.max(0, pages.size() - 1));
-		forward.visible = page < pages.size() - 1;
+		int count = chapter.equals(CONTENTS) ? Math.max(1, (found().size() + ENTRIES_PER_PAGE - 1) / ENTRIES_PER_PAGE) : pages.size();
+		page = Math.clamp(page + steps, 0, Math.max(0, count - 1));
+		forward.visible = page < count - 1;
 		back.visible = page > 0;
 	}
 
@@ -463,8 +470,8 @@ public final class HandbookScreen extends Screen {
 	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
 		if (chapter.equals(CONTENTS) && event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
 			List<String> found = found();
-			for (int i = 0; i < found.size(); i++) {
-				if (onEntry(event.x(), event.y(), i)) {
+			for (int i = page * ENTRIES_PER_PAGE; i < Math.min(found.size(), (page + 1) * ENTRIES_PER_PAGE); i++) {
+				if (onEntry(event.x(), event.y(), i - page * ENTRIES_PER_PAGE)) {
 					this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN, 1.0F));
 					open(found.get(i));
 					return true;
@@ -523,12 +530,18 @@ public final class HandbookScreen extends Screen {
 				at += LINE;
 			}
 		}
-		for (int i = 0; i < found.size(); i++) {
+		int first = page * ENTRIES_PER_PAGE;
+		for (int i = first; i < Math.min(found.size(), first + ENTRIES_PER_PAGE); i++) {
 			Component name = title(found.get(i));
-			if (onEntry(mouseX, mouseY, i)) {
+			if (onEntry(mouseX, mouseY, i - first)) {
 				name = name.copy().withStyle(ChatFormatting.UNDERLINE);
 			}
-			graphics.text(this.font, name, x, y + FIRST_ENTRY + i * ENTRY + 1, LINK_INK, false);
+			graphics.text(this.font, name, x, y + FIRST_ENTRY + (i - first) * ENTRY + 1, LINK_INK, false);
+		}
+		int total = Math.max(1, (found.size() + ENTRIES_PER_PAGE - 1) / ENTRIES_PER_PAGE);
+		if (total > 1) {
+			Component number = Component.translatable("book.pageIndicator", page + 1, total);
+			graphics.text(this.font, number, x + (TEXT_WIDTH - this.font.width(number)) / 2, top() + 160, INK, false);
 		}
 	}
 

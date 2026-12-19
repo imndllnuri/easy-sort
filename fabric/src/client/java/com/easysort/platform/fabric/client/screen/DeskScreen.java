@@ -36,10 +36,10 @@ public final class DeskScreen extends AbstractContainerScreen<DeskMenu> {
 	private static final int HEIGHT = 196;
 	// The tree view is bigger than the puzzles; it shrinks to fit a small screen.
 	private static final int TREE_W = 440;
-	private static final int TREE_H = 250;
+	private static final int TREE_H = 262;
 	private static final int NODE = 28;
 	private static final int CELL_W = 44;
-	private static final int CELL_H = 44;
+	private static final int CELL_H = 40;
 	private static final int PANEL_W = 130;
 	private static final int BODY_TOP = 60;
 	private static final String[] FILTERS = {"all", "can_learn", "learned", "locked"};
@@ -119,7 +119,8 @@ public final class DeskScreen extends AbstractContainerScreen<DeskMenu> {
 			badge(graphics, x + NODE - 6, y - 3, color);
 			if (scroll >= DeskMenu.TALENTS) {
 				Upgrade upgrade = Upgrade.values()[scroll - DeskMenu.TALENTS];
-				graphics.centeredText(font, menu.level(upgrade) + "/" + upgrade.steps(), x + NODE / 2, y + NODE + 2, 0xFF222222);
+				String steps = menu.level(upgrade) + "/" + upgrade.steps();
+				graphics.text(font, steps, x + NODE / 2 - font.width(steps) / 2, y + NODE + 2, 0xFF222222, false);
 			}
 			if (!matches(scroll)) {
 				graphics.fill(x, y, x + NODE, y + NODE, 0xAA8B8B8B);

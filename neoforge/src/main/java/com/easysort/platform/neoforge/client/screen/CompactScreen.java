@@ -24,7 +24,7 @@ public final class CompactScreen extends AbstractContainerScreen<CompactMenu> {
 
 	private Button button(Component label, int id, int x, int y, int width) {
 		Button button = addRenderableWidget(Button.builder(label, pressed -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, id))
-				.bounds(leftPos + x, topPos + y, width, 16).build());
+				.bounds(leftPos + x, topPos + y, width, 14).build());
 		if (!ClientTalents.has(Talent.AUTO_COMPACT)) {
 			button.active = false;
 			button.setTooltip(Tooltip.create(Component.translatable("easy-sort.cable.locked", Component.translatable(Talent.AUTO_COMPACT.translationKey()))));
@@ -43,10 +43,10 @@ public final class CompactScreen extends AbstractContainerScreen<CompactMenu> {
 		button(Component.literal("-"), CompactMenu.MIN_DOWN, 104, 94, 16);
 		button(Component.literal("+"), CompactMenu.MIN_UP, 122, 94, 16);
 		button(Component.literal("+10"), CompactMenu.MIN_UP_10, 140, 94, 28);
-		button(Component.literal("-10"), CompactMenu.MAX_DOWN_10, 80, 114, 22);
-		button(Component.literal("-"), CompactMenu.MAX_DOWN, 104, 114, 16);
-		button(Component.literal("+"), CompactMenu.MAX_UP, 122, 114, 16);
-		button(Component.literal("+10"), CompactMenu.MAX_UP_10, 140, 114, 28);
+		button(Component.literal("-10"), CompactMenu.MAX_DOWN_10, 80, 110, 22);
+		button(Component.literal("-"), CompactMenu.MAX_DOWN, 104, 110, 16);
+		button(Component.literal("+"), CompactMenu.MAX_UP, 122, 110, 16);
+		button(Component.literal("+10"), CompactMenu.MAX_UP_10, 140, 110, 28);
 	}
 
 	@Override
@@ -63,6 +63,6 @@ public final class CompactScreen extends AbstractContainerScreen<CompactMenu> {
 		graphics.text(font, Component.translatable("easy-sort.compact.min", menu.min() == 0 ? Component.translatable("easy-sort.compact.none") : Component.literal("" + menu.min())),
 				leftPos + 8, topPos + 98, 0xFF222222, false);
 		graphics.text(font, Component.translatable("easy-sort.compact.max", menu.max() == 0 ? Component.translatable("easy-sort.compact.none") : Component.literal("" + menu.max())),
-				leftPos + 8, topPos + 118, 0xFF222222, false);
+				leftPos + 8, topPos + 114, 0xFF222222, false);
 	}
 }
