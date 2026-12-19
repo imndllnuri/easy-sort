@@ -198,6 +198,7 @@ Start with `/easysort talent grant @s all` and a chest on each side of a cable l
 | I17 | Make a copper line 10 cables long | nothing moves (copper reaches 8) | [ ] |
 | I18 | `grant @s cable_pump`, craft a pump (2 copper item cables left and right, iron ingot in the middle, redstone above and below), put it in the line | the same line works | [ ] |
 | I19 | Place a pump next to a chest | no arm to the chest; right-click the pump shows a message | [ ] |
+| I21 | Cable from a chest into a block of another storage mod (drawers, barrels, backpacks, machines) and back | items move both ways; furnace-like machines keep their side rules | [ ] |
 | I20 | Open the Sorter's Handbook | chapters Item Cables and Power Cables; Recipes has every cable and the pump | [ ] |
 
 ### Power cables (tiers)

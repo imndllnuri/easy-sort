@@ -40,7 +40,9 @@ import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.energy.EnergyHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 import java.util.ArrayList;
@@ -130,6 +132,10 @@ final class NeoForgeMachines {
 				event.setCanceled(true);
 			}
 		});
+		MachineContent.foreignItems = (level, pos, face) -> {
+			ResourceHandler<ItemResource> handler = level.getCapability(Capabilities.Item.BLOCK, pos, face);
+			return handler == null ? null : new HandlerEnd(handler);
+		};
 		MachineContent.foreignPower = new ForeignPower() {
 			@Override
 			public boolean connects(Level level, BlockPos pos, Direction side) {

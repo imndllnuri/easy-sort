@@ -159,24 +159,21 @@ public final class ItemCableBlockEntity extends BlockEntity {
 
 	private void pull(ServerLevel server, Direction side) {
 		BlockPos sourcePos = worldPosition.relative(side);
-		Container source = ItemTransfer.open(server, sourcePos);
+		ItemEnd source = ItemTransfer.open(server, sourcePos, side.getOpposite());
 		if (source == null || ends.isEmpty()) {
 			return;
 		}
-		Direction face = side.getOpposite();
 		int budget = CableRules.itemsPerMove(((ItemCableBlock) getBlockState().getBlock()).tier(), levels.stack());
 		BlockPos home = ItemTransfer.same(server, sourcePos);
 		List<End> order = new ArrayList<>(ends);
 		order.sort(Comparator.comparingInt((End end) -> -priorityOf(server, end)).thenComparingInt(End::distance));
 
-		for (int slot : ItemTransfer.takeable(source, face)) {
-			ItemStack stack = source.getItem(slot);
-			if (stack.isEmpty() || !ItemTransfer.canTake(source, slot, stack, face) || !passes(side, stack)) {
+		for (ItemStack stack : source.stacks()) {
+			if (stack.isEmpty() || !passes(side, stack)) {
 				continue;
 			}
 			int count = Math.min(budget, stack.getCount());
-			List<Container> targets = new ArrayList<>();
-			List<Direction> faces = new ArrayList<>();
+			List<ItemEnd> targets = new ArrayList<>();
 			List<Integer> room = new ArrayList<>();
 			for (End end : order) {
 				if (ItemTransfer.same(server, end.target()).equals(home)) {
@@ -185,32 +182,45 @@ public final class ItemCableBlockEntity extends BlockEntity {
 				if (server.getBlockEntity(end.cable()) instanceof ItemCableBlockEntity there && !there.passes(end.side(), stack)) {
 					continue;
 				}
-				Container target = ItemTransfer.open(server, end.target());
+				ItemEnd target = ItemTransfer.open(server, end.target(), end.side().getOpposite());
 				if (target == null) {
 					continue;
 				}
-				int fits = ItemTransfer.room(target, end.side().getOpposite(), stack);
+				int fits = target.room(stack, count);
 				if (fits > 0) {
 					targets.add(target);
-					faces.add(end.side().getOpposite());
 					room.add(fits);
 				}
 			}
 			if (targets.isEmpty()) {
 				continue;
 			}
+			// Out of the source first, then in: if a storage gives less than it showed, nothing is made.
+			ItemStack like = stack.copyWithCount(1);
+			int taken = source.take(like, count);
+			if (taken <= 0) {
+				continue;
+			}
 			int[] capacities = room.stream().mapToInt(Integer::intValue).toArray();
-			int[] parts = split(side) ? CableRules.share(count, capacities) : CableRules.fillInOrder(count, capacities);
-			// The source loses exactly what the targets took, so nothing is lost or made.
-			ItemStack like = stack.copy();
+			int[] parts = split(side) ? CableRules.share(taken, capacities) : CableRules.fillInOrder(taken, capacities);
 			int inserted = 0;
 			for (int i = 0; i < targets.size(); i++) {
 				if (parts[i] > 0) {
-					inserted += ItemTransfer.insert(targets.get(i), faces.get(i), like, parts[i]);
+					inserted += targets.get(i).put(like, parts[i]);
+				}
+			}
+			// What no target took goes back; if even that does not fit, it lands in front of the cable end.
+			int leftover = taken - inserted;
+			if (leftover > 0) {
+				leftover -= source.put(like, leftover);
+				while (leftover > 0) {
+					int drop = Math.min(leftover, like.getMaxStackSize());
+					net.minecraft.world.Containers.dropItemStack(server, sourcePos.getX() + 0.5, sourcePos.getY() + 1.0,
+							sourcePos.getZ() + 0.5, like.copyWithCount(drop));
+					leftover -= drop;
 				}
 			}
 			if (inserted > 0) {
-				ItemTransfer.remove(source, slot, inserted);
 				return;
 			}
 		}

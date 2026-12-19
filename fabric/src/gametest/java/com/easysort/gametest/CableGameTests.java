@@ -400,4 +400,68 @@ public class CableGameTests {
 		helper.assertTrue(pump.getValue(ItemCableBlock.side(Direction.EAST)) == Side.ARM, Component.literal("a pump should join a cable: " + pump));
 		helper.succeed();
 	}
+
+	// Another mod's storage: every emerald block in the test world is a storage that is not a vanilla container.
+	private static final java.util.Map<BlockPos, net.minecraft.world.SimpleContainer> STORAGES = new java.util.HashMap<>();
+
+	static {
+		net.fabricmc.fabric.api.transfer.v1.item.ItemStorage.SIDED.registerForBlocks(
+				(level, pos, state, entity, face) -> net.fabricmc.fabric.api.transfer.v1.item.ContainerStorage.of(
+						STORAGES.computeIfAbsent(pos.immutable(), each -> new net.minecraft.world.SimpleContainer(9)), face),
+				Blocks.EMERALD_BLOCK);
+	}
+
+	private static net.minecraft.world.SimpleContainer storage(GameTestHelper helper, BlockPos pos) {
+		return STORAGES.computeIfAbsent(helper.absolutePos(pos).immutable(), each -> new net.minecraft.world.SimpleContainer(9));
+	}
+
+	private static int stored(net.minecraft.world.SimpleContainer container, Item item) {
+		int total = 0;
+		for (int slot = 0; slot < container.getContainerSize(); slot++) {
+			if (container.getItem(slot).is(item)) {
+				total += container.getItem(slot).getCount();
+			}
+		}
+		return total;
+	}
+
+	@GameTest(maxTicks = 120)
+	public void cablesFillAnotherModsStorage(GameTestHelper helper) {
+		helper.setBlock(new BlockPos(0, 1, 1), Blocks.BARREL);
+		helper.setBlock(new BlockPos(1, 1, 1), cable(Direction.WEST, Side.PULL, Direction.EAST, Side.PUSH));
+		helper.setBlock(new BlockPos(2, 1, 1), Blocks.EMERALD_BLOCK);
+		put(helper, new BlockPos(0, 1, 1), new ItemStack(Items.IRON_INGOT, 10));
+		net.minecraft.world.SimpleContainer target = storage(helper, new BlockPos(2, 1, 1));
+		helper.runAfterDelay(50, () -> {
+			int arrived = stored(target, Items.IRON_INGOT);
+			helper.assertTrue(arrived >= 4 && arrived % 4 == 0, Component.literal("iron should reach the other mod's storage, got " + arrived));
+			helper.assertTrue(arrived + count(helper, new BlockPos(0, 1, 1), Items.IRON_INGOT) == 10, Component.literal("items were lost or made"));
+			helper.succeed();
+		});
+	}
+
+	@GameTest(maxTicks = 120)
+	public void cablesEmptyAnotherModsStorage(GameTestHelper helper) {
+		net.minecraft.world.SimpleContainer source = storage(helper, new BlockPos(0, 1, 1));
+		source.clearContent();
+		source.setItem(0, new ItemStack(Items.IRON_INGOT, 10));
+		helper.setBlock(new BlockPos(0, 1, 1), Blocks.EMERALD_BLOCK);
+		helper.setBlock(new BlockPos(1, 1, 1), cable(Direction.WEST, Side.PULL, Direction.EAST, Side.PUSH));
+		helper.setBlock(new BlockPos(2, 1, 1), Blocks.BARREL);
+		helper.runAfterDelay(50, () -> {
+			int arrived = count(helper, new BlockPos(2, 1, 1), Items.IRON_INGOT);
+			helper.assertTrue(arrived >= 4 && arrived % 4 == 0, Component.literal("iron should come out of the other mod's storage, got " + arrived));
+			helper.assertTrue(arrived + stored(source, Items.IRON_INGOT) == 10, Component.literal("items were lost or made"));
+			helper.succeed();
+		});
+	}
+
+	@GameTest(maxTicks = 120)
+	public void anotherModsStorageJoinsACableWhenItIsPlaced(GameTestHelper helper) {
+		helper.setBlock(new BlockPos(1, 1, 1), MachineGameTests.block("item_cable_copper"));
+		helper.setBlock(new BlockPos(0, 1, 1), Blocks.EMERALD_BLOCK);
+		BlockState state = helper.getBlockState(new BlockPos(1, 1, 1));
+		helper.assertTrue(state.getValue(ItemCableBlock.side(Direction.WEST)) == Side.ARM, Component.literal("the storage should get an arm: " + state));
+		helper.succeed();
+	}
 }

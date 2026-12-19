@@ -77,9 +77,9 @@ Speed and Cable Stack. They use no active slot.
 - A **pump** (Cable Pump talent) starts a new count of cables, like a redstone repeater.
 - The end window has a Filter panel (9 boxes, exact match), priority and split.
 - [x] Rework the Scribing Desk talent screen (tabs, details panel, search).
-- [ ] Item cables work with vanilla containers only. Other mods' containers (Fabric Transfer
-      API, NeoForge item capability) are not supported yet.
-- [ ] Moving marks on the cable (items travelling) are not built.
+- [x] Item cables work with every block that holds items, also from other mods (vanilla
+      containers directly, the rest through Fabric's Transfer API or NeoForge's item capability).
+- Moving marks on the cable: not wanted for now.
 
 ### 3. Tiered power cables (RF)
 

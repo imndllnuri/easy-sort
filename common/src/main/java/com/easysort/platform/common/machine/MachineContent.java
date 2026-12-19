@@ -55,6 +55,9 @@ public final class MachineContent {
 		}
 	};
 
+	/** Replaced by each loader: other mods' item storage. */
+	public static ForeignItems foreignItems = (level, pos, face) -> null;
+
 	/** The registered name of a power cable block. Copper keeps the first name, "cable", for old worlds. */
 	public static String powerCable(com.easysort.core.machine.PowerRules.Tier tier) {
 		return tier == com.easysort.core.machine.PowerRules.Tier.COPPER ? CABLE : CABLE + "_" + tier.id();

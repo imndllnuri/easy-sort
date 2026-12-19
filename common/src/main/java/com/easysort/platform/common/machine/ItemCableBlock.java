@@ -161,7 +161,7 @@ public final class ItemCableBlock extends Block implements EntityBlock {
 			return Side.ARM;
 		}
 		// A pump only joins cables: it has no Pull or Push, so it never touches a chest.
-		if (!pump && ItemTransfer.holdsItems(level, next)) {
+		if (!pump && ItemTransfer.holdsItems(level, next, direction.getOpposite())) {
 			return current == Side.PULL || current == Side.PUSH ? current : Side.ARM;
 		}
 		return Side.NONE;

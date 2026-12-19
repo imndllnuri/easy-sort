@@ -41,6 +41,9 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
+import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
+import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
+import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
 import team.reborn.energy.api.EnergyStorage;
 
 import java.util.ArrayList;
@@ -117,6 +120,10 @@ final class FabricMachines {
 
 		EnergyStorage.SIDED.registerForBlockEntity((entity, side) -> new BufferStorage(entity, entity.power(), false),
 				MachineContent.generatorType);
+		MachineContent.foreignItems = (level, pos, face) -> {
+			Storage<ItemVariant> storage = ItemStorage.SIDED.find(level, pos, face);
+			return storage == null ? null : new StorageEnd(storage);
+		};
 		MachineContent.foreignPower = new ForeignPower() {
 			@Override
 			public boolean connects(Level level, BlockPos pos, Direction side) {

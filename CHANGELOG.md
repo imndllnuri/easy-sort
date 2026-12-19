@@ -21,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - **Coal Generator** and **Power Cable**: burn anything a furnace burns (coal, logs, planks, ...) for RF. Works with
   other mods' machines; on Fabric through the Team Reborn Energy library, packed
   inside the mod.
+- Item cables work with any block that holds items, also from other mods (Fabric Transfer API, NeoForge item capability).
 - **Item Pump** (new talent Cable Pump): a block that starts a new count of cables in an item
   cable line, like a redstone repeater. No power, no settings.
 - Item cables differ more: copper moves 4 items a second up to 8 cables, gold 16 items twice a
