@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.8.0-beta.1] - 2026-12-19
+
+Beta test build. Meant for testing with other mods. Please report problems on GitHub.
+
 ### Good to know
 
 - Buttons for talents you have not learned are grey until you learn them at the Scribing
