@@ -262,3 +262,20 @@ Open the desk in survival, then try the same in creative. Do it on both loaders.
 | H12 | Window size 854x480 (or GUI scale 4) | the window shrinks to fit, nothing is outside it | [ ] |
 | H13 | Click the `?` button | the handbook opens at the desk page | [ ] |
 | H14 | Make a core (Organiser) | the **Make the core** button works as before | [ ] |
+
+## J. Auto-compact
+
+Give yourself the scroll: `/easysort talent grant @s auto_compact` (or `all`).
+
+| # | Do | You should see | OK? |
+|---|---|---|---|
+| J1 | Sneak + right-click a chest with an empty hand | the Auto-compact window opens, not the chest | [ ] |
+| J2 | Without the talent, do the same | the chest opens as usual | [ ] |
+| J3 | Switch 3x3 on, hold iron ingots and click the first box | the box shows an ingot; the row below shows an iron block | [ ] |
+| J4 | Put 29 ingots in the chest and wait a second | 3 iron blocks and 2 ingots | [ ] |
+| J5 | Set Make at least to 2, then use 15 ingots | nothing happens | [ ] |
+| J6 | Set Keep at most to 64 with 60 blocks and 90 ingots | the chest ends with 64 blocks | [ ] |
+| J7 | Leave the chest, come back later, add ingots | it still works | [ ] |
+| J8 | Break the chest, place a new one | the new chest does nothing | [ ] |
+| J9 | Try a double chest (click either half) | works for both halves | [ ] |
+| J10 | Open the desk Inventory tab | Auto-compact sits under Auto-sort | [ ] |

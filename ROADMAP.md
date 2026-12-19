@@ -107,11 +107,18 @@ Built, waiting for in-game testing.
 - [ ] Other mods' machines get power from our generator only; other mods' generators
       do not push into our cables (our Organiser pulls instead).
 
-### 4. Auto-compact talent (proposal)
+### 4. Auto-compact talent
 
-A container turns loose items into blocks by itself. Set per container: 2x2 and
-3x3 switches, ghost filter slots, and a minimum and maximum number of compacted
-items.
+Chosen features, built one at a time: Auto-compact, Better generators, Sorting extras,
+Inventory help (junk filter = "never pick up", chest labels = text on the screen).
+
+- [x] Auto-compact: sneak + empty hand on a chest opens its window (2x2 and 3x3
+      switches, 9 picture boxes with a "becomes" row, make-at-least and keep-at-most).
+      Talent Auto-compact (Packing, after Auto-sort). Empty list does nothing, so 4
+      planks never turn into tables by surprise. Chosen: opened by sneak-click, not by a button.
+- [ ] Better generators
+- [ ] Sorting extras (bundles, optional auto-sort on a timer)
+- [ ] Inventory help (find item, chest labels, junk filter)
 
 ### 5. Inventory help (ideas)
 

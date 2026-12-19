@@ -6,6 +6,8 @@ import com.easysort.platform.common.machine.CableBlock;
 import com.easysort.platform.common.machine.ItemCableBlock;
 import com.easysort.platform.common.machine.ItemCableBlockEntity;
 import com.easysort.platform.common.machine.ItemCableMenu;
+import com.easysort.platform.common.machine.CompactMenu;
+import com.easysort.platform.common.machine.Compacting;
 import com.easysort.platform.common.machine.ForeignPower;
 import com.easysort.platform.common.machine.GeneratorBlock;
 import com.easysort.platform.common.machine.GeneratorBlockEntity;
@@ -112,6 +114,13 @@ final class NeoForgeMachines {
 				() -> MachineContent.generatorMenu = new MenuType<>(GeneratorMenu::new, FeatureFlags.VANILLA_SET));
 		menus.register("item_cable",
 				() -> MachineContent.itemCableMenu = new MenuType<>(ItemCableMenu::new, FeatureFlags.VANILLA_SET));
+		menus.register("compact",
+				() -> MachineContent.compactMenu = new MenuType<>(CompactMenu::new, FeatureFlags.VANILLA_SET));
+		NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.tick.LevelTickEvent.Post event) -> {
+			if (event.getLevel() instanceof net.minecraft.server.level.ServerLevel level) {
+				Compacting.tick(level);
+			}
+		});
 		menus.register(MachineContent.ORGANISER,
 				() -> MachineContent.organiserMenu = new MenuType<>(OrganiserMenu::new, FeatureFlags.VANILLA_SET));
 		menus.register(MachineContent.MAGIC_CHEST + "_small", () -> MachineContent.magicChestSmallMenu =
@@ -127,7 +136,7 @@ final class NeoForgeMachines {
 		// Low priority, so a claim or protection mod can refuse the click first.
 		NeoForge.EVENT_BUS.addListener(EventPriority.LOW, (PlayerInteractEvent.RightClickBlock event) -> {
 			if (!event.getUseBlock().isFalse() && event.getEntity() instanceof ServerPlayer user && event.getHand() == InteractionHand.MAIN_HAND
-					&& Linking.onUseBlock(user, event.getPos())) {
+					&& (Linking.onUseBlock(user, event.getPos()) || Compacting.onUseBlock(user, event.getHand(), event.getPos()))) {
 				event.setCancellationResult(InteractionResult.SUCCESS);
 				event.setCanceled(true);
 			}

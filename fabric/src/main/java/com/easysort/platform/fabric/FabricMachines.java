@@ -6,6 +6,8 @@ import com.easysort.platform.common.machine.CableBlock;
 import com.easysort.platform.common.machine.ItemCableBlock;
 import com.easysort.platform.common.machine.ItemCableBlockEntity;
 import com.easysort.platform.common.machine.ItemCableMenu;
+import com.easysort.platform.common.machine.CompactMenu;
+import com.easysort.platform.common.machine.Compacting;
 import com.easysort.platform.common.machine.ForeignPower;
 import com.easysort.platform.common.machine.GeneratorBlock;
 import com.easysort.platform.common.machine.GeneratorBlockEntity;
@@ -83,6 +85,10 @@ final class FabricMachines {
 
 		MachineContent.itemCableMenu = Registry.register(BuiltInRegistries.MENU, id("item_cable"),
 				new MenuType<>(ItemCableMenu::new, FeatureFlags.VANILLA_SET));
+		MachineContent.compactMenu = Registry.register(BuiltInRegistries.MENU, id("compact"),
+				new MenuType<>(CompactMenu::new, FeatureFlags.VANILLA_SET));
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(
+				server -> server.getAllLevels().forEach(Compacting::tick));
 
 		Block organiser = block(MachineContent.ORGANISER, OrganiserBlock::new,
 				properties -> properties.mapColor(MapColor.METAL).strength(3.5F).sound(SoundType.METAL).requiresCorrectToolForDrops(), items);
@@ -100,7 +106,8 @@ final class FabricMachines {
 		Identifier linking = id("linking");
 		UseBlockCallback.EVENT.addPhaseOrdering(Event.DEFAULT_PHASE, linking);
 		UseBlockCallback.EVENT.register(linking, (player, level, hand, hit) -> player instanceof ServerPlayer user
-				&& hand == InteractionHand.MAIN_HAND && Linking.onUseBlock(user, hit.getBlockPos())
+				&& (hand == InteractionHand.MAIN_HAND && Linking.onUseBlock(user, hit.getBlockPos())
+						|| Compacting.onUseBlock(user, hand, hit.getBlockPos()))
 						? InteractionResult.SUCCESS : InteractionResult.PASS);
 
 		Block magicChest = block(MachineContent.MAGIC_CHEST, MagicChestBlock::new,

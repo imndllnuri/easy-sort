@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- **Auto-compact talent**: a chest, barrel or shulker box turns loose items into blocks
+  by itself (9 ingots to a block with 3x3, 4 items with 2x2). Sneak and right-click it
+  with an empty hand to set the items, a minimum and a maximum. New handbook chapter.
 - **Scribing Desk** (step 3): craft it (ink sac, paper, 4 planks). It shows the
   talent tree, switches talents on and off, and makes scrolls: win Memory Pairs to
   pay XP and materials and get the scroll.

@@ -12,7 +12,8 @@
 			"com.easysort.gametest.MenuContainersGameTests",
 			"com.easysort.gametest.MachineGameTests",
 			"com.easysort.gametest.CableGameTests",
-			"com.easysort.gametest.PowerGameTests"
+			"com.easysort.gametest.PowerGameTests",
+			"com.easysort.gametest.CompactGameTests"
 		]
 	}
 }

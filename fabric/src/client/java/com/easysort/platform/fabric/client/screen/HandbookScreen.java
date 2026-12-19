@@ -42,7 +42,7 @@ public final class HandbookScreen extends Screen {
 	public static final String BASICS = "basics";
 	public static final String RECIPES = "recipes";
 	public static final String DESK = "desk";
-	private static final List<String> CHAPTERS = List.of(BASICS, RECIPES, "machines", "item_cables", "power", "keys", "talents", "slots", DESK,
+	private static final List<String> CHAPTERS = List.of(BASICS, RECIPES, "machines", "item_cables", "power", "auto_compact", "keys", "talents", "slots", DESK,
 			"memory_pairs", "chest_packing", "stack_merge");
 
 	// Where the game's book screen puts things on its texture.

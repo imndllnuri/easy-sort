@@ -77,7 +77,7 @@ class DeskLayoutTest {
 	@Test
 	void sizeIsTheLargestColumnAndRowPlusOne() {
 		assertEquals(5, DeskLayout.columns(DeskLayout.Tab.INVENTORY));
-		assertEquals(3, DeskLayout.rows(DeskLayout.Tab.INVENTORY));
+		assertEquals(4, DeskLayout.rows(DeskLayout.Tab.INVENTORY));
 		assertEquals(5, DeskLayout.columns(DeskLayout.Tab.MACHINES));
 		assertEquals(2, DeskLayout.rows(DeskLayout.Tab.MACHINES));
 		assertEquals(6, DeskLayout.columns(DeskLayout.Tab.CABLES));

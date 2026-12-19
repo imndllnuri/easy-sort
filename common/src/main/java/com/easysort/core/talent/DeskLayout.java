@@ -44,6 +44,7 @@ public final class DeskLayout {
 		TALENTS.put(Talent.QUICK_STACK, new Place(Tab.INVENTORY, "packing", 0, 0));
 		TALENTS.put(Talent.RESTOCK, new Place(Tab.INVENTORY, "packing", 0, 1));
 		TALENTS.put(Talent.AUTO_SORT, new Place(Tab.INVENTORY, "packing", 0, 2));
+		TALENTS.put(Talent.AUTO_COMPACT, new Place(Tab.INVENTORY, "packing", 0, 3));
 		TALENTS.put(Talent.FAVORITES, new Place(Tab.INVENTORY, "keeping", 1, 0));
 		TALENTS.put(Talent.EXACT_ITEM, new Place(Tab.INVENTORY, "keeping", 1, 1));
 		TALENTS.put(Talent.KEEP_FULL, new Place(Tab.INVENTORY, "keeping", 2, 1));

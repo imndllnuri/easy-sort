@@ -27,7 +27,8 @@ public enum Talent {
 	CABLE_SPLIT("cable_split", CABLE_PULL, 3, 15),
 	GOLD_POWER_CABLES("gold_power_cables", null, 2, 15),
 	DIAMOND_POWER_CABLES("diamond_power_cables", GOLD_POWER_CABLES, 3, 25),
-	CABLE_PUMP("cable_pump", ITEM_CABLES, 2, 15);
+	CABLE_PUMP("cable_pump", ITEM_CABLES, 2, 15),
+	AUTO_COMPACT("auto_compact", AUTO_SORT, 4, 20);
 
 	private final String id;
 	private final Talent parent;

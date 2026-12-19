@@ -309,5 +309,22 @@
 	"easy-sort.cable.status.push_ok": "A Pull end reaches this end.",
 	"easy-sort.cable.status.push_far": "No Pull end reaches this end: add a pump.",
 	"easy-sort.cable.status.push_none": "No Pull end joined yet.",
-	"easy-sort.cable.status.pump_needed": "This line is too long: add a pump."
+	"easy-sort.cable.status.pump_needed": "This line is too long: add a pump.",
+	"item.easysort.scroll_auto_compact": "Scroll of Auto-compact",
+	"easy-sort.talent.auto_compact": "Auto-compact",
+	"easy-sort.desk.about.auto_compact": "A chest can turn loose items into blocks by itself, like 9 iron ingots into 1 iron block. Sneak and click a chest with an empty hand to set it up.",
+	"easy-sort.compact.title": "Auto-compact",
+	"easy-sort.compact.small_on": "2x2: On",
+	"easy-sort.compact.small_off": "2x2: Off",
+	"easy-sort.compact.big_on": "3x3: On",
+	"easy-sort.compact.big_off": "3x3: Off",
+	"easy-sort.compact.tip.small": "Crafts 4 equal items into 1 (a 2x2 recipe).",
+	"easy-sort.compact.tip.big": "Crafts 9 equal items into 1 (a 3x3 recipe, like ingots to a block). Tried first.",
+	"easy-sort.compact.items": "Compact these (click with an item):",
+	"easy-sort.compact.becomes": "Each one becomes:",
+	"easy-sort.compact.min": "Make at least: %s",
+	"easy-sort.compact.max": "Keep at most: %s",
+	"easy-sort.compact.none": "no limit",
+	"easy-sort.book.auto_compact.title": "Auto-compact",
+	"easy-sort.book.auto_compact.text": "A chest can turn loose items into blocks by itself. 9 iron ingots become 1 iron block, and nobody has to craft.\n\n# Set up a chest\n- Learn the Auto-compact talent and make it active.\n- Sneak (hold Shift) and right-click a chest, barrel or shulker box with an empty hand.\n- Click the 3x3 switch for 9-item recipes (ingots to a block). Click 2x2 for 4-item recipes.\n- Hold an item and click a box in the top row. The box below shows what it becomes.\n- The chest keeps working after you walk away. It checks once a second.\n\n# Limits\n- Make at least: nothing is made until it is at least this many blocks.\n- Keep at most: the chest never holds more of the block than this.\n- 29 ingots with at least 2: you get 3 blocks and 2 ingots stay.\n\n# Good to know\n- Only items in the top row are compacted. An empty row does nothing.\n- Careful: 4 planks make a crafting table. Choose items on purpose.\n- Items with names, enchants or other data are left alone.\n- Recipes that leave something behind (like honey bottles) are skipped.\n- Works with double chests too. Locked chests and chests with unopened loot are skipped."
 }

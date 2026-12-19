@@ -1,5 +1,6 @@
 package com.easysort.platform.fabric.client;
 
+import com.easysort.platform.fabric.client.screen.CompactScreen;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
 import com.easysort.platform.fabric.client.screen.MagicChestScreen;
@@ -54,6 +55,7 @@ public final class EasySortClient implements ClientModInitializer {
 		MenuScreens.register(MachineContent.generatorMenu, GeneratorScreen::new);
 		MenuScreens.register(MachineContent.organiserMenu, OrganiserScreen::new);
 		MenuScreens.register(MachineContent.itemCableMenu, ItemCableScreen::new);
+		MenuScreens.register(MachineContent.compactMenu, CompactScreen::new);
 		MenuScreens.register(MachineContent.magicChestSmallMenu, MagicChestScreen::new);
 		MenuScreens.register(MachineContent.magicChestMenu, MagicChestScreen::new);
 		BlockEntityRenderers.register(MachineContent.magicChestType, MagicChestRenderer::new);

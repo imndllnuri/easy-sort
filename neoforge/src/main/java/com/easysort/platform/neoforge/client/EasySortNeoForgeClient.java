@@ -1,5 +1,6 @@
 package com.easysort.platform.neoforge.client;
 
+import com.easysort.platform.neoforge.client.screen.CompactScreen;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.minecraft.client.Minecraft;
 import com.easysort.platform.neoforge.client.screen.MagicChestScreen;
@@ -58,6 +59,7 @@ public final class EasySortNeoForgeClient {
 			event.register(MachineContent.generatorMenu, GeneratorScreen::new);
 			event.register(MachineContent.organiserMenu, OrganiserScreen::new);
 			event.register(MachineContent.itemCableMenu, ItemCableScreen::new);
+			event.register(MachineContent.compactMenu, CompactScreen::new);
 			event.register(MachineContent.magicChestSmallMenu, MagicChestScreen::new);
 			event.register(MachineContent.magicChestMenu, MagicChestScreen::new);
 		});

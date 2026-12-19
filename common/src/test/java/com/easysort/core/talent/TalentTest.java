@@ -16,7 +16,7 @@ class TalentTest {
 	void savedIdsNeverChange() {
 		assertEquals(List.of("quick_stack", "favorites", "take_all", "restock", "exact_item", "put_all",
 				"auto_sort", "keep_full", "organiser", "magic_tricks", "item_cables", "cable_pull", "cable_push", "cable_filter",
-				"cable_priority", "cable_split", "gold_power_cables", "diamond_power_cables", "cable_pump"), Arrays.stream(Talent.values()).map(Talent::id).toList());
+				"cable_priority", "cable_split", "gold_power_cables", "diamond_power_cables", "cable_pump", "auto_compact"), Arrays.stream(Talent.values()).map(Talent::id).toList());
 		assertEquals(List.of("slot", "more_stars", "more_profiles", "chest_size", "chest_reach", "cable_tier", "cable_speed",
 				"cable_stack"), Arrays.stream(Upgrade.values()).map(Upgrade::id).toList());
 	}
@@ -31,7 +31,7 @@ class TalentTest {
 	@Test
 	void treeHasParentsAndChildren() {
 		assertEquals(EnumSet.of(Talent.FAVORITES, Talent.EXACT_ITEM), Talent.EXACT_ITEM.withParents());
-		assertEquals(EnumSet.of(Talent.QUICK_STACK, Talent.RESTOCK, Talent.AUTO_SORT), Talent.QUICK_STACK.withChildren());
+		assertEquals(EnumSet.of(Talent.QUICK_STACK, Talent.RESTOCK, Talent.AUTO_SORT, Talent.AUTO_COMPACT), Talent.QUICK_STACK.withChildren());
 	}
 
 	@Test
