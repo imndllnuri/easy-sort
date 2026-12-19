@@ -42,7 +42,7 @@ public final class HandbookScreen extends Screen {
 	public static final String BASICS = "basics";
 	public static final String RECIPES = "recipes";
 	public static final String DESK = "desk";
-	private static final List<String> CHAPTERS = List.of(BASICS, RECIPES, "machines", "keys", "talents", "slots", DESK,
+	private static final List<String> CHAPTERS = List.of(BASICS, RECIPES, "machines", "item_cables", "power", "keys", "talents", "slots", DESK,
 			"memory_pairs", "chest_packing", "stack_merge");
 
 	// Where the game's book screen puts things on its texture.
@@ -286,8 +286,8 @@ public final class HandbookScreen extends Screen {
 
 	/** Each machine with what it does, how to craft it and, if it has one, the price of its core. */
 	private void machines(List<Section> result) {
-		for (String name : List.of("generator", "cable", "organiser", "magic_chest")) {
-			ItemStack made = stack("easysort:" + name, name.equals("cable") ? 6 : 1);
+		for (String name : MACHINES) {
+			ItemStack made = stack("easysort:" + name, made(name));
 			String text = Component.translatable("easy-sort.book.machine." + name).getString();
 			List<Block> body = new ArrayList<>();
 			body.add(new PageBreak());
@@ -295,9 +295,18 @@ public final class HandbookScreen extends Screen {
 			body.add(new Grid(machineGrid(name), made));
 			body.add(new Gap(4));
 			body.addAll(written(text));
-			Talent talent = name.equals("organiser") ? Talent.ORGANISER : name.equals("magic_chest") ? Talent.MAGIC_TRICKS : null;
-			if (talent != null) {
-				CoreCost core = CoreCost.of(talent);
+			Talent talent = switch (name) {
+				case "organiser" -> Talent.ORGANISER;
+				case "magic_chest" -> Talent.MAGIC_TRICKS;
+				case "item_cable_copper" -> Talent.ITEM_CABLES;
+				default -> null;
+			};
+			CoreCost core = talent != null ? CoreCost.of(talent) : switch (name) {
+				case "item_cable_gold" -> CoreCost.of(Upgrade.CABLE_TIER, 1);
+				case "item_cable_diamond" -> CoreCost.of(Upgrade.CABLE_TIER, 2);
+				default -> null;
+			};
+			if (core != null) {
 				// A heading, so that the price does not land on the next page.
 				body.add(heading(null, Component.translatable("easy-sort.book.core",
 						Component.translatable("item.easysort." + core.itemName()))));
@@ -316,9 +325,9 @@ public final class HandbookScreen extends Screen {
 				List.of(stack("minecraft:ink_sac", 1), paper, none, planks, planks, none, planks, planks, none)));
 		result.add(craft(null, stack("easysort:handbook", 1),
 				List.of(stack("minecraft:book", 1), paper, none, none, none, none, none, none, none)));
-		for (ItemStack made : List.of(stack("easysort:generator", 1), stack("easysort:cable", 6), stack("easysort:organiser", 1),
-				stack("easysort:magic_chest", 1))) {
-			result.add(craft(null, made, machineGrid(BuiltInRegistries.ITEM.getKey(made.getItem()).getPath())));
+		for (String name : MACHINES) {
+			ItemStack made = stack("easysort:" + name, made(name));
+			result.add(craft(null, made, machineGrid(name)));
 		}
 		boolean first = true;
 		for (Talent talent : Talent.values()) {
@@ -332,10 +341,27 @@ public final class HandbookScreen extends Screen {
 		}
 		for (Upgrade upgrade : Upgrade.values()) {
 			for (int level = 0; level < upgrade.steps(); level++) {
+				CoreCost part = CoreCost.of(upgrade, level + 1);
+				if (part != null) {
+					result.add(atDesk(false, stack("easysort:" + part.itemName(), 1), null, new ScrollCost(part.xpLevels(), part.materials(), 1)));
+				}
 				result.add(atDesk(false, new ItemStack(DeskMenu.scrollItem(Talent.values().length + upgrade.ordinal())),
 						Component.translatable("easy-sort.desk.step", level + 1, upgrade.steps()), ScrollCost.of(upgrade, level)));
 			}
 		}
+	}
+
+	/** The machines and cables with a page, in the order of the book. */
+	private static final List<String> MACHINES = List.of("generator", "cable", "cable_gold", "cable_diamond", "organiser", "magic_chest",
+			"item_cable_copper", "item_cable_gold", "item_cable_diamond", "item_pump");
+
+	/** How many one crafting makes. */
+	private static int made(String name) {
+		return switch (name) {
+			case "cable" -> 6;
+			case "cable_gold", "cable_diamond", "item_cable_copper", "item_cable_gold", "item_cable_diamond" -> 8;
+			default -> 1;
+		};
 	}
 
 	private static List<ItemStack> machineGrid(String name) {
@@ -347,8 +373,26 @@ public final class HandbookScreen extends Screen {
 			case "cable" -> List.of(copper, stack("minecraft:redstone", 1), copper, none, none, none, none, none, none);
 			case "organiser" -> List.of(none, iron, none, iron, stack("easysort:organiser_core", 1), iron, none,
 					stack("minecraft:hopper", 1), none);
+			case "cable_gold" -> ring(stack("easysort:cable", 1), stack("minecraft:gold_ingot", 1));
+			case "cable_diamond" -> ring(stack("easysort:cable_gold", 1), stack("minecraft:diamond", 1));
+			case "item_cable_copper" -> core("copper_cable_core", copper);
+			case "item_cable_gold" -> core("gold_cable_core", stack("minecraft:gold_ingot", 1));
+			case "item_cable_diamond" -> core("diamond_cable_core", stack("minecraft:diamond", 1));
+			case "item_pump" -> List.of(none, stack("minecraft:redstone", 1), none, stack("easysort:item_cable_copper", 1), iron,
+					stack("easysort:item_cable_copper", 1), none, stack("minecraft:redstone", 1), none);
 			default -> List.of(stack("easysort:magic_core", 1), stack("minecraft:chest", 1), none, none, none, none, none, none, none);
 		};
+	}
+
+	/** Eight of one item around one other. */
+	private static List<ItemStack> ring(ItemStack around, ItemStack middle) {
+		return List.of(around, around, around, around, middle, around, around, around, around);
+	}
+
+	/** The shape of the item cables: a core with four ingots round it. */
+	private static List<ItemStack> core(String core, ItemStack ingot) {
+		ItemStack none = ItemStack.EMPTY;
+		return List.of(none, ingot, none, ingot, stack("easysort:" + core, 1), ingot, none, ingot, none);
 	}
 
 	private Section craft(Component group, ItemStack made, List<ItemStack> grid) {

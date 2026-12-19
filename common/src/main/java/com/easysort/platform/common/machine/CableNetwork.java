@@ -1,18 +1,16 @@
 package com.easysort.platform.common.machine;
 
+import com.easysort.core.machine.CableWalk;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 
-import java.util.ArrayDeque;
 import java.util.ArrayList;
-import java.util.Deque;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/** The Push ends a Pull end can reach through cables. */
+/** The Push ends a Pull end can reach through cables and pumps. */
 final class CableNetwork {
 
 	/** One Push end: the cable it is on, the side, and how many cables away it is. */
@@ -26,30 +24,36 @@ final class CableNetwork {
 	private CableNetwork() {
 	}
 
-	/** @param maxCables the longest line, counted from the first cable (which counts as 1) */
-	static List<End> pushEnds(Level level, BlockPos start, int maxCables) {
+	/** The cables and pumps joined to this one. */
+	private static List<BlockPos> joined(Level level, BlockPos from) {
+		List<BlockPos> next = new ArrayList<>(6);
+		BlockState state = level.getBlockState(from);
+		if (!(state.getBlock() instanceof ItemCableBlock)) {
+			return next;
+		}
+		for (Direction direction : Direction.values()) {
+			BlockPos pos = from.relative(direction);
+			if (state.getValue(ItemCableBlock.side(direction)) == ItemCableBlock.Side.ARM
+					&& level.isLoaded(pos) && level.getBlockState(pos).getBlock() instanceof ItemCableBlock) {
+				next.add(pos);
+			}
+		}
+		return next;
+	}
+
+	/** @param maxSegment the longest run of cables, counted from the first cable (which counts as 1); a pump starts a new run */
+	static List<End> pushEnds(Level level, BlockPos start, int maxSegment) {
+		Map<BlockPos, CableWalk.Reach> reach = CableWalk.reach(start, pos -> joined(level, pos),
+				pos -> level.getBlockState(pos).getBlock() instanceof ItemCableBlock block && block.isPump(), maxSegment);
 		List<End> ends = new ArrayList<>();
-		Map<BlockPos, Integer> seen = new HashMap<>();
-		Deque<BlockPos> open = new ArrayDeque<>();
-		seen.put(start, 1);
-		open.add(start);
-		while (!open.isEmpty()) {
-			BlockPos from = open.remove();
-			int distance = seen.get(from);
-			BlockState state = level.getBlockState(from);
+		for (Map.Entry<BlockPos, CableWalk.Reach> entry : reach.entrySet()) {
+			BlockState state = level.getBlockState(entry.getKey());
 			if (!(state.getBlock() instanceof ItemCableBlock)) {
 				continue;
 			}
 			for (Direction direction : Direction.values()) {
-				ItemCableBlock.Side side = state.getValue(ItemCableBlock.side(direction));
-				if (side == ItemCableBlock.Side.PUSH) {
-					ends.add(new End(from, direction, distance));
-				} else if (side == ItemCableBlock.Side.ARM && distance < maxCables) {
-					BlockPos next = from.relative(direction);
-					if (level.isLoaded(next) && level.getBlockState(next).getBlock() instanceof ItemCableBlock && !seen.containsKey(next)) {
-						seen.put(next, distance + 1);
-						open.add(next);
-					}
+				if (state.getValue(ItemCableBlock.side(direction)) == ItemCableBlock.Side.PUSH) {
+					ends.add(new End(entry.getKey(), direction, entry.getValue().total()));
 				}
 			}
 		}

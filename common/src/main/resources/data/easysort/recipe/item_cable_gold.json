@@ -1,7 +1,7 @@
 {
 	"type": "minecraft:crafting_shaped",
 	"key": {
-		"M": "minecraft:diamond",
+		"M": "minecraft:gold_ingot",
 		"C": "easysort:gold_cable_core"
 	},
 	"pattern": [

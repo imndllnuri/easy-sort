@@ -352,4 +352,52 @@ public class CableGameTests {
 		helper.assertTrue(menu.clickMenuButton(player, button), Component.literal("the button was refused"));
 		player.closeContainer();
 	}
+
+	/** A straight line of cables from x = 1 to x = {@code length}, between two chests, Pull at one end and Push at the other. */
+	private static void longLine(GameTestHelper helper, int length, int pumpAt) {
+		helper.setBlock(new BlockPos(0, 1, 1), Blocks.BARREL);
+		helper.setBlock(new BlockPos(length + 1, 1, 1), Blocks.BARREL);
+		for (int x = 1; x <= length; x++) {
+			Side west = x == 1 ? Side.PULL : Side.ARM;
+			Side east = x == length ? Side.PUSH : Side.ARM;
+			BlockState state = (x == pumpAt ? MachineGameTests.block("item_pump") : MachineGameTests.block("item_cable_copper")).defaultBlockState()
+					.setValue(ItemCableBlock.side(Direction.WEST), x == pumpAt ? Side.ARM : west)
+					.setValue(ItemCableBlock.side(Direction.EAST), x == pumpAt ? Side.ARM : east);
+			helper.setBlock(new BlockPos(x, 1, 1), state);
+		}
+		put(helper, new BlockPos(0, 1, 1), new ItemStack(Items.IRON_INGOT, 10));
+	}
+
+	@GameTest(maxTicks = 160)
+	public void aLineLongerThanCopperReachesNothingWithoutAPump(GameTestHelper helper) {
+		int length = CableRules.Tier.COPPER.length() + 2;
+		longLine(helper, length, -1);
+		helper.runAfterDelay(100, () -> {
+			helper.assertTrue(count(helper, new BlockPos(length + 1, 1, 1), Items.IRON_INGOT) == 0,
+					Component.literal("a line of " + length + " cables is too long for copper"));
+			helper.succeed();
+		});
+	}
+
+	@GameTest(maxTicks = 160)
+	public void aPumpLetsTheSameLineWork(GameTestHelper helper) {
+		int length = CableRules.Tier.COPPER.length() + 2;
+		longLine(helper, length, 5);
+		helper.runAfterDelay(100, () -> {
+			helper.assertTrue(count(helper, new BlockPos(length + 1, 1, 1), Items.IRON_INGOT) >= 4,
+					Component.literal("the pump should make the line reach, got " + count(helper, new BlockPos(length + 1, 1, 1), Items.IRON_INGOT)));
+			helper.succeed();
+		});
+	}
+
+	@GameTest
+	public void aPumpNeverJoinsAContainer(GameTestHelper helper) {
+		helper.setBlock(new BlockPos(1, 1, 1), MachineGameTests.block("item_pump"));
+		helper.setBlock(new BlockPos(0, 1, 1), Blocks.CHEST);
+		helper.setBlock(new BlockPos(2, 1, 1), MachineGameTests.block("item_cable_copper"));
+		BlockState pump = helper.getBlockState(new BlockPos(1, 1, 1));
+		helper.assertTrue(pump.getValue(ItemCableBlock.side(Direction.WEST)) == Side.NONE, Component.literal("a pump touched a chest: " + pump));
+		helper.assertTrue(pump.getValue(ItemCableBlock.side(Direction.EAST)) == Side.ARM, Component.literal("a pump should join a cable: " + pump));
+		helper.succeed();
+	}
 }

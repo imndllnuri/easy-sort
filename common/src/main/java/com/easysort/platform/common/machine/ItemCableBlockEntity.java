@@ -29,6 +29,7 @@ import java.util.UUID;
 public final class ItemCableBlockEntity extends BlockEntity {
 
 	private final boolean[] only = new boolean[6];
+	private final boolean[] exact = new boolean[6];
 	private final int[] priority = new int[6];
 	private final boolean[] split = new boolean[6];
 	private final ItemStack[][] filter = new ItemStack[6][CableRules.FILTER_BOXES];
@@ -58,6 +59,16 @@ public final class ItemCableBlockEntity extends BlockEntity {
 
 	public void setOnlyThese(Direction side, boolean value) {
 		only[side.ordinal()] = value;
+		setChanged();
+	}
+
+	/** True when the filter compares everything about an item (enchantments, names), not only its kind. */
+	public boolean exact(Direction side) {
+		return exact[side.ordinal()];
+	}
+
+	public void setExact(Direction side, boolean value) {
+		exact[side.ordinal()] = value;
 		setChanged();
 	}
 
@@ -111,13 +122,18 @@ public final class ItemCableBlockEntity extends BlockEntity {
 
 	/** Whether the end's filter lets this item pass. Empty boxes are ignored. */
 	boolean passes(Direction side, ItemStack stack) {
-		List<Item> listed = new ArrayList<>();
+		boolean listed = false;
+		boolean any = false;
 		for (ItemStack box : filter[side.ordinal()]) {
-			if (!box.isEmpty()) {
-				listed.add(box.getItem());
+			if (box.isEmpty()) {
+				continue;
+			}
+			any = true;
+			if (exact[side.ordinal()] ? ItemStack.isSameItemSameComponents(box, stack) : box.is(stack.getItem())) {
+				listed = true;
 			}
 		}
-		return CableRules.passes(listed, only[side.ordinal()], stack.getItem());
+		return !any || listed == only[side.ordinal()];
 	}
 
 	// The work.
@@ -131,7 +147,7 @@ public final class ItemCableBlockEntity extends BlockEntity {
 			ends = CableNetwork.pushEnds(server, worldPosition, ((ItemCableBlock) getBlockState().getBlock()).tier().length());
 		}
 		age++;
-		if (age % CableRules.interval(levels.speed()) != 0) {
+		if (age % CableRules.interval(((ItemCableBlock) getBlockState().getBlock()).tier(), levels.speed()) != 0) {
 			return;
 		}
 		for (Direction side : Direction.values()) {
@@ -214,6 +230,7 @@ public final class ItemCableBlockEntity extends BlockEntity {
 			int i = side.ordinal();
 			ValueOutput end = output.child("end_" + i);
 			end.putBoolean("only", only[i]);
+			end.putBoolean("exact", exact[i]);
 			end.putInt("priority", priority[i]);
 			end.putBoolean("split", split[i]);
 			var boxes = end.list("filter", ItemStack.OPTIONAL_CODEC);
@@ -231,6 +248,7 @@ public final class ItemCableBlockEntity extends BlockEntity {
 			int i = side.ordinal();
 			ValueInput end = input.childOrEmpty("end_" + i);
 			only[i] = end.getBooleanOr("only", true);
+			exact[i] = end.getBooleanOr("exact", false);
 			priority[i] = end.getIntOr("priority", 0);
 			split[i] = end.getBooleanOr("split", false);
 			Arrays.fill(filter[i], ItemStack.EMPTY);

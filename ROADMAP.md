@@ -59,7 +59,7 @@ Generator and power cables, the Organiser and the Magic Chest.
       mark only the cables and the machines it powers, either touching its sides
       or joined by cable. The organiser's own **Chests** button shows its chests.
 
-### 2. Item cables (design agreed, not built yet)
+### 2. Item cables (built, waiting for in-game testing)
 
 See [ITEM_CABLES_PLAN.md](ITEM_CABLES_PLAN.md). Each cable end is set to Pull or Push
 by right-clicking it. No power needed. Separate from power cables.
@@ -68,14 +68,18 @@ The cable, each mode and each extra are **talents**: Item Cables, Cable Pull, Ca
 Push, Cable Filter, Cable Priority, Cable Split, plus the upgrades Cable Tier, Cable
 Speed and Cable Stack. They use no active slot.
 
-| Cable | Items per move, once a second | Longest line | Unlock |
-|---|---|---|---|
-| Copper | 4 | 16 cables | Item Cables talent |
-| Gold | 16 | 48 cables | Cable Tier step 1 |
-| Diamond | 32 | 128 cables | Cable Tier step 2 |
+| Cable | Items per move | Every | Longest line | Unlock |
+|---|---|---|---|---|
+| Copper | 4 | 1 s | 8 cables | Item Cables talent |
+| Gold | 16 | 0.5 s | 16 cables | Cable Tier step 1 |
+| Diamond | 64 | 0.25 s | 32 cables | Cable Tier step 2 |
 
-- [ ] Rework the Scribing Desk talent screen first (tabs, details panel, search). See
-      TALENTS_PLAN.md section 11.
+- A **pump** (Cable Pump talent) starts a new count of cables, like a redstone repeater.
+- The end window has a Filter panel (9 boxes, exact match), priority and split.
+- [x] Rework the Scribing Desk talent screen (tabs, details panel, search).
+- [ ] Item cables work with vanilla containers only. Other mods' containers (Fabric Transfer
+      API, NeoForge item capability) are not supported yet.
+- [ ] Moving marks on the cable (items travelling) are not built.
 
 ### 3. Tiered power cables (RF)
 

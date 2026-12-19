@@ -30,9 +30,10 @@ public final class ItemCableMenu extends AbstractContainerMenu {
 	public static final int PRIORITY_DOWN = 5;
 	public static final int SPLIT = 6;
 	public static final int CLEAR = 7;
+	public static final int EXACT = 8;
 
-	public static final int FILTER_X = 44;
-	public static final int FILTER_Y = 61;
+	public static final int FILTER_X = 8;
+	public static final int FILTER_Y = 66;
 	public static final int INVENTORY_Y = 132;
 
 	/** A filter that tells the cable when a picture was set. */
@@ -55,9 +56,11 @@ public final class ItemCableMenu extends AbstractContainerMenu {
 	private final ItemCableBlockEntity cable;
 	private final Direction side;
 	private final ContainerData data;
+	/** Whether the filter panel is shown. Only the player's screen sets it: it hides the boxes, nothing more. */
+	public boolean filterOpen;
 
 	public ItemCableMenu(int id, Inventory inventory) {
-		this(id, inventory, null, Direction.NORTH, new Filter(), new SimpleContainerData(5));
+		this(id, inventory, null, Direction.NORTH, new Filter(), new SimpleContainerData(6));
 	}
 
 	public ItemCableMenu(int id, Inventory inventory, ItemCableBlockEntity cable, Direction side) {
@@ -89,6 +92,11 @@ public final class ItemCableMenu extends AbstractContainerMenu {
 				public boolean mayPickup(Player player) {
 					return false;
 				}
+
+				@Override
+				public boolean isActive() {
+					return filterOpen;
+				}
 			});
 		}
 		addStandardInventorySlots(inventory, 8, INVENTORY_Y);
@@ -104,7 +112,8 @@ public final class ItemCableMenu extends AbstractContainerMenu {
 				case 1 -> cable.mode(side).ordinal();
 				case 2 -> cable.onlyThese(side) ? 1 : 0;
 				case 3 -> cable.priority(side);
-				default -> cable.split(side) ? 1 : 0;
+				case 4 -> cable.split(side) ? 1 : 0;
+				default -> cable.exact(side) ? 1 : 0;
 			};
 		}
 
@@ -114,7 +123,7 @@ public final class ItemCableMenu extends AbstractContainerMenu {
 
 		@Override
 		public int getCount() {
-			return 5;
+			return 6;
 		}
 	}
 
@@ -136,6 +145,10 @@ public final class ItemCableMenu extends AbstractContainerMenu {
 
 	public boolean split() {
 		return data.get(4) != 0;
+	}
+
+	public boolean exact() {
+		return data.get(5) != 0;
 	}
 
 	@Override
@@ -176,6 +189,12 @@ public final class ItemCableMenu extends AbstractContainerMenu {
 					return false;
 				}
 				cable.setOnlyThese(side, !cable.onlyThese(side));
+			}
+			case EXACT -> {
+				if (!TalentRules.allows(user, Talent.CABLE_FILTER)) {
+					return false;
+				}
+				cable.setExact(side, !cable.exact(side));
 			}
 			case CLEAR -> {
 				if (!TalentRules.allows(user, Talent.CABLE_FILTER)) {

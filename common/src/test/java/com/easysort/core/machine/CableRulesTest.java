@@ -14,27 +14,45 @@ class CableRulesTest {
 	@Test
 	void tiersMatchThePlan() {
 		assertEquals(4, CableRules.Tier.COPPER.items());
-		assertEquals(16, CableRules.Tier.COPPER.length());
+		assertEquals(20, CableRules.Tier.COPPER.interval());
+		assertEquals(8, CableRules.Tier.COPPER.length());
 		assertEquals(16, CableRules.Tier.GOLD.items());
-		assertEquals(48, CableRules.Tier.GOLD.length());
-		assertEquals(32, CableRules.Tier.DIAMOND.items());
-		assertEquals(128, CableRules.Tier.DIAMOND.length());
+		assertEquals(10, CableRules.Tier.GOLD.interval());
+		assertEquals(16, CableRules.Tier.GOLD.length());
+		assertEquals(64, CableRules.Tier.DIAMOND.items());
+		assertEquals(5, CableRules.Tier.DIAMOND.interval());
+		assertEquals(32, CableRules.Tier.DIAMOND.length());
 	}
 
 	@Test
-	void speedStepsShortenTheWait() {
-		assertEquals(20, CableRules.interval(0));
-		assertEquals(10, CableRules.interval(1));
-		assertEquals(5, CableRules.interval(2));
-		assertEquals(5, CableRules.interval(9));
-		assertEquals(20, CableRules.interval(-1));
+	void eachTierIsClearlyFasterThanTheOneBefore() {
+		int copper = itemsPerSecond(CableRules.Tier.COPPER);
+		int gold = itemsPerSecond(CableRules.Tier.GOLD);
+		int diamond = itemsPerSecond(CableRules.Tier.DIAMOND);
+		assertEquals(4, copper);
+		assertTrue(gold >= copper * 4, "gold " + gold);
+		assertTrue(diamond >= gold * 4, "diamond " + diamond);
+	}
+
+	private static int itemsPerSecond(CableRules.Tier tier) {
+		return CableRules.itemsPerMove(tier, false) * 20 / CableRules.interval(tier, 0);
+	}
+
+	@Test
+	void speedStepsHalveTheWaitAndNeverGoBelowOneTick() {
+		assertEquals(20, CableRules.interval(CableRules.Tier.COPPER, 0));
+		assertEquals(10, CableRules.interval(CableRules.Tier.COPPER, 1));
+		assertEquals(5, CableRules.interval(CableRules.Tier.COPPER, 2));
+		assertEquals(5, CableRules.interval(CableRules.Tier.COPPER, 9));
+		assertEquals(20, CableRules.interval(CableRules.Tier.COPPER, -1));
+		assertEquals(1, CableRules.interval(CableRules.Tier.DIAMOND, 2));
 	}
 
 	@Test
 	void stackDoublesTheItems() {
 		assertEquals(4, CableRules.itemsPerMove(CableRules.Tier.COPPER, false));
 		assertEquals(8, CableRules.itemsPerMove(CableRules.Tier.COPPER, true));
-		assertEquals(64, CableRules.itemsPerMove(CableRules.Tier.DIAMOND, true));
+		assertEquals(128, CableRules.itemsPerMove(CableRules.Tier.DIAMOND, true));
 	}
 
 	@Test

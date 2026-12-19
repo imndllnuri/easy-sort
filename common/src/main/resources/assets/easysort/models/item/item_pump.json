@@ -1,0 +1,106 @@
+{
+	"parent": "minecraft:block/block",
+	"textures": {
+		"particle": "easysort:block/item_pump",
+		"cable": "easysort:block/item_pump",
+		"ring": "easysort:block/item_pump"
+	},
+	"elements": [
+		{
+			"from": [
+				3,
+				3,
+				3
+			],
+			"to": [
+				13,
+				13,
+				13
+			],
+			"faces": {
+				"north": {
+					"texture": "#cable"
+				},
+				"south": {
+					"texture": "#cable"
+				},
+				"east": {
+					"texture": "#cable"
+				},
+				"west": {
+					"texture": "#cable"
+				},
+				"up": {
+					"texture": "#cable"
+				},
+				"down": {
+					"texture": "#cable"
+				}
+			}
+		},
+		{
+			"from": [
+				3,
+				3,
+				3
+			],
+			"to": [
+				13,
+				13,
+				13
+			],
+			"faces": {
+				"north": {
+					"texture": "#ring"
+				},
+				"south": {
+					"texture": "#ring"
+				},
+				"east": {
+					"texture": "#ring"
+				},
+				"west": {
+					"texture": "#ring"
+				},
+				"up": {
+					"texture": "#ring"
+				},
+				"down": {
+					"texture": "#ring"
+				}
+			}
+		},
+		{
+			"from": [
+				3,
+				3,
+				3
+			],
+			"to": [
+				13,
+				13,
+				13
+			],
+			"faces": {
+				"north": {
+					"texture": "#ring"
+				},
+				"south": {
+					"texture": "#ring"
+				},
+				"east": {
+					"texture": "#ring"
+				},
+				"west": {
+					"texture": "#ring"
+				},
+				"up": {
+					"texture": "#ring"
+				},
+				"down": {
+					"texture": "#ring"
+				}
+			}
+		}
+	]
+}

@@ -53,6 +53,7 @@ public final class DeskLayout {
 		TALENTS.put(Talent.MAGIC_TRICKS, new Place(Tab.MACHINES, "machines", 2, 0));
 		TALENTS.put(Talent.GOLD_POWER_CABLES, new Place(Tab.MACHINES, "power", 4, 0));
 		TALENTS.put(Talent.DIAMOND_POWER_CABLES, new Place(Tab.MACHINES, "power", 4, 1));
+		TALENTS.put(Talent.CABLE_PUMP, new Place(Tab.CABLES, "cables", 2, 2));
 		TALENTS.put(Talent.ITEM_CABLES, new Place(Tab.CABLES, "cables", 2, 0));
 		TALENTS.put(Talent.CABLE_PULL, new Place(Tab.CABLES, "cables", 0, 1));
 		TALENTS.put(Talent.CABLE_PUSH, new Place(Tab.CABLES, "cables", 1, 1));

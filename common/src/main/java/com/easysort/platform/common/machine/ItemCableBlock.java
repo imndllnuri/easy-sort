@@ -70,28 +70,44 @@ public final class ItemCableBlock extends Block implements EntityBlock {
 	private static final Map<Direction, EnumProperty<Side>> SIDES = new EnumMap<>(Direction.class);
 	// The shape for every combination of joined sides, counted in bits by direction order.
 	private static final VoxelShape[] SHAPES = new VoxelShape[64];
+	private static final VoxelShape[] PUMP_SHAPES = new VoxelShape[64];
 
 	static {
 		for (Direction direction : Direction.values()) {
 			SIDES.put(direction, EnumProperty.create(direction.getSerializedName(), Side.class));
 		}
 		VoxelShape core = Block.box(5, 5, 5, 11, 11, 11);
+		VoxelShape pumpCore = Block.box(3, 3, 3, 13, 13, 13);
 		for (int mask = 0; mask < SHAPES.length; mask++) {
 			VoxelShape shape = core;
+			VoxelShape pumpShape = pumpCore;
 			for (Direction direction : Direction.values()) {
 				if ((mask >> direction.ordinal() & 1) != 0) {
 					shape = Shapes.or(shape, arm(direction));
+					pumpShape = Shapes.or(pumpShape, arm(direction));
 				}
 			}
 			SHAPES[mask] = shape;
+			PUMP_SHAPES[mask] = pumpShape;
 		}
 	}
 
 	private final CableRules.Tier tier;
+	private final boolean pump;
 
 	public ItemCableBlock(Properties properties, CableRules.Tier tier) {
+		this(properties, tier, false);
+	}
+
+	/** The pump: joins item cables only, and starts a new count of cables, like a redstone repeater. */
+	public static ItemCableBlock pump(Properties properties) {
+		return new ItemCableBlock(properties, CableRules.Tier.COPPER, true);
+	}
+
+	private ItemCableBlock(Properties properties, CableRules.Tier tier, boolean pump) {
 		super(properties);
 		this.tier = tier;
+		this.pump = pump;
 		BlockState state = stateDefinition.any();
 		for (Direction direction : Direction.values()) {
 			state = state.setValue(SIDES.get(direction), Side.NONE);
@@ -101,6 +117,10 @@ public final class ItemCableBlock extends Block implements EntityBlock {
 
 	public static EnumProperty<Side> side(Direction direction) {
 		return SIDES.get(direction);
+	}
+
+	public boolean isPump() {
+		return pump;
 	}
 
 	public CableRules.Tier tier() {
@@ -126,7 +146,7 @@ public final class ItemCableBlock extends Block implements EntityBlock {
 				mask |= 1 << direction.ordinal();
 			}
 		}
-		return SHAPES[mask];
+		return pump ? PUMP_SHAPES[mask] : SHAPES[mask];
 	}
 
 	@Override
@@ -135,12 +155,13 @@ public final class ItemCableBlock extends Block implements EntityBlock {
 	}
 
 	/** What one side should be, given what is next to it. A Pull or Push stays while there is still a container. */
-	private static Side sideFor(LevelReader level, BlockPos pos, Direction direction, Side current) {
+	private Side sideFor(LevelReader level, BlockPos pos, Direction direction, Side current) {
 		BlockPos next = pos.relative(direction);
 		if (level.getBlockState(next).getBlock() instanceof ItemCableBlock) {
 			return Side.ARM;
 		}
-		if (ItemTransfer.holdsItems(level, next)) {
+		// A pump only joins cables: it has no Pull or Push, so it never touches a chest.
+		if (!pump && ItemTransfer.holdsItems(level, next)) {
 			return current == Side.PULL || current == Side.PUSH ? current : Side.ARM;
 		}
 		return Side.NONE;
@@ -148,13 +169,14 @@ public final class ItemCableBlock extends Block implements EntityBlock {
 
 	@Override
 	public BlockState getStateForPlacement(BlockPlaceContext context) {
-		// Without the Item Cables talent no cable is placed, on the player's game too, so there is no ghost block.
-		if (context.getPlayer() instanceof ServerPlayer player && !TalentRules.allows(player, Talent.ITEM_CABLES)) {
-			player.sendOverlayMessage(Component.translatable("easy-sort.cable.needs_talent",
-					Component.translatable(Talent.ITEM_CABLES.translationKey())));
+		// Without the talent no cable is placed, on the player's game too, so there is no ghost block.
+		Talent needed = pump ? Talent.CABLE_PUMP : Talent.ITEM_CABLES;
+		if (context.getPlayer() instanceof ServerPlayer player && !TalentRules.allows(player, needed)) {
+			player.sendOverlayMessage(Component.translatable(pump ? "easy-sort.cable.needs_power_talent" : "easy-sort.cable.needs_talent",
+					Component.translatable(needed.translationKey())));
 			return null;
 		}
-		if (context.getLevel().isClientSide() && !com.easysort.platform.common.ClientTalents.has(Talent.ITEM_CABLES)) {
+		if (context.getLevel().isClientSide() && !com.easysort.platform.common.ClientTalents.has(needed)) {
 			return null;
 		}
 		BlockState state = defaultBlockState();
@@ -201,6 +223,12 @@ public final class ItemCableBlock extends Block implements EntityBlock {
 		if (!player.getMainHandItem().isEmpty()) {
 			return InteractionResult.PASS;
 		}
+		if (pump) {
+			if (!level.isClientSide()) {
+				player.sendOverlayMessage(Component.translatable("easy-sort.cable.pump_info"));
+			}
+			return InteractionResult.SUCCESS;
+		}
 		Direction end = endAt(level, pos, state, hit.getLocation());
 		if (end == null) {
 			if (!level.isClientSide()) {
@@ -225,13 +253,13 @@ public final class ItemCableBlock extends Block implements EntityBlock {
 
 	@Override
 	public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-		return new ItemCableBlockEntity(pos, state);
+		return pump ? null : new ItemCableBlockEntity(pos, state);
 	}
 
 	@Override
 	public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
 		// Most cables never tick: only one with a Pull side does any work.
-		if (level.isClientSide() || !hasPull(state)) {
+		if (pump || level.isClientSide() || !hasPull(state)) {
 			return null;
 		}
 		return (world, pos, current, entity) -> {

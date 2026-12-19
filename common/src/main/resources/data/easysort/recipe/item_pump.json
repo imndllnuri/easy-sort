@@ -1,0 +1,17 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"key": {
+		"C": "easysort:item_cable_copper",
+		"R": "minecraft:redstone",
+		"I": "minecraft:iron_ingot"
+	},
+	"pattern": [
+		" R ",
+		"CIC",
+		" R "
+	],
+	"result": {
+		"id": "easysort:item_pump",
+		"count": 1
+	}
+}

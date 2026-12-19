@@ -21,6 +21,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - **Coal Generator** and **Power Cable**: burn anything a furnace burns (coal, logs, planks, ...) for RF. Works with
   other mods' machines; on Fabric through the Team Reborn Energy library, packed
   inside the mod.
+- **Item Pump** (new talent Cable Pump): a block that starts a new count of cables in an item
+  cable line, like a redstone repeater. No power, no settings.
+- Item cables differ more: copper moves 4 items a second up to 8 cables, gold 16 items twice a
+  second up to 16 cables, diamond 64 items four times a second up to 32 cables. Cable Speed and
+  Cable Stack come from what the owner learned, also in creative mode.
+- Filter panel in the cable window (Filter button, Back to close): 9 boxes and an exact match switch.
+- The Sorter's Handbook has new chapters (Item Cables, Power Cables) and recipes for every cable and the pump.
+- Fixed: item cable recipes asked for diamonds for every tier.
 - **Item cables** (copper, gold, diamond): right-click an end with an empty hand to open its
   window: Off, Pull or Push, a filter of 5 pictures (only these / all but these),
   Priority on Push ends and Split on Pull ends. Each option needs its talent. Works with

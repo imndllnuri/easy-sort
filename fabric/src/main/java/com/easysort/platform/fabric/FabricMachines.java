@@ -72,6 +72,9 @@ final class FabricMachines {
 					properties -> properties.mapColor(MapColor.METAL).strength(2.0F).sound(SoundType.METAL).noOcclusion()
 							.requiresCorrectToolForDrops(), items);
 		}
+		block(MachineContent.ITEM_PUMP, ItemCableBlock::pump,
+				properties -> properties.mapColor(MapColor.METAL).strength(2.5F).sound(SoundType.METAL).noOcclusion()
+						.requiresCorrectToolForDrops(), items);
 		MachineContent.itemCableType = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("item_cable"),
 				FabricBlockEntityTypeBuilder.create(ItemCableBlockEntity::new, itemCables).build());
 

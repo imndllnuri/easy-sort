@@ -1,0 +1,62 @@
+{
+	"multipart": [
+		{
+			"apply": {
+				"model": "easysort:block/item_pump_core"
+			}
+		},
+		{
+			"when": {
+				"north": "arm|pull|push"
+			},
+			"apply": {
+				"model": "easysort:block/item_cable_copper_arm"
+			}
+		},
+		{
+			"when": {
+				"east": "arm|pull|push"
+			},
+			"apply": {
+				"model": "easysort:block/item_cable_copper_arm",
+				"y": 90
+			}
+		},
+		{
+			"when": {
+				"south": "arm|pull|push"
+			},
+			"apply": {
+				"model": "easysort:block/item_cable_copper_arm",
+				"y": 180
+			}
+		},
+		{
+			"when": {
+				"west": "arm|pull|push"
+			},
+			"apply": {
+				"model": "easysort:block/item_cable_copper_arm",
+				"y": 270
+			}
+		},
+		{
+			"when": {
+				"up": "arm|pull|push"
+			},
+			"apply": {
+				"model": "easysort:block/item_cable_copper_arm",
+				"x": 270
+			}
+		},
+		{
+			"when": {
+				"down": "arm|pull|push"
+			},
+			"apply": {
+				"model": "easysort:block/item_cable_copper_arm",
+				"x": 90
+			}
+		}
+	]
+}

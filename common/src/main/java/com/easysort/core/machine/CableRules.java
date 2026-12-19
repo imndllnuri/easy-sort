@@ -6,20 +6,31 @@ import java.util.Collection;
 /** The numbers and rules of item cables. See ITEM_CABLES_PLAN.md. No Minecraft code. */
 public final class CableRules {
 
-	/** Items per move and the longest line, for each kind of cable. */
+	/**
+	 * Items per move, ticks between moves and the longest line, for each kind of cable. Each
+	 * step is clearly faster: copper moves 4 items every second, gold 16 every half second,
+	 * diamond 64 every quarter second. A pump lets a line go further (see {@code ItemPumpBlock}).
+	 */
 	public enum Tier {
-		COPPER("copper", 4, 16),
-		GOLD("gold", 16, 48),
-		DIAMOND("diamond", 32, 128);
+		COPPER("copper", 4, 20, 8),
+		GOLD("gold", 16, 10, 16),
+		DIAMOND("diamond", 64, 5, 32);
 
 		private final String id;
 		private final int items;
+		private final int interval;
 		private final int length;
 
-		Tier(String id, int items, int length) {
+		Tier(String id, int items, int interval, int length) {
 			this.id = id;
 			this.items = items;
+			this.interval = interval;
 			this.length = length;
+		}
+
+		/** Ticks between moves with no Cable Speed step. */
+		public int interval() {
+			return interval;
 		}
 
 		public String id() {
@@ -47,18 +58,17 @@ public final class CableRules {
 	}
 
 	/** Boxes in an end's filter. */
-	public static final int FILTER_BOXES = 5;
-	/** Ticks between moves with no Cable Speed step: once a second. */
-	private static final int[] INTERVALS = {20, 10, 5};
-	public static final int MAX_SPEED_STEPS = INTERVALS.length - 1;
+	public static final int FILTER_BOXES = 9;
+	/** Each Cable Speed step halves the time between moves. */
+	public static final int MAX_SPEED_STEPS = 2;
 	public static final int MAX_PRIORITY = 9;
 
 	private CableRules() {
 	}
 
-	/** @param speedSteps steps of Cable Speed learned, 0 to 2 */
-	public static int interval(int speedSteps) {
-		return INTERVALS[Math.max(0, Math.min(speedSteps, MAX_SPEED_STEPS))];
+	/** @param speedSteps steps of Cable Speed learned, 0 to 2; never faster than every tick */
+	public static int interval(Tier tier, int speedSteps) {
+		return Math.max(1, tier.interval() >> Math.max(0, Math.min(speedSteps, MAX_SPEED_STEPS)));
 	}
 
 	/** @param stack true with the Cable Stack step */

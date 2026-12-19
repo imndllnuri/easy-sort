@@ -189,6 +189,16 @@ Start with `/easysort talent grant @s all` and a chest on each side of a cable l
 | I8 | `/easysort talent revoke @s all`, `grant @s item_cables` (survival) | Pull, Push, filter, priority, split are grey and name their talent | [ ] |
 | I9 | Place a cable with no Item Cables talent | refused with a message | [ ] |
 | I10 | Hold an item and right-click a cable | the item is placed as usual, no window | [ ] |
+| I11 | Press **Filter** in the window | a filter panel with 9 boxes opens in the same window; press **Back** and it closes | [ ] |
+| I12 | Fill a few boxes, close, reopen the window | the boxes are still filled; the main page says "Filter: only N listed" | [ ] |
+| I13 | Exact match ON, filter an enchanted book | only the same enchanted book passes | [ ] |
+| I14 | **Speeds** (survival): `revoke @s all`, then `grant @s item_cables`, `cable_pull`, `cable_push`. Copper line with 64 iron | 4 items a second, slow | [ ] |
+| I15 | Make a gold line, then a diamond line (`grant @s cable_tier` once, twice; make the core at the desk) | gold about 8 times, diamond about 64 times faster than copper | [ ] |
+| I16 | `grant @s cable_speed` and `cable_stack` | each speed step halves the time; stack doubles the items. In creative the same (no free max speed any more) | [ ] |
+| I17 | Make a copper line 10 cables long | nothing moves (copper reaches 8) | [ ] |
+| I18 | `grant @s cable_pump`, craft a pump (2 copper item cables left and right, iron ingot in the middle, redstone above and below), put it in the line | the same line works | [ ] |
+| I19 | Place a pump next to a chest | no arm to the chest; right-click the pump shows a message | [ ] |
+| I20 | Open the Sorter's Handbook | chapters Item Cables and Power Cables; Recipes has every cable and the pump | [ ] |
 
 ### Power cables (tiers)
 

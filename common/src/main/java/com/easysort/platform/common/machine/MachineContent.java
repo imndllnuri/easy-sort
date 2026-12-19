@@ -22,6 +22,7 @@ public final class MachineContent {
 	public static final String COPPER_CABLE_CORE = "copper_cable_core";
 	public static final String GOLD_CABLE_CORE = "gold_cable_core";
 	public static final String DIAMOND_CABLE_CORE = "diamond_cable_core";
+	public static final String ITEM_PUMP = "item_pump";
 	public static final String COPPER_ITEM_CABLE = "item_cable_copper";
 	public static final String GOLD_ITEM_CABLE = "item_cable_gold";
 	public static final String DIAMOND_ITEM_CABLE = "item_cable_diamond";

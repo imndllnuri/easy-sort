@@ -1,7 +1,7 @@
 {
 	"type": "minecraft:crafting_shaped",
 	"key": {
-		"M": "minecraft:diamond",
+		"M": "minecraft:copper_ingot",
 		"C": "easysort:copper_cable_core"
 	},
 	"pattern": [

@@ -77,6 +77,11 @@ final class NeoForgeMachines {
 			added.add(items.registerSimpleBlockItem(itemCable));
 		}
 
+		DeferredBlock<ItemCableBlock> pump = blocks.registerBlock(MachineContent.ITEM_PUMP, ItemCableBlock::pump,
+				properties -> properties.mapColor(MapColor.METAL).strength(2.5F).sound(SoundType.METAL).noOcclusion()
+						.requiresCorrectToolForDrops());
+		added.add(items.registerSimpleBlockItem(pump));
+
 		DeferredBlock<OrganiserBlock> organiser = blocks.registerBlock(MachineContent.ORGANISER, OrganiserBlock::new,
 				properties -> properties.mapColor(MapColor.METAL).strength(3.5F).sound(SoundType.METAL).requiresCorrectToolForDrops());
 		added.add(items.registerSimpleBlockItem(organiser));

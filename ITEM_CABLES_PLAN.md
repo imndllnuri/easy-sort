@@ -21,7 +21,8 @@ the "Item cables: how they look" artifact (page 1: cables, page 2: the desk scre
 | **Item Cables** | - | make and place copper item cables | 10 | 4 copper, 2 redstone |
 | **Cable Pull** | Item Cables | an end can be set to Pull | 10 | 3 copper, 1 hopper |
 | **Cable Push** | Item Cables | an end can be set to Push | 10 | 3 copper, 1 hopper |
-| **Cable Filter** | Item Cables | 5 filter boxes on an end | 15 | 2 copper, 1 comparator |
+| **Cable Filter** | Item Cables | filter panel on an end: 9 boxes, only / all but, exact match | 15 | 2 copper, 1 comparator |
+| **Cable Pump** | Item Cables | place a pump: it starts a new count of cables | 15 | 4 iron, 4 redstone |
 | **Cable Priority** | Cable Push | a number on a Push end | 15 | 3 gold, 2 lapis |
 | **Cable Split** | Cable Pull | a Pull end shares items equally | 15 | 3 gold, 2 lapis |
 
@@ -30,7 +31,7 @@ Upgrades (several steps, each step is one scroll):
 | Upgrade | Needs first | Steps | What it does |
 |---|---|---|---|
 | **Cable Tier** | Item Cables | 2 (15, 30 levels) | step 1: gold cables, step 2: diamond cables |
-| **Cable Speed** | Item Cables | 2 (10, 20 levels) | a move every 1s, then 0.5s, then 0.25s |
+| **Cable Speed** | Item Cables | 2 (10, 20 levels) | each step halves the time between moves |
 | **Cable Stack** | Cable Speed | 1 (15 levels) | doubles the items per move |
 
 - Upgrade steps cost 3 gold ingots + 2 lapis, like the other upgrades. [proposal]
@@ -49,11 +50,31 @@ Upgrades (several steps, each step is one scroll):
 
 ## Tiers (three different blocks, you can see the difference)
 
-| Cable | Items per move | Longest line | How to unlock |
-|---|---|---|---|
-| Copper item cable | 4 | 16 cables | **Item Cables** talent |
-| Gold item cable | 16 | 48 cables | **Cable Tier** step 1 |
-| Diamond item cable | 32 | 128 cables | **Cable Tier** step 2 |
+| Cable | Items per move | Time between moves | Items per second | Longest line | How to unlock |
+|---|---|---|---|---|---|
+| Copper item cable | 4 | 1 s | 4 | 8 cables | **Item Cables** talent |
+| Gold item cable | 16 | 0.5 s | 32 | 16 cables | **Cable Tier** step 1 |
+| Diamond item cable | 64 | 0.25 s | 256 | 32 cables | **Cable Tier** step 2 |
+
+- Cable Speed halves the time between moves for each step (never under 1 tick).
+  Cable Stack doubles the items. Both come from what the cable owner learned, also
+  in creative mode. (`/easysort talent grant @s all` gives every step.)
+- The core recipe: a core in the middle and four ingots round it (copper, gold, diamond).
+
+### The pump (like a redstone repeater)
+
+- A line is at most as long as its Pull end's cable allows (8, 16 or 32 cables).
+- A **pump** in the line starts the count again. Reaching the pump costs one cable of
+  the run before it; after it the next run is counted from 0.
+- It needs no power and has no settings. It joins item cables only, never a chest.
+- Needs the **Cable Pump** talent. Recipe: 2 copper item cables, 2 redstone, 1 iron ingot.
+
+### The filter panel
+
+- The **Filter** button in the end window opens the panel in the same window; **Back**
+  closes it. Nothing is sent to the server for opening or closing.
+- 9 boxes, **Only these / All but these**, and **Exact match** (compares enchantments,
+  names and so on, not only the kind of item). Clear empties the boxes.
 
 - Each tier has its own **core**, made at the desk (like the Organiser Core). It costs
   XP and materials every time, with no puzzle. [proposal]
