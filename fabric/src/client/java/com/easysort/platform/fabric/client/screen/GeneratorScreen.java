@@ -34,7 +34,7 @@ public final class GeneratorScreen extends AbstractContainerScreen<GeneratorMenu
 		for (Slot slot : menu.slots) {
 			MachinePanel.slot(graphics, leftPos + slot.x, topPos + slot.y);
 		}
-		int flame = (menu.burnLeft() * 14 + GeneratorBlockEntity.BURN_TICKS - 1) / GeneratorBlockEntity.BURN_TICKS;
+		int flame = (menu.burnLeft() * 14 + menu.burnTotal() - 1) / menu.burnTotal();
 		graphics.fill(leftPos + 62, topPos + 37, leftPos + 72, topPos + 51, 0xFF555555);
 		graphics.fill(leftPos + 62, topPos + 51 - flame, leftPos + 72, topPos + 51, 0xFFE8891C);
 		area.setMessage(Component.translatable(menu.shown() ? "easy-sort.machine.links_on" : "easy-sort.machine.links_off"));

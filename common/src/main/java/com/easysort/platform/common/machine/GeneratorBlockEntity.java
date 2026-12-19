@@ -3,6 +3,7 @@ package com.easysort.platform.common.machine;
 import com.easysort.core.energy.EnergyBuffer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
@@ -14,7 +15,11 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
+import net.minecraft.world.Containers;
+import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.world.item.component.CookingFuel;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ResolvableInt;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
@@ -22,17 +27,18 @@ import net.minecraft.world.level.storage.ValueOutput;
 
 import java.util.List;
 
-/** Burns coal or charcoal into power and sends it out. */
+/** Burns any fuel a furnace accepts (coal, logs, planks, ...) into power and sends it out. */
 public final class GeneratorBlockEntity extends BaseContainerBlockEntity implements PowerHolder, AreaShown {
 
 	public static final int CAPACITY = 10_000;
 	public static final int PER_TICK = 20;
-	public static final int BURN_TICKS = 1600;
 	public static final int MAX_OUT = 200;
 
 	private final EnergyBuffer power = new EnergyBuffer(CAPACITY);
 	private NonNullList<ItemStack> items = NonNullList.withSize(1, ItemStack.EMPTY);
 	private int burnLeft;
+	// How long the piece now burning lasts in all, for the flame.
+	private int burnTotal;
 	private List<PowerNetwork.Target> targets = List.of();
 	private int age;
 	private boolean shown;
@@ -45,7 +51,8 @@ public final class GeneratorBlockEntity extends BaseContainerBlockEntity impleme
 			return switch (index) {
 				case 0 -> power.amount();
 				case 1 -> burnLeft;
-				default -> shown ? 1 : 0;
+				case 2 -> shown ? 1 : 0;
+				default -> burnTotal;
 			};
 		}
 
@@ -55,7 +62,7 @@ public final class GeneratorBlockEntity extends BaseContainerBlockEntity impleme
 
 		@Override
 		public int getCount() {
-			return 3;
+			return 4;
 		}
 	};
 
@@ -67,9 +74,12 @@ public final class GeneratorBlockEntity extends BaseContainerBlockEntity impleme
 		// Fuel is only burned while there is room for what it makes.
 		boolean burning = false;
 		if (power.space() >= PER_TICK) {
-			if (burnLeft == 0 && isFuel(items.getFirst())) {
-				items.getFirst().shrink(1);
-				burnLeft = BURN_TICKS;
+			if (burnLeft == 0 && isFuel(items.getFirst()) && level instanceof ServerLevel server) {
+				burnLeft = burnTime(server, items.getFirst());
+				burnTotal = burnLeft;
+				if (burnLeft > 0) {
+					useUpOne(server);
+				}
 			}
 			if (burnLeft > 0) {
 				burnLeft--;
@@ -95,8 +105,28 @@ public final class GeneratorBlockEntity extends BaseContainerBlockEntity impleme
 		}
 	}
 
+	/** Anything with a furnace burn time; the same test on the client, so the slot agrees. */
 	private static boolean isFuel(ItemStack stack) {
-		return stack.is(Items.COAL) || stack.is(Items.CHARCOAL);
+		return stack.has(DataComponents.COOKING_FUEL);
+	}
+
+	/** Ticks the furnace would burn this item for. Coal gives 1600, so 32,000 RF as before. */
+	private int burnTime(ServerLevel server, ItemStack stack) {
+		return ResolvableInt.getFromItem(stack, DataComponents.COOKING_FUEL, CookingFuel::burnTime, getLootContext(server), 0);
+	}
+
+	/** Takes one piece, and leaves what it came in (an empty bucket) like a furnace does. */
+	private void useUpOne(ServerLevel server) {
+		ItemStack fuel = items.getFirst();
+		ItemStackTemplate remainder = fuel.getItem().getCraftingRemainder();
+		fuel.shrink(1);
+		if (remainder != null) {
+			if (fuel.isEmpty()) {
+				items.set(0, remainder.create());
+			} else {
+				Containers.dropItemStack(server, worldPosition.getX() + 0.5, worldPosition.getY() + 1.0, worldPosition.getZ() + 0.5, remainder.create());
+			}
+		}
 	}
 
 	@Override
@@ -176,6 +206,7 @@ public final class GeneratorBlockEntity extends BaseContainerBlockEntity impleme
 		ContainerHelper.saveAllItems(output, items);
 		output.putInt("power", power.amount());
 		output.putInt("burn", burnLeft);
+		output.putInt("burnTotal", burnTotal);
 	}
 
 	@Override
@@ -186,5 +217,7 @@ public final class GeneratorBlockEntity extends BaseContainerBlockEntity impleme
 		ContainerHelper.loadAllItems(input, items);
 		power.set(input.getIntOr("power", 0));
 		burnLeft = input.getIntOr("burn", 0);
+		// Saves from before this had no total; they were burning coal.
+		burnTotal = input.getIntOr("burnTotal", 1600);
 	}
 }

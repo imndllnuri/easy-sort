@@ -167,7 +167,7 @@
 	"easy-sort.book.at_desk": "Scrolls (at the desk)",
 	"easy-sort.book.contents": "Contents",
 	"easy-sort.book.core": "%1$s, at the desk",
-	"easy-sort.book.machine.generator": "Burns coal or charcoal. One piece makes 32,000 RF. It lights up and crackles while it works.\n- Press Links in its window to see its cables, machines and linked chests.\n- Needs a pickaxe to break.",
+	"easy-sort.book.machine.generator": "Burns anything a furnace can burn: coal, charcoal, logs, planks, sticks and more. It makes power for as long as the item would burn in a furnace, so one coal makes 32,000 RF and one log makes 6,000 RF. It lights up and crackles while it works.\n- Press Links in its window to see its cables, machines and linked chests.\n- Needs a pickaxe to break.",
 	"easy-sort.book.machine.cable": "Joins the Generator to machines.\n- Needs a pickaxe to break.",
 	"easy-sort.book.machine.organiser": "Learn the Organiser talent to make its core. Press Add, then right-click your chests. Right-click the Organiser to finish.\n- Equal items go to the chest with the most.\n- Each stack moved costs 100 RF.\n- Click a box with an item to leave that item alone.\n- Up to 16 chests, 16 blocks away.\n- Press Chests to see the linked chests.",
 	"easy-sort.book.machine.magic_chest": "Learn Magic Tricks to make its core. Put items in. Each goes to a chest nearby that already has it. The rest stays.\n- Reach: 4 blocks each way, up to 16.\n- Size: 27 slots, up to 108.\n- With 108 slots, sneak and use it with both hands empty for page 2.\n- Press Area in its window to see its reach and the chests in it.",

@@ -21,7 +21,7 @@ public final class GeneratorMenu extends AbstractContainerMenu {
 
 	/** The player's side. */
 	public GeneratorMenu(int id, Inventory inventory) {
-		this(id, inventory, new SimpleContainer(1), new SimpleContainerData(3));
+		this(id, inventory, new SimpleContainer(1), new SimpleContainerData(4));
 	}
 
 	GeneratorMenu(int id, Inventory inventory, Container fuel, ContainerData data) {
@@ -48,6 +48,11 @@ public final class GeneratorMenu extends AbstractContainerMenu {
 
 	public boolean shown() {
 		return data.get(2) != 0;
+	}
+
+	/** How long the piece that is burning lasts in all (at least 1, to divide by). */
+	public int burnTotal() {
+		return Math.max(1, data.get(3));
 	}
 
 	@Override
