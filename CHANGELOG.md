@@ -21,6 +21,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - **Coal Generator** and **Power Cable**: burn anything a furnace burns (coal, logs, planks, ...) for RF. Works with
   other mods' machines; on Fabric through the Team Reborn Energy library, packed
   inside the mod.
+- **Item cables** (copper, gold, diamond): right-click an end with an empty hand to open its
+  window: Off, Pull or Push, a filter of 5 pictures (only these / all but these),
+  Priority on Push ends and Split on Pull ends. Each option needs its talent. Works with
+  chests, barrels, furnaces and other vanilla containers.
 - **Gold and Diamond Power Cables**: they carry 800 and 3,200 RF per tick (copper:
   200). Two new talents unlock them (Gold Power Cables, then Diamond Power Cables).
   A cable line is as fast as its slowest cable. Recipe: 8 cables around a gold ingot

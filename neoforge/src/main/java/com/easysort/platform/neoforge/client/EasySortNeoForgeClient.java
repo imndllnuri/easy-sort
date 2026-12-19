@@ -11,6 +11,7 @@ import com.easysort.platform.common.desk.DeskContent;
 import com.easysort.platform.common.machine.MachineContent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import com.easysort.platform.neoforge.client.screen.GeneratorScreen;
+import com.easysort.platform.neoforge.client.screen.ItemCableScreen;
 import com.easysort.platform.neoforge.client.screen.OrganiserScreen;
 import com.easysort.core.action.EasySortAction;
 import com.easysort.platform.common.ClientTalents;
@@ -54,6 +55,7 @@ public final class EasySortNeoForgeClient {
 			event.register(DeskContent.menu, DeskScreen::new);
 			event.register(MachineContent.generatorMenu, GeneratorScreen::new);
 			event.register(MachineContent.organiserMenu, OrganiserScreen::new);
+			event.register(MachineContent.itemCableMenu, ItemCableScreen::new);
 			event.register(MachineContent.magicChestSmallMenu, MagicChestScreen::new);
 			event.register(MachineContent.magicChestMenu, MagicChestScreen::new);
 		});

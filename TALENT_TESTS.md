@@ -173,6 +173,23 @@ start with `/easysort talent`. A Magic chest never gets smaller.
 | P1 | Place a cable next to a generator or organiser | a plug shows where it joins (place old cables again) | [ ] |
 | P2 | Turn on a magic chest's Area and look from high up | the ground hides the box below it; a square marks the chest's floor | [ ] |
 
+### Item cables
+
+Start with `/easysort talent grant @s all` and a chest on each side of a cable line.
+
+| # | Do | You should see | OK? |
+|---|---|---|---|
+| I1 | Craft a copper cable core's cables and place a cable between two chests | an arm to each chest | [ ] |
+| I2 | Right-click an arm with an empty hand | a window: the end you clicked, Off, Pull, Push, filter boxes, Priority, Split | [ ] |
+| I3 | Set one end **Pull**, the other end of the line **Push** | items move from the Pull chest to the Push chest, 4 at a time, once a second | [ ] |
+| I4 | Click a filter box with dirt on the cursor, **Only these** | only dirt moves; **All but these** moves everything else | [ ] |
+| I5 | Two Push ends, one with Priority 3 | the Priority 3 chest fills first | [ ] |
+| I6 | Press **Split** on the Pull end | both Push chests get equal parts | [ ] |
+| I7 | Put a furnace on a Push end | items go in the top slot only | [ ] |
+| I8 | `/easysort talent revoke @s all`, `grant @s item_cables` (survival) | Pull, Push, filter, priority, split are grey and name their talent | [ ] |
+| I9 | Place a cable with no Item Cables talent | refused with a message | [ ] |
+| I10 | Hold an item and right-click a cable | the item is placed as usual, no window | [ ] |
+
 ### Power cables (tiers)
 
 | # | Do | You should see | OK? |

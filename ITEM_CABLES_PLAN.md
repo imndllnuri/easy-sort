@@ -68,7 +68,7 @@ Upgrades (several steps, each step is one scroll):
 - Each tier has its own colour, and **collar rings** so an item cable never looks like a
   power cable: copper orange, gold yellow, diamond cyan. The power cable stays dark brown.
 - A plug where the cable touches a block, like the power cable has today:
-  - **Off**: a small grey cap.
+  - **Off**: drawn as a plain arm (no cap).
   - **Pull**: a blue plug, arrow pointing out of the block.
   - **Push**: an amber plug, arrow pointing into the block.
 - Pull and Push also differ by arrow direction and by lightness, not only by colour.
@@ -86,7 +86,7 @@ Upgrades (several steps, each step is one scroll):
 - No power needed.
 - Item cables do **not** carry power. Power cables do not carry items. They never join.
 - Item cables join chests, furnaces and other item blocks, and also each other.
-  Different tiers can join. The slowest part of a line sets its speed. [proposal]
+  Different tiers can join. The cable at the **Pull** end sets the speed and length of its line.
 - Blocks from other mods work too, if they accept items the standard way.
 - The person who placed the cable is its owner. Creative gets everything.
 - Talents belong to the player who uses the end window, not to the cable owner. [proposal]

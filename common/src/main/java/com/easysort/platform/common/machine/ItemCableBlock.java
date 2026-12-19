@@ -3,6 +3,11 @@ package com.easysort.platform.common.machine;
 import com.easysort.core.machine.CableRules;
 import com.easysort.core.talent.Talent;
 import com.easysort.platform.common.TalentRules;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -164,6 +169,50 @@ public final class ItemCableBlock extends Block implements EntityBlock {
 			Direction direction, BlockPos neighbourPos, BlockState neighbourState, RandomSource random) {
 		EnumProperty<Side> property = SIDES.get(direction);
 		return state.setValue(property, sideFor(level, pos, direction, state.getValue(property)));
+	}
+
+	/**
+	 * The end next to a container that was clicked: the one whose arm is nearest to the hit point.
+	 * Cable to cable joins have nothing to set. Null when no end can be set.
+	 */
+	public static Direction endAt(Level level, BlockPos pos, BlockState state, Vec3 hit) {
+		Vec3 local = hit.subtract(pos.getX(), pos.getY(), pos.getZ());
+		Direction best = null;
+		double bestDistance = Double.MAX_VALUE;
+		for (Direction direction : Direction.values()) {
+			if (state.getValue(SIDES.get(direction)) == Side.NONE
+					|| level.getBlockState(pos.relative(direction)).getBlock() instanceof ItemCableBlock) {
+				continue;
+			}
+			// The middle of that arm.
+			Vec3 middle = new Vec3(0.5 + direction.getStepX() * 0.34, 0.5 + direction.getStepY() * 0.34, 0.5 + direction.getStepZ() * 0.34);
+			double distance = middle.distanceToSqr(local);
+			if (distance < bestDistance) {
+				bestDistance = distance;
+				best = direction;
+			}
+		}
+		return best;
+	}
+
+	@Override
+	protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+		// With something in hand the click places it, as with any block.
+		if (!player.getMainHandItem().isEmpty()) {
+			return InteractionResult.PASS;
+		}
+		Direction end = endAt(level, pos, state, hit.getLocation());
+		if (end == null) {
+			if (!level.isClientSide()) {
+				player.sendOverlayMessage(Component.translatable("easy-sort.cable.no_end"));
+			}
+			return InteractionResult.SUCCESS;
+		}
+		if (!level.isClientSide() && level.getBlockEntity(pos) instanceof ItemCableBlockEntity cable) {
+			player.openMenu(new SimpleMenuProvider((id, inventory, opener) -> new ItemCableMenu(id, inventory, cable, end),
+					getName()));
+		}
+		return InteractionResult.SUCCESS;
 	}
 
 	@Override

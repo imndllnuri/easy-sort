@@ -5,6 +5,7 @@ import com.easysort.core.machine.PowerRules;
 import com.easysort.platform.common.machine.CableBlock;
 import com.easysort.platform.common.machine.ItemCableBlock;
 import com.easysort.platform.common.machine.ItemCableBlockEntity;
+import com.easysort.platform.common.machine.ItemCableMenu;
 import com.easysort.platform.common.machine.ForeignPower;
 import com.easysort.platform.common.machine.GeneratorBlock;
 import com.easysort.platform.common.machine.GeneratorBlockEntity;
@@ -102,6 +103,8 @@ final class NeoForgeMachines {
 		DeferredRegister<MenuType<?>> menus = DeferredRegister.create(Registries.MENU, "easysort");
 		menus.register(MachineContent.GENERATOR,
 				() -> MachineContent.generatorMenu = new MenuType<>(GeneratorMenu::new, FeatureFlags.VANILLA_SET));
+		menus.register("item_cable",
+				() -> MachineContent.itemCableMenu = new MenuType<>(ItemCableMenu::new, FeatureFlags.VANILLA_SET));
 		menus.register(MachineContent.ORGANISER,
 				() -> MachineContent.organiserMenu = new MenuType<>(OrganiserMenu::new, FeatureFlags.VANILLA_SET));
 		menus.register(MachineContent.MAGIC_CHEST + "_small", () -> MachineContent.magicChestSmallMenu =

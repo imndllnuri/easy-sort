@@ -5,6 +5,7 @@ import com.easysort.core.machine.PowerRules;
 import com.easysort.platform.common.machine.CableBlock;
 import com.easysort.platform.common.machine.ItemCableBlock;
 import com.easysort.platform.common.machine.ItemCableBlockEntity;
+import com.easysort.platform.common.machine.ItemCableMenu;
 import com.easysort.platform.common.machine.ForeignPower;
 import com.easysort.platform.common.machine.GeneratorBlock;
 import com.easysort.platform.common.machine.GeneratorBlockEntity;
@@ -73,6 +74,9 @@ final class FabricMachines {
 		}
 		MachineContent.itemCableType = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("item_cable"),
 				FabricBlockEntityTypeBuilder.create(ItemCableBlockEntity::new, itemCables).build());
+
+		MachineContent.itemCableMenu = Registry.register(BuiltInRegistries.MENU, id("item_cable"),
+				new MenuType<>(ItemCableMenu::new, FeatureFlags.VANILLA_SET));
 
 		Block organiser = block(MachineContent.ORGANISER, OrganiserBlock::new,
 				properties -> properties.mapColor(MapColor.METAL).strength(3.5F).sound(SoundType.METAL).requiresCorrectToolForDrops(), items);

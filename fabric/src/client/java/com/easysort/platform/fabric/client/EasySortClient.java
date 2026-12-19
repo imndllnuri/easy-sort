@@ -11,6 +11,7 @@ import com.easysort.platform.common.desk.DeskContent;
 import com.easysort.platform.common.machine.MachineContent;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 import com.easysort.platform.fabric.client.screen.GeneratorScreen;
+import com.easysort.platform.fabric.client.screen.ItemCableScreen;
 import com.easysort.platform.fabric.client.screen.OrganiserScreen;
 import com.easysort.core.action.EasySortAction;
 import com.easysort.platform.fabric.EasySort;
@@ -50,6 +51,7 @@ public final class EasySortClient implements ClientModInitializer {
 		MenuScreens.register(DeskContent.menu, DeskScreen::new);
 		MenuScreens.register(MachineContent.generatorMenu, GeneratorScreen::new);
 		MenuScreens.register(MachineContent.organiserMenu, OrganiserScreen::new);
+		MenuScreens.register(MachineContent.itemCableMenu, ItemCableScreen::new);
 		MenuScreens.register(MachineContent.magicChestSmallMenu, MagicChestScreen::new);
 		MenuScreens.register(MachineContent.magicChestMenu, MagicChestScreen::new);
 		BlockEntityRenderers.register(MachineContent.magicChestType, MagicChestRenderer::new);

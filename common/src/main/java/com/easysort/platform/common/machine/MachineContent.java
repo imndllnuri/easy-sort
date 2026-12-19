@@ -31,6 +31,7 @@ public final class MachineContent {
 
 	/** One type for the three item cable blocks. */
 	public static BlockEntityType<ItemCableBlockEntity> itemCableType;
+	public static MenuType<ItemCableMenu> itemCableMenu;
 
 	public static BlockEntityType<OrganiserBlockEntity> organiserType;
 	public static MenuType<OrganiserMenu> organiserMenu;

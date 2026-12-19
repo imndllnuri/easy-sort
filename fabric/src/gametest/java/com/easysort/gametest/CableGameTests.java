@@ -189,4 +189,58 @@ public class CableGameTests {
 		helper.assertTrue(item.getValue(ItemCableBlock.side(Direction.WEST)) == Side.NONE, Component.literal("an item cable joined a power cable"));
 		helper.succeed();
 	}
+
+	/** What a player does: open the window of an end, press Pull and Push, set a filter. */
+	@GameTest(maxTicks = 120)
+	public void theEndWindowSetsPullPushAndTheFilter(GameTestHelper helper) {
+		BlockPos from = new BlockPos(0, 1, 1);
+		BlockPos to = new BlockPos(4, 1, 1);
+		helper.setBlock(from, Blocks.BARREL);
+		helper.setBlock(to, Blocks.BARREL);
+		// Two cables, joined to each other and to a barrel each. Every end starts Off.
+		helper.setBlock(new BlockPos(1, 1, 1), cable(Direction.WEST, Side.ARM, Direction.EAST, Side.ARM));
+		helper.setBlock(new BlockPos(2, 1, 1), cable(Direction.WEST, Side.ARM, Direction.EAST, Side.ARM));
+		helper.setBlock(new BlockPos(3, 1, 1), cable(Direction.WEST, Side.ARM, Direction.EAST, Side.ARM));
+		put(helper, from, new ItemStack(Items.IRON_INGOT, 10), new ItemStack(Items.DIRT, 10));
+
+		net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		BlockPos first = helper.absolutePos(new BlockPos(1, 1, 1));
+		player.snapTo(first.getX() + 0.5, first.getY() + 1.0, first.getZ() + 0.5);
+		BlockPos last = helper.absolutePos(new BlockPos(3, 1, 1));
+		// A click on the west arm of the first cable is the west end.
+		helper.assertTrue(com.easysort.platform.common.machine.ItemCableBlock.endAt(helper.getLevel(), first,
+				helper.getLevel().getBlockState(first), net.minecraft.world.phys.Vec3.atLowerCornerOf(first).add(0.1, 0.5, 0.5)) == Direction.WEST,
+				Component.literal("the west arm should give the west end"));
+
+		ItemCableBlockEntity pullCable = helper.getBlockEntity(new BlockPos(1, 1, 1), ItemCableBlockEntity.class);
+		ItemCableBlockEntity pushCable = helper.getBlockEntity(new BlockPos(3, 1, 1), ItemCableBlockEntity.class);
+		com.easysort.platform.common.machine.ItemCableMenu pull = new com.easysort.platform.common.machine.ItemCableMenu(1,
+				player.getInventory(), pullCable, Direction.WEST);
+		com.easysort.platform.common.machine.ItemCableMenu push = new com.easysort.platform.common.machine.ItemCableMenu(2,
+				player.getInventory(), pushCable, Direction.EAST);
+		helper.assertTrue(pull.clickMenuButton(player, com.easysort.platform.common.machine.ItemCableMenu.PULL), Component.literal("Pull refused"));
+		helper.assertTrue(push.clickMenuButton(player, com.easysort.platform.common.machine.ItemCableMenu.PUSH), Component.literal("Push refused"));
+		helper.assertTrue(pullCable.mode(Direction.WEST) == CableRules.Mode.PULL && pull.mode() == CableRules.Mode.PULL,
+				Component.literal("the west end should be Pull"));
+		helper.assertTrue(pushCable.mode(Direction.EAST) == CableRules.Mode.PUSH, Component.literal("the east end should be Push"));
+
+		// Filter: only dirt, set by clicking the first box with dirt on the cursor.
+		pull.setCarried(new ItemStack(Items.DIRT));
+		pull.clicked(0, 0, net.minecraft.world.inventory.ContainerInput.PICKUP, player);
+		helper.assertTrue(pullCable.filterBox(Direction.WEST, 0).is(Items.DIRT), Component.literal("the filter box should hold a dirt picture"));
+		helper.assertTrue(pull.getCarried().is(Items.DIRT), Component.literal("the real item stays on the cursor"));
+		pull.setCarried(ItemStack.EMPTY);
+		pull.clickMenuButton(player, com.easysort.platform.common.machine.ItemCableMenu.PRIORITY_UP);
+		push.clickMenuButton(player, com.easysort.platform.common.machine.ItemCableMenu.PRIORITY_UP);
+		helper.assertTrue(pushCable.priority(Direction.EAST) == 1, Component.literal("priority up"));
+		pull.clickMenuButton(player, com.easysort.platform.common.machine.ItemCableMenu.SPLIT);
+		helper.assertTrue(pullCable.split(Direction.WEST), Component.literal("split on"));
+
+		helper.runAfterDelay(60, () -> {
+			helper.assertTrue(count(helper, to, Items.DIRT) >= 4, Component.literal("dirt should pass, got " + count(helper, to, Items.DIRT)));
+			helper.assertTrue(count(helper, to, Items.IRON_INGOT) == 0, Component.literal("iron is not on the list"));
+			helper.assertTrue(last != null, Component.literal("ok"));
+			helper.succeed();
+		});
+	}
 }
