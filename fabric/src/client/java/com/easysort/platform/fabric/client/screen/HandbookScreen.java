@@ -541,7 +541,7 @@ public final class HandbookScreen extends Screen {
 		int total = Math.max(1, (found.size() + ENTRIES_PER_PAGE - 1) / ENTRIES_PER_PAGE);
 		if (total > 1) {
 			Component number = Component.translatable("book.pageIndicator", page + 1, total);
-			graphics.text(this.font, number, x + (TEXT_WIDTH - this.font.width(number)) / 2, top() + 160, INK, false);
+			graphics.text(this.font, number, left() + 148 - this.font.width(number), top() + 16, INK, false);
 		}
 	}
 

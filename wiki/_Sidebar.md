@@ -1,0 +1,8 @@
+- [Home](Home)
+- [Getting Started](Getting-Started)
+- [Talents](Talents-and-the-Scribing-Desk)
+- [Item Cables](Item-Cables)
+- [Power and Generators](Power-and-Generators)
+- [Auto-compact](Auto-compact)
+- [Inventory Help](Inventory-Help)
+- [FAQ](FAQ)

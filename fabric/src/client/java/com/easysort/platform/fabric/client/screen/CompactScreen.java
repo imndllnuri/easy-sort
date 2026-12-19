@@ -58,8 +58,8 @@ public final class CompactScreen extends AbstractContainerScreen<CompactMenu> {
 		}
 		small.setMessage(Component.translatable(menu.small() ? "easy-sort.compact.small_on" : "easy-sort.compact.small_off"));
 		big.setMessage(Component.translatable(menu.big() ? "easy-sort.compact.big_on" : "easy-sort.compact.big_off"));
-		graphics.text(font, Component.translatable("easy-sort.compact.items"), leftPos + 8, topPos + 36, 0xFF222222, false);
-		graphics.text(font, Component.translatable("easy-sort.compact.becomes"), leftPos + 8, topPos + 66, 0xFF222222, false);
+		graphics.text(font, Component.translatable("easy-sort.compact.items"), leftPos + 8, topPos + 34, 0xFF222222, false);
+		graphics.text(font, Component.translatable("easy-sort.compact.becomes"), leftPos + 8, topPos + 64, 0xFF222222, false);
 		graphics.text(font, Component.translatable("easy-sort.compact.min", menu.min() == 0 ? Component.translatable("easy-sort.compact.none") : Component.literal("" + menu.min())),
 				leftPos + 8, topPos + 98, 0xFF222222, false);
 		graphics.text(font, Component.translatable("easy-sort.compact.max", menu.max() == 0 ? Component.translatable("easy-sort.compact.none") : Component.literal("" + menu.max())),
