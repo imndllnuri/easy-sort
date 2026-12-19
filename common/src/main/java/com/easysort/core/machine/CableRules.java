@@ -1,5 +1,7 @@
 package com.easysort.core.machine;
 
+import com.easysort.core.config.Settings;
+
 import java.util.Arrays;
 import java.util.Collection;
 
@@ -12,25 +14,19 @@ public final class CableRules {
 	 * diamond 64 every quarter second. A pump lets a line go further (see {@code ItemPumpBlock}).
 	 */
 	public enum Tier {
-		COPPER("copper", 4, 20, 8),
-		GOLD("gold", 16, 10, 16),
-		DIAMOND("diamond", 64, 5, 32);
+		COPPER("copper"),
+		GOLD("gold"),
+		DIAMOND("diamond");
 
 		private final String id;
-		private final int items;
-		private final int interval;
-		private final int length;
 
-		Tier(String id, int items, int interval, int length) {
+		Tier(String id) {
 			this.id = id;
-			this.items = items;
-			this.interval = interval;
-			this.length = length;
 		}
 
 		/** Ticks between moves with no Cable Speed step. */
 		public int interval() {
-			return interval;
+			return Settings.get().cableInterval[ordinal()];
 		}
 
 		public String id() {
@@ -38,12 +34,12 @@ public final class CableRules {
 		}
 
 		public int items() {
-			return items;
+			return Settings.get().cableItems[ordinal()];
 		}
 
 		/** Cables in one line, counted from the Pull end. */
 		public int length() {
-			return length;
+			return Settings.get().cableLength[ordinal()];
 		}
 	}
 

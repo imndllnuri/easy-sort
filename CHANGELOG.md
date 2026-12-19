@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- **Gameplay config**: `config/easy-sort-gameplay.json` and a window (Mods list on NeoForge, Mod Menu on Fabric, or the Settings button on a chest) to change cable speeds and lengths, power cable limits, generator power and storage, organiser numbers, Find range and Auto-compact speed. Wrong values are fixed to a safe range.
+
 ## [1.8.0-beta.1] - 2026-12-19
 
 Beta test build. Meant for testing with other mods. Please report problems on GitHub.

@@ -58,6 +58,7 @@ public final class EasySortNeoForge {
 
 	public EasySortNeoForge(IEventBus modEventBus, ModContainer modContainer) {
 		LOGGER.info("Easy Sort (NeoForge) initializing");
+		com.easysort.platform.common.SettingsFile.load(net.neoforged.fml.loading.FMLPaths.CONFIGDIR.get());
 		modEventBus.addListener(NetworkSetup::register);
 
 		DeferredRegister<GameRule<?>> gameRules = DeferredRegister.create(Registries.GAME_RULE,
@@ -107,6 +108,8 @@ public final class EasySortNeoForge {
 		// so it never loads on a dedicated server.
 		if (FMLEnvironment.getDist() == Dist.CLIENT) {
 			EasySortNeoForgeClient.init(modEventBus);
+			modContainer.registerExtensionPoint(net.neoforged.neoforge.client.gui.IConfigScreenFactory.class,
+					(container, parent) -> new com.easysort.platform.neoforge.client.screen.EasySortConfigScreen(parent));
 		}
 	}
 

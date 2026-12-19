@@ -42,7 +42,7 @@ class CompactRulesTest {
 
 	@Test
 	void aPassIsCapped() {
-		assertEquals(CompactRules.MAX_CRAFTS_PER_PASS, CompactRules.crafts(100000, 9, 1, 0, 0, 0));
+		assertEquals(CompactRules.maxCraftsPerPass(), CompactRules.crafts(100000, 9, 1, 0, 0, 0));
 	}
 
 	@Test

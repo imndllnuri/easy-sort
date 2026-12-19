@@ -5,4 +5,5 @@
 - [Power and Generators](Power-and-Generators)
 - [Auto-compact](Auto-compact)
 - [Inventory Help](Inventory-Help)
+- [Configuration](Configuration)
 - [FAQ](FAQ)

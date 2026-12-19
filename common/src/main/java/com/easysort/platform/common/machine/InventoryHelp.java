@@ -82,13 +82,13 @@ public final class InventoryHelp {
 	}
 
 	/**
-	 * The chests, barrels and shulker boxes within {@link HelpRules#FIND_RADIUS} that hold something that
+	 * The chests, barrels and shulker boxes within {@link HelpRules#findRadius()} that hold something that
 	 * matches. Only loaded chunks are looked at. It ignores a chest's protection by a claim mod, so it
 	 * can show where something is, but not what else is in the chest.
 	 */
 	public static List<BlockPos> findIn(ServerLevel level, BlockPos center, String query) {
 		Set<BlockPos> found = new LinkedHashSet<>();
-		int radius = HelpRules.FIND_RADIUS;
+		int radius = HelpRules.findRadius();
 		for (int chunkX = (center.getX() - radius) >> 4; chunkX <= (center.getX() + radius) >> 4; chunkX++) {
 			for (int chunkZ = (center.getZ() - radius) >> 4; chunkZ <= (center.getZ() + radius) >> 4; chunkZ++) {
 				LevelChunk chunk = level.getChunkSource().getChunkNow(chunkX, chunkZ);

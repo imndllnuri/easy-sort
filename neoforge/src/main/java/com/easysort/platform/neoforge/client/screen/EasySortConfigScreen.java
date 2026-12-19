@@ -62,11 +62,16 @@ public final class EasySortConfigScreen extends Screen {
 					Component.translatable(Talent.AUTO_SORT.translationKey()))));
 		}
 
+		this.addRenderableWidget(Button.builder(Component.translatable("easy-sort.config.gameplay"),
+						button -> this.minecraft.setScreenAndShow(new GameplaySettingsScreen(this)))
+				.bounds(this.width / 2 - 100, this.height / 2 + 38, 200, 20)
+				.build());
+
 		this.addRenderableWidget(Button.builder(Component.translatable("gui.done"), button -> {
 					EasySortClientConfig.update(primarySortKey, autoSortOnClose, autoSortSeconds);
 					this.onClose();
 				})
-				.bounds(this.width / 2 - 100, this.height / 2 + 44, 200, 20)
+				.bounds(this.width / 2 - 100, this.height / 2 + 66, 200, 20)
 				.build());
 	}
 

@@ -1,14 +1,31 @@
 package com.easysort.core.machine;
 
+import com.easysort.core.config.Settings;
+
 /** The machines' numbers, in one place. See MACHINES_PLAN.md. */
 public final class MachineRules {
 
-	public static final int ORGANISER_CAPACITY = 10_000;
-	public static final int POWER_PER_STACK = 100;
+	public static int organiserCapacity() {
+		return Settings.get().organiserCapacity;
+	}
+
+	public static int powerPerStack() {
+		return Settings.get().powerPerStack;
+	}
+
 	/** How many stacks the organiser moves at most, once a second. */
-	public static final int STACKS_PER_RUN = 8;
-	public static final int MAX_LINKS = 16;
-	public static final int LINK_RANGE = 16;
+	public static int stacksPerRun() {
+		return Settings.get().stacksPerRun;
+	}
+
+	public static int maxLinks() {
+		return Settings.get().maxLinks;
+	}
+
+	public static int linkRange() {
+		return Settings.get().linkRange;
+	}
+
 	public static final int IGNORE_SLOTS = 5;
 
 	/** A magic chest never holds more than this. */

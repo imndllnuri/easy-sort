@@ -11,6 +11,7 @@ Easy Sort is a light inventory mod for Minecraft (Fabric and NeoForge). It sorts
 - [Power, Cables and Generators](Power-and-Generators)
 - [Auto-compact](Auto-compact)
 - [Inventory Help](Inventory-Help)
+- [Configuration](Configuration)
 - [FAQ](FAQ)
 
 The in-game **Sorter's Handbook** has the same chapters, with search.

@@ -1,5 +1,7 @@
 package com.easysort.core.help;
 
+import com.easysort.core.config.Settings;
+
 import java.util.Locale;
 
 /** The small rules of Inventory help: no Minecraft here, so they are unit tested. */
@@ -8,12 +10,17 @@ public final class HelpRules {
 	public static final int MAX_LABEL = 32;
 	public static final int MAX_JUNK = 64;
 	/** How far "Find item" looks, in blocks, in every direction. */
-	public static final int FIND_RADIUS = 24;
+	public static int findRadius() {
+		return Settings.get().findRadius;
+	}
+
 	public static final int MAX_FOUND = 64;
 	/** Ticks a player must wait between two searches. */
 	public static final int FIND_COOLDOWN = 20;
 	/** Ticks the marks of a search stay. */
-	public static final int MARK_TICKS = 300;
+	public static int markTicks() {
+		return Settings.get().findGlowSeconds * 20;
+	}
 
 	private HelpRules() {
 	}

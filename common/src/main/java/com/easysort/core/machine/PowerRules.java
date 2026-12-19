@@ -1,5 +1,7 @@
 package com.easysort.core.machine;
 
+import com.easysort.core.config.Settings;
+
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -17,16 +19,14 @@ public final class PowerRules {
 
 	/** How much power (RF) one cable lets through each tick. */
 	public enum Tier {
-		COPPER("copper", 200),
-		GOLD("gold", 800),
-		DIAMOND("diamond", 3200);
+		COPPER("copper"),
+		GOLD("gold"),
+		DIAMOND("diamond");
 
 		private final String id;
-		private final int perTick;
 
-		Tier(String id, int perTick) {
+		Tier(String id) {
 			this.id = id;
-			this.perTick = perTick;
 		}
 
 		public String id() {
@@ -34,35 +34,24 @@ public final class PowerRules {
 		}
 
 		public int perTick() {
-			return perTick;
+			return Settings.get().powerCableLimit[ordinal()];
 		}
 	}
 
 	/** How fast the fuel burns: a gold generator burns 4 times faster and makes 4 times the power per tick. */
 	public static int generatorSpeed(Tier tier) {
-		return switch (tier) {
-			case COPPER -> 1;
-			case GOLD -> 4;
-			case DIAMOND -> 16;
-		};
+		return Settings.get().generatorSpeed[tier.ordinal()];
 	}
 
 	/** RF a generator makes each tick while it burns. Fuel gives the same total at every tier. */
 	public static int generatorPerTick(Tier tier) {
-		return GENERATOR_BASE * generatorSpeed(tier);
+		return Settings.get().generatorBaseRf * generatorSpeed(tier);
 	}
 
 	/** What a generator stores. Below 65,536, because the window gets it in 16 bits. */
 	public static int generatorCapacity(Tier tier) {
-		return switch (tier) {
-			case COPPER -> 10_000;
-			case GOLD -> 40_000;
-			case DIAMOND -> 60_000;
-		};
+		return Settings.get().generatorCapacity[tier.ordinal()];
 	}
-
-	/** The copper generator makes this many RF per tick. */
-	public static final int GENERATOR_BASE = 20;
 
 	/** A walk goes through at most this many cables, the best ones first. */
 	public static final int MAX_CABLES = 256;

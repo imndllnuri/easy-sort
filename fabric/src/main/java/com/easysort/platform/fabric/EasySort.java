@@ -62,6 +62,7 @@ public final class EasySort implements ModInitializer {
 	@Override
 	public void onInitialize() {
 		LOGGER.info("Easy Sort initializing");
+		com.easysort.platform.common.SettingsFile.load(net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir());
 		SortContainerPayload.register();
 		SortContainerServerHandler.register();
 		SortPlayerInventoryPayload.register();

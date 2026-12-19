@@ -52,7 +52,7 @@ public final class Linking {
 		}
 		OrganiserBlockEntity.Linked result = organiser.link(pos);
 		player.sendOverlayMessage(Component.translatable("easy-sort.organiser." + result.name().toLowerCase(java.util.Locale.ROOT),
-				organiser.links().size(), result == OrganiserBlockEntity.Linked.TOO_FAR ? MachineRules.LINK_RANGE : MachineRules.MAX_LINKS));
+				organiser.links().size(), result == OrganiserBlockEntity.Linked.TOO_FAR ? MachineRules.linkRange() : MachineRules.maxLinks()));
 		return true;
 	}
 }

@@ -27,7 +27,7 @@ import java.util.List;
 public final class OrganiserBlockEntity extends BlockEntity implements PowerHolder, AreaShown {
 
 	private List<PowerNetwork.Source> sources = List.of();
-	private final EnergyBuffer power = new EnergyBuffer(MachineRules.ORGANISER_CAPACITY);
+	private final EnergyBuffer power = new EnergyBuffer(MachineRules.organiserCapacity());
 	private final List<BlockPos> links = new ArrayList<>();
 	/** Pictures of the items to leave alone, not real items. */
 	final SimpleContainer ignored = new SimpleContainer(MachineRules.IGNORE_SLOTS) {
@@ -90,9 +90,9 @@ public final class OrganiserBlockEntity extends BlockEntity implements PowerHold
 		Linked result;
 		if (links.remove(pos)) {
 			result = Linked.REMOVED;
-		} else if (pos.distChessboard(worldPosition) > MachineRules.LINK_RANGE) {
+		} else if (pos.distChessboard(worldPosition) > MachineRules.linkRange()) {
 			return Linked.TOO_FAR;
-		} else if (links.size() >= MachineRules.MAX_LINKS) {
+		} else if (links.size() >= MachineRules.maxLinks()) {
 			return Linked.FULL;
 		} else {
 			links.add(pos);
@@ -125,7 +125,7 @@ public final class OrganiserBlockEntity extends BlockEntity implements PowerHold
 		if (links.removeIf(pos -> level.isLoaded(pos) && !Stores.isStore(level, pos))) {
 			sync();
 		}
-		int affordable = Math.min(MachineRules.STACKS_PER_RUN, power.amount() / MachineRules.POWER_PER_STACK);
+		int affordable = Math.min(MachineRules.stacksPerRun(), power.amount() / MachineRules.powerPerStack());
 		if (!working || affordable == 0) {
 			return;
 		}
@@ -134,7 +134,7 @@ public final class OrganiserBlockEntity extends BlockEntity implements PowerHold
 		List<Container> stores = nearest.stream().map(pos -> Stores.open(level, pos)).filter(java.util.Objects::nonNull).toList();
 		int moved = Organising.run(stores, this::ignores, affordable);
 		if (moved > 0) {
-			power.extract(moved * MachineRules.POWER_PER_STACK);
+			power.extract(moved * MachineRules.powerPerStack());
 			setChanged();
 		}
 	}

@@ -47,11 +47,11 @@ public final class OrganiserScreen extends AbstractContainerScreen<OrganiserMenu
 			MachinePanel.slot(graphics, leftPos + slot.x, topPos + slot.y);
 		}
 		working.setMessage(Component.translatable(menu.working() ? "easy-sort.organiser.on" : "easy-sort.organiser.off"));
-		graphics.text(font, Component.translatable("easy-sort.organiser.linked", menu.links(), MachineRules.MAX_LINKS),
+		graphics.text(font, Component.translatable("easy-sort.organiser.linked", menu.links(), MachineRules.maxLinks()),
 				leftPos + 8, topPos + 37, 0xFF222222, false);
 		graphics.text(font, Component.translatable("easy-sort.organiser.ignore"), leftPos + 8, topPos + 47, 0xFF222222, false);
 		area.setMessage(Component.translatable(menu.shown() ? "easy-sort.machine.chests_on" : "easy-sort.machine.chests_off"));
-		MachinePanel.power(graphics, font, leftPos + 156, topPos + 18, menu.power(), MachineRules.ORGANISER_CAPACITY,
+		MachinePanel.power(graphics, font, leftPos + 156, topPos + 18, menu.power(), MachineRules.organiserCapacity(),
 				mouseX, mouseY);
 	}
 }

@@ -1,11 +1,16 @@
 package com.easysort.core.machine;
 
+import com.easysort.core.config.Settings;
+
 /** The counting for Auto-compact: how many crafts a chest may do. No Minecraft here, so it is unit tested. */
 public final class CompactRules {
 
 	public static final int FILTER_BOXES = 9;
 	/** Crafts per chest per pass, so a huge chest cannot stall the server. */
-	public static final int MAX_CRAFTS_PER_PASS = 64;
+	public static int maxCraftsPerPass() {
+		return Settings.get().maxCraftsPerPass;
+	}
+
 	public static final int MAX_LIMIT = 3456;
 
 	private CompactRules() {
@@ -24,7 +29,7 @@ public final class CompactRules {
 		if (cells <= 0 || per <= 0 || loose < cells) {
 			return 0;
 		}
-		int crafts = Math.min(loose / cells, MAX_CRAFTS_PER_PASS);
+		int crafts = Math.min(loose / cells, maxCraftsPerPass());
 		if (max > 0) {
 			int room = max - have;
 			if (room < per) {

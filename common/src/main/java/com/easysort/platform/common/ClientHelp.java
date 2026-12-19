@@ -29,7 +29,7 @@ public final class ClientHelp {
 		switch (reply.kind()) {
 			case InventoryHelp.REPLY_FOUND -> {
 				MARKS.clear();
-				reply.positions().forEach(pos -> MARKS.put(pos.immutable(), now + HelpRules.MARK_TICKS));
+				reply.positions().forEach(pos -> MARKS.put(pos.immutable(), now + HelpRules.markTicks()));
 				foundCount = reply.positions().size();
 			}
 			case InventoryHelp.REPLY_JUNK -> junk = List.copyOf(reply.texts());

@@ -31,9 +31,15 @@ dependencies {
 
 repositories {
 	maven { url = 'https://maven.modmuss50.me/' }
+	maven { url = 'https://maven.terraformersmc.com/releases/' }
 }
 
 dependencies {
 	// The power system Fabric mods share; packed inside our jar.
 	include(implementation('teamreborn:energy:5.0.0'))
+}
+
+dependencies {
+	// Only to compile the Mod Menu entry; Mod Menu itself stays optional at run time.
+	clientCompileOnly "com.terraformersmc:modmenu:22.0.0-rc.3"
 }
