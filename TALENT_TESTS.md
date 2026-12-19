@@ -197,3 +197,24 @@ To jump straight to the scroll trades:
 | G12 | Trade with a new Scribe | two of: paper for emerald, emerald for paper, emerald for copper | [ ] |
 | G13 | Trade with a level 2 Scribe | the three scrolls, 8 emeralds each | [ ] |
 
+
+## H. New desk screen
+
+Open the desk in survival, then try the same in creative. Do it on both loaders.
+
+| # | Do | You should see | OK? |
+|---|---|---|---|
+| H1 | Open the desk | a bigger window with tabs **Inventory** and **Machines** (no Cables tab yet), a search box, four filter buttons, a side panel | [ ] |
+| H2 | Click the two tabs | the tree changes; each tab shows learned/total, like `Inventory 0/11` | [ ] |
+| H3 | Hover a talent | its name and its state in a tooltip | [ ] |
+| H4 | Look at the corner badge of each box | check = in use, two bars = learned but not in use, plus = you can learn it, lock = locked | [ ] |
+| H5 | Look at the lines | grey between talents; green when both ends are learned | [ ] |
+| H6 | Upgrades (More stars, Profiles, Chest size, Chest reach) | they sit under their talent, with `0/3` style steps under the box | [ ] |
+| H7 | Click **All**, **Can learn**, **Learned**, **Locked** | boxes that do not match fade | [ ] |
+| H8 | Type `res` in the search box | only Restock stays bright. Clear it and all return | [ ] |
+| H9 | Click **+ Slot (15)** at the top (give yourself XP first) | a puzzle starts for the slot scroll; after you win, "Active talents" goes up by one | [ ] |
+| H10 | Open a puzzle from the tree and play it | the puzzle window is the old size, centred. Cards, grid, arrows, buttons and `?` all work | [ ] |
+| H11 | Press **Back** from a puzzle | the big window comes back with the same tab | [ ] |
+| H12 | Window size 854x480 (or GUI scale 4) | the window shrinks to fit, nothing is outside it | [ ] |
+| H13 | Click the `?` button | the handbook opens at the desk page | [ ] |
+| H14 | Make a core (Organiser) | the **Make the core** button works as before | [ ] |

@@ -1,5 +1,6 @@
 package com.easysort.platform.neoforge.client.screen;
 
+import com.easysort.core.talent.DeskLayout;
 import com.easysort.core.talent.PlayerTalents;
 import com.easysort.core.desk.ChestPacking;
 import com.easysort.core.desk.CoreCost;
@@ -13,6 +14,7 @@ import com.easysort.core.talent.Upgrade;
 import com.easysort.platform.common.desk.DeskMenu;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -22,13 +24,25 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
+
 /** The talent tree on the left, the chosen skill on the right, or the puzzle. */
 public final class DeskScreen extends AbstractContainerScreen<DeskMenu> {
 
 	private static final int WIDTH = 320;
 	private static final int HEIGHT = 196;
-	private static final int NODE = 24;
-	private static final int PANEL_LEFT = 186;
+	// The tree view is bigger than the puzzles; it shrinks to fit a small screen.
+	private static final int TREE_W = 440;
+	private static final int TREE_H = 250;
+	private static final int NODE = 28;
+	private static final int CELL_W = 44;
+	private static final int CELL_H = 44;
+	private static final int PANEL_W = 130;
+	private static final int BODY_TOP = 60;
+	private static final String[] FILTERS = {"all", "can_learn", "learned", "locked"};
 	private static final int BUTTON_TOP = 168;
 	private static final int CARD = 30;
 	// Chest Packing: a board cell, and a square of a waiting piece.
@@ -43,12 +57,14 @@ public final class DeskScreen extends AbstractContainerScreen<DeskMenu> {
 	private static final int OPEN = 0xFFE0A81C;
 	private static final int LOCKED = 0xFF6F6F6F;
 
-	// Column and row of every scroll number, in the order of the two enums.
-	private static final int[][] PLACES = {
-			{0, 0}, {1, 0}, {3, 0}, {0, 1}, {1, 1}, {3, 1}, {0, 2}, {2, 1}, {4, 3}, {0, 3},
-			{4, 0}, {4, 1}, {4, 2}, {1, 3}, {2, 3}};
-
 	private int selected;
+	private DeskLayout.Tab tab = DeskLayout.Tab.INVENTORY;
+	private int filter;
+	private String query = "";
+	private EditBox search;
+	// The size of the window drawn now: the tree view and the puzzles differ.
+	private int winW = WIDTH;
+	private int winH = HEIGHT;
 
 	public DeskScreen(DeskMenu menu, Inventory inventory, Component title) {
 		super(menu, inventory, title, WIDTH, HEIGHT);
@@ -61,8 +77,9 @@ public final class DeskScreen extends AbstractContainerScreen<DeskMenu> {
 	@Override
 	public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partial) {
 		super.extractBackground(graphics, mouseX, mouseY, partial);
-		graphics.fill(leftPos, topPos, leftPos + WIDTH, topPos + HEIGHT, 0xFFC6C6C6);
-		graphics.outline(leftPos, topPos, WIDTH, HEIGHT, 0xFF000000);
+		fit();
+		graphics.fill(leftPos, topPos, leftPos + winW, topPos + winH, 0xFFC6C6C6);
+		graphics.outline(leftPos, topPos, winW, winH, 0xFF000000);
 		if (playing()) {
 			extractPuzzle(graphics, mouseX, mouseY);
 		} else {
@@ -78,35 +95,237 @@ public final class DeskScreen extends AbstractContainerScreen<DeskMenu> {
 	}
 
 	private void extractTree(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-		text(graphics, title, 8, 7);
-		String[] columns = {"packing", "keeping", "hauling", "more"};
-		// The middle of each heading; Keeping spans two columns.
-		int[] middles = {22, 73, 124, 158};
-		for (int i = 0; i < columns.length; i++) {
-			Component name = Component.translatable("easy-sort.desk." + columns[i]);
-			graphics.text(font, name, leftPos + middles[i] - font.width(name) / 2, topPos + 22, INK, false);
-		}
+		text(graphics, title, 8, 8);
+		extractHeader(graphics, mouseX, mouseY);
+		extractTabs(graphics, mouseX, mouseY);
+		extractFilters(graphics, mouseX, mouseY);
+
+		int bodyTop = topPos + BODY_TOP;
+		graphics.fill(treeLeft(), bodyTop, treeLeft() + treeWidth(), bodyTop + bodyHeight(), 0xFF8B8B8B);
+		graphics.outline(treeLeft(), bodyTop, treeWidth(), bodyHeight(), 0xFF555555);
+		extractHeadings(graphics);
+		extractEdges(graphics);
+		int hovered = -1;
 		for (int scroll = 0; scroll < DeskMenu.SCROLLS; scroll++) {
+			if (!onTab(scroll, tab)) {
+				continue;
+			}
 			int x = nodeX(scroll);
 			int y = nodeY(scroll);
-			// The line down from the talent this one needs.
-			if (scroll < DeskMenu.TALENTS && Talent.values()[scroll].parent() != null) {
-				int parent = nodeX(Talent.values()[scroll].parent().ordinal());
-				graphics.fill(Math.min(parent, x) + NODE / 2 - 1, y - 7, Math.max(parent, x) + NODE / 2 + 1, y - 5, 0xFF444444);
-				graphics.fill(x + NODE / 2 - 1, y - 6, x + NODE / 2 + 1, y, 0xFF444444);
-				graphics.fill(parent + NODE / 2 - 1, y - 12, parent + NODE / 2 + 1, y - 6, 0xFF444444);
-			}
+			int color = color(scroll);
 			graphics.fill(x, y, x + NODE, y + NODE, scroll == selected ? 0xFFFFFFFF : 0xFF222222);
-			graphics.fill(x + 2, y + 2, x + NODE - 2, y + NODE - 2, color(scroll));
-			graphics.item(new ItemStack(DeskMenu.scrollItem(scroll)), x + 4, y + 4);
+			graphics.fill(x + 2, y + 2, x + NODE - 2, y + NODE - 2, color);
+			graphics.item(new ItemStack(DeskMenu.scrollItem(scroll)), x + (NODE - 16) / 2, y + (NODE - 16) / 2);
+			badge(graphics, x + NODE - 6, y - 3, color);
+			if (scroll >= DeskMenu.TALENTS) {
+				Upgrade upgrade = Upgrade.values()[scroll - DeskMenu.TALENTS];
+				graphics.centeredText(font, menu.level(upgrade) + "/" + upgrade.steps(), x + NODE / 2, y + NODE + 2, 0xFF222222);
+			}
+			if (!matches(scroll)) {
+				graphics.fill(x, y, x + NODE, y + NODE, 0xAA8B8B8B);
+			}
 			if (inside(mouseX, mouseY, x, y, NODE, NODE)) {
-				graphics.setTooltipForNextFrame(name(scroll), mouseX, mouseY);
+				hovered = scroll;
 			}
 		}
+		if (hovered >= 0) {
+			graphics.setTooltipForNextFrame(font, List.of(name(hovered), status(hovered)), Optional.empty(), mouseX, mouseY);
+		}
+		extractPanel(graphics, mouseX, mouseY);
 
-		int left = leftPos + PANEL_LEFT;
-		graphics.fill(left - 4, topPos + 6, leftPos + WIDTH - 6, topPos + HEIGHT - 6, 0xFFB0B0B0);
-		int y = topPos + 12;
+		int footer = winH - 12;
+		text(graphics, Component.translatable("easy-sort.desk.slots", usedSlots(), slots()), 8, footer);
+		Component xp = Component.translatable("easy-sort.desk.your_xp", minecraft.player.experienceLevel);
+		text(graphics, xp, winW - 8 - font.width(xp), footer);
+	}
+
+	private void extractHeader(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+		int slot = slotScroll();
+		Upgrade upgrade = Upgrade.TALENT_SLOT;
+		boolean maxed = menu.level(upgrade) >= upgrade.steps();
+		Component label = maxed ? Component.translatable("easy-sort.desk.slot_max")
+				: Component.translatable("easy-sort.desk.slot_buy", ScrollCost.of(upgrade, menu.level(upgrade)).xpLevels());
+		int width = font.width(label) + 10;
+		int x = slotButtonX(width);
+		int y = topPos + 4;
+		boolean over = inside(mouseX, mouseY, x, y, width, 16);
+		graphics.fill(x, y, x + width, y + 16, 0xFF000000);
+		graphics.fill(x + 1, y + 1, x + width - 1, y + 15, maxed ? 0xFF8B8B8B : over ? 0xFF8F9BD0 : 0xFF6F6F6F);
+		graphics.centeredText(font, label, x + width / 2, y + 4, maxed ? 0xFFCCCCCC : 0xFFFFFFFF);
+		if (over && !maxed) {
+			List<Component> lines = new ArrayList<>();
+			lines.add(name(slot));
+			ScrollCost cost = cost(slot);
+			lines.add(Component.translatable("easy-sort.desk.xp", cost.xpLevels()));
+			for (ScrollCost.Material material : cost.materials()) {
+				lines.add(Component.literal(material.count() + " ").append(new ItemStack(DeskMenu.item(material.itemId())).getHoverName()));
+			}
+			graphics.setTooltipForNextFrame(font, lines, Optional.empty(), mouseX, mouseY);
+		}
+	}
+
+	private int slotScroll() {
+		return DeskMenu.TALENTS + Upgrade.TALENT_SLOT.ordinal();
+	}
+
+	private int slotButtonX(int width) {
+		return leftPos + winW - 22 - 4 - width;
+	}
+
+	private Component slotLabel() {
+		Upgrade upgrade = Upgrade.TALENT_SLOT;
+		return menu.level(upgrade) >= upgrade.steps() ? Component.translatable("easy-sort.desk.slot_max")
+				: Component.translatable("easy-sort.desk.slot_buy", ScrollCost.of(upgrade, menu.level(upgrade)).xpLevels());
+	}
+
+	private Component tabLabel(DeskLayout.Tab target) {
+		int done = 0;
+		int total = 0;
+		for (int scroll = 0; scroll < DeskMenu.SCROLLS; scroll++) {
+			if (onTab(scroll, target)) {
+				total++;
+				done += learned(scroll) ? 1 : 0;
+			}
+		}
+		return Component.translatable(target.translationKey()).append(" " + done + "/" + total);
+	}
+
+	private int tabX(DeskLayout.Tab target) {
+		int x = leftPos + 8;
+		for (DeskLayout.Tab other : DeskLayout.tabs()) {
+			if (other == target) {
+				break;
+			}
+			x += font.width(tabLabel(other)) + 14;
+		}
+		return x;
+	}
+
+	private void extractTabs(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+		int y = topPos + 22;
+		for (DeskLayout.Tab other : DeskLayout.tabs()) {
+			Component label = tabLabel(other);
+			int x = tabX(other);
+			int width = font.width(label) + 10;
+			boolean on = other == tab;
+			graphics.fill(x, y, x + width, y + 16, 0xFF000000);
+			graphics.fill(x + 1, y + 1, x + width - 1, y + 16, on ? 0xFF8B8B8B : inside(mouseX, mouseY, x, y, width, 16) ? 0xFF8F9BD0 : 0xFF6F6F6F);
+			graphics.text(font, label, x + 5, y + 4, on ? 0xFF222222 : 0xFFFFFFFF, false);
+		}
+	}
+
+	private int filterX(int index) {
+		int x = leftPos + winW - 8;
+		for (int i = FILTERS.length - 1; i >= index; i--) {
+			x -= font.width(filterLabel(i)) + 8 + (i == FILTERS.length - 1 ? 0 : 3);
+		}
+		return x;
+	}
+
+	private Component filterLabel(int index) {
+		return Component.translatable("easy-sort.desk.filter." + FILTERS[index]);
+	}
+
+	private void extractFilters(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+		int y = topPos + 41;
+		for (int i = 0; i < FILTERS.length; i++) {
+			Component label = filterLabel(i);
+			int x = filterX(i);
+			int width = font.width(label) + 8;
+			graphics.fill(x, y, x + width, y + 14, 0xFF000000);
+			graphics.fill(x + 1, y + 1, x + width - 1, y + 13, i == filter ? 0xFF3E6FA8 : inside(mouseX, mouseY, x, y, width, 14) ? 0xFF8F9BD0 : 0xFF6F6F6F);
+			graphics.text(font, label, x + 4, y + 3, 0xFFFFFFFF, false);
+		}
+	}
+
+	private void extractHeadings(GuiGraphicsExtractor graphics) {
+		List<String> seen = new ArrayList<>();
+		for (int scroll = 0; scroll < DeskMenu.SCROLLS; scroll++) {
+			if (!onTab(scroll, tab) || seen.contains(place(scroll).branch())) {
+				continue;
+			}
+			String branch = place(scroll).branch();
+			seen.add(branch);
+			int first = Integer.MAX_VALUE;
+			int last = -1;
+			for (int other = 0; other < DeskMenu.SCROLLS; other++) {
+				if (onTab(other, tab) && place(other).branch().equals(branch)) {
+					first = Math.min(first, place(other).column());
+					last = Math.max(last, place(other).column());
+				}
+			}
+			int left = gridLeft() + first * CELL_W + 2;
+			int right = gridLeft() + (last + 1) * CELL_W - 2;
+			Component name = Component.translatable(place(scroll).branchKey());
+			int y = topPos + BODY_TOP + 4;
+			graphics.fill(left, y + 10, right, y + 11, 0xFF222222);
+			graphics.text(font, name, (left + right) / 2 - font.width(name) / 2, y, 0xFFFFFFFF, true);
+		}
+	}
+
+	private void extractEdges(GuiGraphicsExtractor graphics) {
+		for (int scroll = 0; scroll < DeskMenu.SCROLLS; scroll++) {
+			int parent = parentScroll(scroll);
+			if (parent < 0 || !onTab(scroll, tab) || !onTab(parent, tab)) {
+				continue;
+			}
+			int color = learned(parent) && learned(scroll) ? 0xFF4F8A3D : 0xFF444444;
+			int px = nodeX(parent) + NODE / 2;
+			int cx = nodeX(scroll) + NODE / 2;
+			if (place(parent).row() == place(scroll).row()) {
+				int y = nodeY(scroll) + NODE / 2;
+				graphics.fill(Math.min(px, cx) + NODE / 2, y - 1, Math.max(px, cx) - NODE / 2, y + 1, color);
+				continue;
+			}
+			int top = nodeY(parent) + NODE + (parent >= DeskMenu.TALENTS ? 10 : 0);
+			int mid = nodeY(scroll) - 6;
+			graphics.fill(px - 1, top, px + 1, mid + 1, color);
+			graphics.fill(Math.min(px, cx) - 1, mid - 1, Math.max(px, cx) + 1, mid + 1, color);
+			graphics.fill(cx - 1, mid, cx + 1, nodeY(scroll), color);
+		}
+	}
+
+	/** The scroll number of the talent this one needs first, or -1. */
+	private static int parentScroll(int scroll) {
+		if (scroll < DeskMenu.TALENTS) {
+			Talent parent = Talent.values()[scroll].parent();
+			return parent == null ? -1 : parent.ordinal();
+		}
+		Talent needs = Upgrade.values()[scroll - DeskMenu.TALENTS].needs();
+		return needs == null ? -1 : needs.ordinal();
+	}
+
+	/** A small square in the corner of a node. The shape says the state too, not only the colour. */
+	private void badge(GuiGraphicsExtractor graphics, int x, int y, int color) {
+		graphics.fill(x, y, x + 9, y + 9, 0xFF000000);
+		graphics.fill(x + 1, y + 1, x + 8, y + 8, color);
+		int ink = color == OPEN ? 0xFF222222 : 0xFFFFFFFF;
+		if (color == ACTIVE) {
+			graphics.fill(x + 2, y + 4, x + 3, y + 5, ink);
+			graphics.fill(x + 3, y + 5, x + 4, y + 6, ink);
+			graphics.fill(x + 4, y + 4, x + 5, y + 5, ink);
+			graphics.fill(x + 5, y + 3, x + 6, y + 4, ink);
+			graphics.fill(x + 6, y + 2, x + 7, y + 3, ink);
+		} else if (color == WAITING) {
+			graphics.fill(x + 3, y + 2, x + 4, y + 7, ink);
+			graphics.fill(x + 5, y + 2, x + 6, y + 7, ink);
+		} else if (color == OPEN) {
+			graphics.fill(x + 4, y + 2, x + 5, y + 7, ink);
+			graphics.fill(x + 2, y + 4, x + 7, y + 5, ink);
+		} else {
+			graphics.fill(x + 2, y + 4, x + 7, y + 7, ink);
+			graphics.fill(x + 3, y + 2, x + 6, y + 3, ink);
+			graphics.fill(x + 3, y + 3, x + 4, y + 4, ink);
+			graphics.fill(x + 5, y + 3, x + 6, y + 4, ink);
+		}
+	}
+
+	private void extractPanel(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+		int left = panelLeft() + 4;
+		int top = topPos + BODY_TOP;
+		graphics.fill(panelLeft(), top, leftPos + winW - 6, top + bodyHeight(), 0xFFB0B0B0);
+		graphics.outline(panelLeft(), top, PANEL_W, bodyHeight(), 0xFF555555);
+		int y = top + 6;
 		y = wrapped(graphics, name(selected), left, y);
 		y = wrapped(graphics, Component.translatable("easy-sort.desk." + scrollId(selected)), left, y + 2);
 		y = wrapped(graphics, status(selected), left, y + 4);
@@ -140,14 +359,102 @@ public final class DeskScreen extends AbstractContainerScreen<DeskMenu> {
 		if (menu.state() == DeskMenu.State.CANNOT_PAY && menu.target() == selected) {
 			wrapped(graphics, Component.translatable("easy-sort.desk.cannot_pay"), left, y + 2);
 		}
-
 		Component action = action(selected);
 		if (action != null) {
-			button(graphics, action, left, topPos + BUTTON_TOP, 122, mouseX, mouseY);
+			button(graphics, action, left, actionY(), PANEL_W - 8, mouseX, mouseY);
 		}
+	}
 
-		text(graphics, Component.translatable("easy-sort.desk.slots", usedSlots(), slots()), 8, 168);
-		text(graphics, Component.translatable("easy-sort.desk.your_xp", minecraft.player.experienceLevel), 8, 180);
+	private int actionY() {
+		return topPos + BODY_TOP + bodyHeight() - 24;
+	}
+
+	private int bodyHeight() {
+		return winH - BODY_TOP - 18;
+	}
+
+	private int treeLeft() {
+		return leftPos + 8;
+	}
+
+	private int treeWidth() {
+		return winW - PANEL_W - 22;
+	}
+
+	private int panelLeft() {
+		return leftPos + winW - PANEL_W - 6;
+	}
+
+	/** Left edge of column 0, with the grid centred in the tree area. */
+	private int gridLeft() {
+		return treeLeft() + (treeWidth() - DeskLayout.columns(tab) * CELL_W) / 2;
+	}
+
+	/** True when the talent is learned, or an upgrade has at least one step. */
+	private boolean learned(int scroll) {
+		return scroll < DeskMenu.TALENTS ? menu.learned(Talent.values()[scroll])
+				: menu.level(Upgrade.values()[scroll - DeskMenu.TALENTS]) > 0;
+	}
+
+	/** False when the search words or the filter hide this node. */
+	private boolean matches(int scroll) {
+		int color = color(scroll);
+		boolean shown = switch (filter) {
+			case 1 -> color == OPEN;
+			case 2 -> learned(scroll);
+			case 3 -> color == LOCKED;
+			default -> true;
+		};
+		return shown && (query.isEmpty() || name(scroll).getString().toLowerCase(Locale.ROOT).contains(query));
+	}
+
+	private static DeskLayout.Place place(int scroll) {
+		return scroll < DeskMenu.TALENTS ? DeskLayout.of(Talent.values()[scroll])
+				: DeskLayout.of(Upgrade.values()[scroll - DeskMenu.TALENTS]);
+	}
+
+	private static boolean onTab(int scroll, DeskLayout.Tab target) {
+		DeskLayout.Place place = place(scroll);
+		return place != null && place.tab() == target;
+	}
+
+	private int firstOnTab(DeskLayout.Tab target) {
+		for (int scroll = 0; scroll < DeskMenu.SCROLLS; scroll++) {
+			if (onTab(scroll, target)) {
+				return scroll;
+			}
+		}
+		return selected;
+	}
+
+	/** The tree gets a big window; the puzzles keep their own size, centred. */
+	private void fit() {
+		if (playing()) {
+			winW = WIDTH;
+			winH = HEIGHT;
+		} else {
+			winW = Math.min(TREE_W, width - 10);
+			winH = Math.min(TREE_H, height - 10);
+		}
+		leftPos = (width - winW) / 2;
+		topPos = (height - winH) / 2;
+		if (search != null) {
+			search.visible = !playing();
+			search.setX(leftPos + 8);
+			search.setY(topPos + 41);
+		}
+	}
+
+	@Override
+	protected void init() {
+		super.init();
+		search = new EditBox(font, leftPos + 8, topPos + 41, 100, 14, Component.translatable("easy-sort.desk.search"));
+		search.setHint(Component.translatable("easy-sort.desk.search"));
+		search.setMaxLength(20);
+		search.setValue(query);
+		search.setResponder(text -> query = text.trim().toLowerCase(Locale.ROOT));
+		addRenderableWidget(search);
+		fit();
 	}
 
 	private int usedSlots() {
@@ -303,6 +610,7 @@ public final class DeskScreen extends AbstractContainerScreen<DeskMenu> {
 
 	@Override
 	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+		fit();
 		double x = event.x();
 		double y = event.y();
 		if (menu.puzzleType() == PuzzleType.CHEST_PACKING && event.button() == InputConstants.MOUSE_BUTTON_RIGHT) {
@@ -337,13 +645,35 @@ public final class DeskScreen extends AbstractContainerScreen<DeskMenu> {
 				}
 			}
 		} else {
-			for (int scroll = 0; scroll < DeskMenu.SCROLLS; scroll++) {
-				if (inside(x, y, nodeX(scroll), nodeY(scroll), NODE, NODE)) {
-					selected = scroll;
-					return true;
+			if (inside(x, y, search.getX(), search.getY(), search.getWidth(), search.getHeight())) {
+				return super.mouseClicked(event, doubleClick);
+			}
+			search.setFocused(false);
+			int slotWidth = font.width(slotLabel()) + 10;
+			if (menu.level(Upgrade.TALENT_SLOT) < Upgrade.TALENT_SLOT.steps()
+					&& inside(x, y, slotButtonX(slotWidth), topPos + 4, slotWidth, 16)) {
+				return press(DeskMenu.SOLVE + slotScroll());
+			}
+			for (DeskLayout.Tab other : DeskLayout.tabs()) {
+				if (inside(x, y, tabX(other), topPos + 22, font.width(tabLabel(other)) + 10, 16)) {
+					tab = other;
+					selected = firstOnTab(other);
+					return click();
 				}
 			}
-			if (action(selected) != null && inside(x, y, leftPos + PANEL_LEFT, topPos + BUTTON_TOP, 122, 20)) {
+			for (int i = 0; i < FILTERS.length; i++) {
+				if (inside(x, y, filterX(i), topPos + 41, font.width(filterLabel(i)) + 8, 14)) {
+					filter = i;
+					return click();
+				}
+			}
+			for (int scroll = 0; scroll < DeskMenu.SCROLLS; scroll++) {
+				if (onTab(scroll, tab) && inside(x, y, nodeX(scroll), nodeY(scroll), NODE, NODE)) {
+					selected = scroll;
+					return click();
+				}
+			}
+			if (action(selected) != null && inside(x, y, panelLeft() + 4, actionY(), PANEL_W - 8, 20)) {
 				if (core(selected) != null) {
 					return press(DeskMenu.CRAFT + selected);
 				}
@@ -404,6 +734,11 @@ public final class DeskScreen extends AbstractContainerScreen<DeskMenu> {
 			return press(DeskMenu.ACT + ChestPacking.ROTATE);
 		}
 		return super.keyPressed(event);
+	}
+
+	private boolean click() {
+		minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+		return true;
 	}
 
 	private boolean press(int button) {
@@ -489,11 +824,11 @@ public final class DeskScreen extends AbstractContainerScreen<DeskMenu> {
 	}
 
 	private int nodeX(int scroll) {
-		return leftPos + 10 + PLACES[scroll][0] * 34;
+		return gridLeft() + place(scroll).column() * CELL_W + (CELL_W - NODE) / 2;
 	}
 
 	private int nodeY(int scroll) {
-		return topPos + 34 + PLACES[scroll][1] * 36;
+		return topPos + BODY_TOP + 20 + place(scroll).row() * CELL_H;
 	}
 
 	private int columns() {
@@ -536,7 +871,7 @@ public final class DeskScreen extends AbstractContainerScreen<DeskMenu> {
 	}
 
 	private int helpX() {
-		return leftPos + (playing() ? WIDTH - 22 : 160);
+		return leftPos + winW - 22;
 	}
 
 	private void text(GuiGraphicsExtractor graphics, Component text, int x, int y) {
