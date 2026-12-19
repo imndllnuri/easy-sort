@@ -363,6 +363,14 @@ public final class DeskScreen extends AbstractContainerScreen<DeskMenu> {
 		if (action != null) {
 			button(graphics, action, left, actionY(), PANEL_W - 8, mouseX, mouseY);
 		}
+		if (extraCore()) {
+			button(graphics, Component.translatable("easy-sort.desk.make"), left, actionY() - 22, PANEL_W - 8, mouseX, mouseY);
+		}
+	}
+
+	/** An upgrade with a part (Cable Tier) has two buttons: learn the next step, and make the part. */
+	private boolean extraCore() {
+		return core(selected) != null && canMake(selected);
 	}
 
 	private int actionY() {
@@ -673,8 +681,11 @@ public final class DeskScreen extends AbstractContainerScreen<DeskMenu> {
 					return click();
 				}
 			}
+			if (extraCore() && inside(x, y, panelLeft() + 4, actionY() - 22, PANEL_W - 8, 20)) {
+				return press(DeskMenu.CRAFT + selected);
+			}
 			if (action(selected) != null && inside(x, y, panelLeft() + 4, actionY(), PANEL_W - 8, 20)) {
-				if (core(selected) != null) {
+				if (core(selected) != null && !canMake(selected)) {
 					return press(DeskMenu.CRAFT + selected);
 				}
 				boolean toggle = selected < DeskMenu.TALENTS && menu.learned(Talent.values()[selected]);
@@ -766,11 +777,15 @@ public final class DeskScreen extends AbstractContainerScreen<DeskMenu> {
 
 	/** The machine part the chosen talent makes, once it is learned. */
 	private CoreCost core(int scroll) {
-		return scroll < DeskMenu.TALENTS && menu.learned(Talent.values()[scroll]) ? CoreCost.of(Talent.values()[scroll]) : null;
+		if (scroll < DeskMenu.TALENTS) {
+			return menu.learned(Talent.values()[scroll]) ? CoreCost.of(Talent.values()[scroll]) : null;
+		}
+		Upgrade upgrade = Upgrade.values()[scroll - DeskMenu.TALENTS];
+		return CoreCost.of(upgrade, menu.level(upgrade));
 	}
 
 	private Component action(int scroll) {
-		if (core(scroll) != null) {
+		if (core(scroll) != null && !canMake(scroll)) {
 			return Component.translatable("easy-sort.desk.make");
 		}
 		if (scroll < DeskMenu.TALENTS && menu.learned(Talent.values()[scroll])) {

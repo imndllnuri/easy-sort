@@ -6,7 +6,10 @@ public enum Upgrade {
 	MORE_STARS("more_stars", Talent.FAVORITES, 10, 20, 30),
 	MORE_PROFILES("more_profiles", Talent.FAVORITES, 10, 15, 20, 25),
 	CHEST_SIZE("chest_size", Talent.MAGIC_TRICKS, 10, 20),
-	CHEST_REACH("chest_reach", Talent.MAGIC_TRICKS, 10, 20, 30);
+	CHEST_REACH("chest_reach", Talent.MAGIC_TRICKS, 10, 20, 30),
+	CABLE_TIER("cable_tier", Talent.ITEM_CABLES, 15, 30),
+	CABLE_SPEED("cable_speed", Talent.ITEM_CABLES, 10, 20),
+	CABLE_STACK("cable_stack", Talent.ITEM_CABLES, 15);
 
 	private final String id;
 	private final Talent needs;

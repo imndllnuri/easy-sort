@@ -51,11 +51,20 @@ public final class DeskLayout {
 		TALENTS.put(Talent.PUT_ALL, new Place(Tab.INVENTORY, "hauling", 4, 1));
 		TALENTS.put(Talent.ORGANISER, new Place(Tab.MACHINES, "machines", 0, 0));
 		TALENTS.put(Talent.MAGIC_TRICKS, new Place(Tab.MACHINES, "machines", 2, 0));
+		TALENTS.put(Talent.ITEM_CABLES, new Place(Tab.CABLES, "cables", 2, 0));
+		TALENTS.put(Talent.CABLE_PULL, new Place(Tab.CABLES, "cables", 0, 1));
+		TALENTS.put(Talent.CABLE_PUSH, new Place(Tab.CABLES, "cables", 1, 1));
+		TALENTS.put(Talent.CABLE_FILTER, new Place(Tab.CABLES, "cables", 2, 1));
+		TALENTS.put(Talent.CABLE_SPLIT, new Place(Tab.CABLES, "cables", 0, 2));
+		TALENTS.put(Talent.CABLE_PRIORITY, new Place(Tab.CABLES, "cables", 1, 2));
 
 		UPGRADES.put(Upgrade.MORE_STARS, new Place(Tab.INVENTORY, "keeping", 2, 0));
 		UPGRADES.put(Upgrade.MORE_PROFILES, new Place(Tab.INVENTORY, "keeping", 3, 1));
 		UPGRADES.put(Upgrade.CHEST_SIZE, new Place(Tab.MACHINES, "machines", 1, 1));
 		UPGRADES.put(Upgrade.CHEST_REACH, new Place(Tab.MACHINES, "machines", 3, 1));
+		UPGRADES.put(Upgrade.CABLE_TIER, new Place(Tab.CABLES, "cables", 3, 1));
+		UPGRADES.put(Upgrade.CABLE_SPEED, new Place(Tab.CABLES, "cables", 4, 1));
+		UPGRADES.put(Upgrade.CABLE_STACK, new Place(Tab.CABLES, "cables", 5, 1));
 		// TALENT_SLOT has no place: it is the "+ Slot" button at the top of the screen.
 	}
 

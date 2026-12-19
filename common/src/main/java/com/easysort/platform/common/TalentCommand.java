@@ -102,6 +102,7 @@ public final class TalentCommand {
 				// opened before the rest so that as many as possible become active.
 				talents.learn(Talent.FAVORITES);
 				talents.learn(Talent.MAGIC_TRICKS);
+				talents.learn(Talent.ITEM_CABLES);
 				for (Upgrade upgrade : Upgrade.values()) {
 					while (talents.upgrade(upgrade) == PlayerTalents.Result.LEARNED) {
 					}

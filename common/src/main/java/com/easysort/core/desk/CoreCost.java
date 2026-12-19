@@ -1,6 +1,7 @@
 package com.easysort.core.desk;
 
 import com.easysort.core.talent.Talent;
+import com.easysort.core.talent.Upgrade;
 
 import java.util.List;
 
@@ -14,7 +15,26 @@ public record CoreCost(String itemName, int xpLevels, List<ScrollCost.Material> 
 					new ScrollCost.Material("minecraft:redstone", 2), new ScrollCost.Material("minecraft:comparator", 1)));
 			case MAGIC_TRICKS -> new CoreCost("magic_core", 5, List.of(new ScrollCost.Material("minecraft:ender_pearl", 1),
 					new ScrollCost.Material("minecraft:lapis_lazuli", 4)));
+			case ITEM_CABLES -> new CoreCost("copper_cable_core", 5, List.of(new ScrollCost.Material("minecraft:copper_ingot", 4),
+					new ScrollCost.Material("minecraft:redstone", 2)));
 			default -> null;
 		};
+	}
+
+	/**
+	 * The part an upgrade lets the desk make once a step is learned. Cable Tier makes the core of
+	 * the best cable the player has unlocked. Null for the other upgrades.
+	 *
+	 * @param level steps learned
+	 */
+	public static CoreCost of(Upgrade upgrade, int level) {
+		if (upgrade != Upgrade.CABLE_TIER || level < 1) {
+			return null;
+		}
+		return level == 1
+				? new CoreCost("gold_cable_core", 5, List.of(new ScrollCost.Material("minecraft:gold_ingot", 4),
+						new ScrollCost.Material("minecraft:redstone", 2)))
+				: new CoreCost("diamond_cable_core", 5, List.of(new ScrollCost.Material("minecraft:diamond", 2),
+						new ScrollCost.Material("minecraft:redstone", 2)));
 	}
 }

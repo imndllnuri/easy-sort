@@ -7,6 +7,7 @@ import java.util.EnumSet;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class TalentTest {
@@ -14,8 +15,10 @@ class TalentTest {
 	@Test
 	void savedIdsNeverChange() {
 		assertEquals(List.of("quick_stack", "favorites", "take_all", "restock", "exact_item", "put_all",
-				"auto_sort", "keep_full", "organiser", "magic_tricks"), Arrays.stream(Talent.values()).map(Talent::id).toList());
-		assertEquals(List.of("slot", "more_stars", "more_profiles", "chest_size", "chest_reach"), Arrays.stream(Upgrade.values()).map(Upgrade::id).toList());
+				"auto_sort", "keep_full", "organiser", "magic_tricks", "item_cables", "cable_pull", "cable_push", "cable_filter",
+				"cable_priority", "cable_split"), Arrays.stream(Talent.values()).map(Talent::id).toList());
+		assertEquals(List.of("slot", "more_stars", "more_profiles", "chest_size", "chest_reach", "cable_tier", "cable_speed",
+				"cable_stack"), Arrays.stream(Upgrade.values()).map(Upgrade::id).toList());
 	}
 
 	@Test
@@ -103,5 +106,26 @@ class TalentTest {
 		assertTrue(player.limits().talents().contains(Talent.ORGANISER));
 		assertEquals(3, player.activeIds().size());
 		assertEquals(PlayerTalents.Result.ALREADY_KNOWN, player.learn(Talent.ORGANISER));
+	}
+
+	@Test
+	void cableTalentsNeedNoSlot() {
+		for (Talent talent : List.of(Talent.ITEM_CABLES, Talent.CABLE_PULL, Talent.CABLE_PUSH, Talent.CABLE_FILTER,
+				Talent.CABLE_PRIORITY, Talent.CABLE_SPLIT)) {
+			assertFalse(talent.needsSlot(), talent.id());
+		}
+		assertTrue(Talent.QUICK_STACK.needsSlot());
+	}
+
+	@Test
+	void cableTalentsFollowThePlan() {
+		assertEquals(Talent.ITEM_CABLES, Talent.CABLE_PULL.parent());
+		assertEquals(Talent.ITEM_CABLES, Talent.CABLE_PUSH.parent());
+		assertEquals(Talent.ITEM_CABLES, Talent.CABLE_FILTER.parent());
+		assertEquals(Talent.CABLE_PUSH, Talent.CABLE_PRIORITY.parent());
+		assertEquals(Talent.CABLE_PULL, Talent.CABLE_SPLIT.parent());
+		assertEquals(2, Upgrade.CABLE_TIER.steps());
+		assertEquals(2, Upgrade.CABLE_SPEED.steps());
+		assertEquals(1, Upgrade.CABLE_STACK.steps());
 	}
 }

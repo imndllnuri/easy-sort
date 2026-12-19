@@ -6,7 +6,6 @@ import java.util.HashSet;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -72,8 +71,7 @@ class DeskLayoutTest {
 
 	@Test
 	void onlyTabsWithPlacesAreShown() {
-		assertEquals(java.util.List.of(DeskLayout.Tab.INVENTORY, DeskLayout.Tab.MACHINES), DeskLayout.tabs());
-		assertFalse(DeskLayout.tabs().contains(DeskLayout.Tab.CABLES));
+		assertEquals(java.util.List.of(DeskLayout.Tab.INVENTORY, DeskLayout.Tab.MACHINES, DeskLayout.Tab.CABLES), DeskLayout.tabs());
 	}
 
 	@Test
@@ -82,5 +80,7 @@ class DeskLayoutTest {
 		assertEquals(3, DeskLayout.rows(DeskLayout.Tab.INVENTORY));
 		assertEquals(4, DeskLayout.columns(DeskLayout.Tab.MACHINES));
 		assertEquals(2, DeskLayout.rows(DeskLayout.Tab.MACHINES));
+		assertEquals(6, DeskLayout.columns(DeskLayout.Tab.CABLES));
+		assertEquals(3, DeskLayout.rows(DeskLayout.Tab.CABLES));
 	}
 }

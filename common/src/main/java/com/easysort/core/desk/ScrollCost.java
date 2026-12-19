@@ -22,6 +22,11 @@ public record ScrollCost(int xpLevels, List<Material> materials, int difficulty)
 			case ORGANISER -> List.of(new Material("minecraft:iron_ingot", 4), new Material("minecraft:redstone", 4), PAPER);
 			case MAGIC_TRICKS -> List.of(new Material("minecraft:gold_ingot", 4), new Material("minecraft:amethyst_shard", 2), PAPER);
 			case KEEP_FULL -> List.of(new Material("minecraft:diamond", 4), new Material("minecraft:echo_shard", 1), PAPER);
+			case ITEM_CABLES -> List.of(new Material("minecraft:copper_ingot", 4), new Material("minecraft:redstone", 2), PAPER);
+			case CABLE_PULL, CABLE_PUSH -> List.of(new Material("minecraft:copper_ingot", 3), new Material("minecraft:hopper", 1), PAPER);
+			case CABLE_FILTER -> List.of(new Material("minecraft:copper_ingot", 2), new Material("minecraft:comparator", 1), PAPER);
+			case CABLE_PRIORITY, CABLE_SPLIT -> List.of(new Material("minecraft:gold_ingot", 3),
+					new Material("minecraft:lapis_lazuli", 2), PAPER);
 		};
 		return withPuzzle(talent.xpLevels(), materials, talent.tier());
 	}

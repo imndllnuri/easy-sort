@@ -18,7 +18,13 @@ public enum Talent {
 	AUTO_SORT("auto_sort", RESTOCK, 3, 20),
 	KEEP_FULL("keep_full", FAVORITES, 4, 30),
 	ORGANISER("organiser", null, 3, 20),
-	MAGIC_TRICKS("magic_tricks", null, 3, 15);
+	MAGIC_TRICKS("magic_tricks", null, 3, 15),
+	ITEM_CABLES("item_cables", null, 1, 10),
+	CABLE_PULL("cable_pull", ITEM_CABLES, 2, 10),
+	CABLE_PUSH("cable_push", ITEM_CABLES, 2, 10),
+	CABLE_FILTER("cable_filter", ITEM_CABLES, 2, 15),
+	CABLE_PRIORITY("cable_priority", CABLE_PUSH, 3, 15),
+	CABLE_SPLIT("cable_split", CABLE_PULL, 3, 15);
 
 	private final String id;
 	private final Talent parent;
@@ -76,9 +82,17 @@ public enum Talent {
 		return talents;
 	}
 
-	/** Machine talents let the desk make a part; they never take an active slot. */
+	/** Machine and cable talents let the desk make a part or unlock a setting; they never take an active slot. */
 	public boolean needsSlot() {
-		return this != ORGANISER && this != MAGIC_TRICKS;
+		return !isMachine();
+	}
+
+	/** True for the talents of the Machines and Cables tabs. */
+	public boolean isMachine() {
+		return switch (this) {
+			case ORGANISER, MAGIC_TRICKS, ITEM_CABLES, CABLE_PULL, CABLE_PUSH, CABLE_FILTER, CABLE_PRIORITY, CABLE_SPLIT -> true;
+			default -> false;
+		};
 	}
 
 	/** Another talent that must be active for this one to do anything, or null. */

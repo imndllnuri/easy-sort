@@ -42,7 +42,7 @@ public final class DeskMenu extends AbstractContainerMenu {
 
 	// Button ids: one of these plus a scroll number or a puzzle action. All under 128.
 	public static final int TOGGLE = 0;
-	public static final int SOLVE = 20;
+	public static final int SOLVE = 16;
 	public static final int ACT = 40;
 	public static final int LEAVE = 100;
 	/** A different kind of puzzle, for one XP level. */
@@ -55,6 +55,13 @@ public final class DeskMenu extends AbstractContainerMenu {
 
 	public enum State {
 		IDLE, PLAYING, WON, LOST, CANNOT_PAY
+	}
+
+	static {
+		// Button ids travel as a byte, so every range must stay apart and under 128.
+		if (TOGGLE + TALENTS > SOLVE || SOLVE + SCROLLS > ACT || ACT + MAX_ACTION > LEAVE || CRAFT + SCROLLS > 128) {
+			throw new IllegalStateException("Desk button ranges overlap: too many talents or upgrades");
+		}
 	}
 
 	private static final int LEARNED = 0;
@@ -140,8 +147,8 @@ public final class DeskMenu extends AbstractContainerMenu {
 			}
 		} else if (button == CHANGE && state == State.PLAYING) {
 			change(serverPlayer, talents);
-		} else if (button >= CRAFT && button < CRAFT + TALENTS) {
-			craft(serverPlayer, talents, Talent.values()[button - CRAFT]);
+		} else if (button >= CRAFT && button < CRAFT + SCROLLS) {
+			craft(serverPlayer, talents, button - CRAFT);
 		} else if (button == BUY && state == State.LOST) {
 			buy(serverPlayer, talents);
 		} else if (button == LEAVE) {
@@ -155,9 +162,16 @@ public final class DeskMenu extends AbstractContainerMenu {
 	}
 
 	/** Pays for and hands out a machine part. */
-	private void craft(ServerPlayer user, PlayerTalents talents, Talent talent) {
-		CoreCost cost = CoreCost.of(talent);
-		if (cost == null || !TalentRules.allows(user, talent) || !canPay(user, cost.xpLevels(), cost.materials())) {
+	private void craft(ServerPlayer user, PlayerTalents talents, int scroll) {
+		CoreCost cost;
+		if (scroll < TALENTS) {
+			Talent talent = Talent.values()[scroll];
+			cost = TalentRules.allows(user, talent) ? CoreCost.of(talent) : null;
+		} else {
+			Upgrade upgrade = Upgrade.values()[scroll - TALENTS];
+			cost = CoreCost.of(upgrade, talents.level(upgrade));
+		}
+		if (cost == null || !canPay(user, cost.xpLevels(), cost.materials())) {
 			return;
 		}
 		pay(user, cost.xpLevels(), cost.materials());

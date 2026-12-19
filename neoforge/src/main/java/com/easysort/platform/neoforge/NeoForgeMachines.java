@@ -63,6 +63,9 @@ final class NeoForgeMachines {
 				properties -> properties.mapColor(MapColor.METAL).strength(3.5F).sound(SoundType.METAL).requiresCorrectToolForDrops());
 		added.add(items.registerSimpleBlockItem(organiser));
 		added.add(items.registerItem(MachineContent.ORGANISER_CORE, Item::new));
+		added.add(items.registerItem(MachineContent.COPPER_CABLE_CORE, Item::new));
+		added.add(items.registerItem(MachineContent.GOLD_CABLE_CORE, Item::new));
+		added.add(items.registerItem(MachineContent.DIAMOND_CABLE_CORE, Item::new));
 
 		DeferredBlock<MagicChestBlock> magicChest = blocks.registerBlock(MachineContent.MAGIC_CHEST, MagicChestBlock::new,
 				properties -> properties.mapColor(MapColor.COLOR_PURPLE).strength(2.5F).sound(SoundType.WOOD).noOcclusion());
