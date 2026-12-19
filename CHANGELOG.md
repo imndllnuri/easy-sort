@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- **Gold and Diamond Generators**: they make 80 and 320 RF per tick and send 800 and 3,200,
+  so they fill gold and diamond power cables. Fuel burns faster, so one coal still gives
+  32,000 RF. Placing them needs the Gold / Diamond Power Cables talent.
 - **Auto-compact talent**: a chest, barrel or shulker box turns loose items into blocks
   by itself (9 ingots to a block with 3x3, 4 items with 2x2). Sneak and right-click it
   with an empty hand to set the items, a minimum and a maximum. New handbook chapter.

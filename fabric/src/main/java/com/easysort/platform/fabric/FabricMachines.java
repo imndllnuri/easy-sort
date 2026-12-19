@@ -62,9 +62,12 @@ final class FabricMachines {
 	/** @return the items, for the creative tab */
 	static List<Item> register() {
 		List<Item> items = new ArrayList<>();
-		Block generator = block(MachineContent.GENERATOR, GeneratorBlock::new,
-				properties -> properties.mapColor(MapColor.METAL).strength(3.5F).sound(SoundType.METAL)
-						.requiresCorrectToolForDrops().lightLevel(state -> state.getValue(GeneratorBlock.LIT) ? 13 : 0), items);
+		Block[] generators = new Block[PowerRules.Tier.values().length];
+		for (PowerRules.Tier tier : PowerRules.Tier.values()) {
+			generators[tier.ordinal()] = block(MachineContent.generator(tier), properties -> new GeneratorBlock(properties, tier),
+					properties -> properties.mapColor(MapColor.METAL).strength(3.5F).sound(SoundType.METAL)
+							.requiresCorrectToolForDrops().lightLevel(state -> state.getValue(GeneratorBlock.LIT) ? 13 : 0), items);
+		}
 		for (PowerRules.Tier tier : PowerRules.Tier.values()) {
 			block(MachineContent.powerCable(tier), properties -> new CableBlock(properties, tier),
 					properties -> properties.mapColor(MapColor.METAL).strength(2.0F).sound(SoundType.METAL).noOcclusion()
@@ -121,7 +124,7 @@ final class FabricMachines {
 				FabricBlockEntityTypeBuilder.create(MagicChestBlockEntity::new, magicChest).build());
 
 		MachineContent.generatorType = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id(MachineContent.GENERATOR),
-				FabricBlockEntityTypeBuilder.create(GeneratorBlockEntity::new, generator).build());
+				FabricBlockEntityTypeBuilder.create(GeneratorBlockEntity::new, generators).build());
 		MachineContent.generatorMenu = Registry.register(BuiltInRegistries.MENU, id(MachineContent.GENERATOR),
 				new MenuType<>(GeneratorMenu::new, FeatureFlags.VANILLA_SET));
 

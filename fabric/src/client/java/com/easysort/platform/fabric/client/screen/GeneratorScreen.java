@@ -38,7 +38,7 @@ public final class GeneratorScreen extends AbstractContainerScreen<GeneratorMenu
 		graphics.fill(leftPos + 62, topPos + 37, leftPos + 72, topPos + 51, 0xFF555555);
 		graphics.fill(leftPos + 62, topPos + 51 - flame, leftPos + 72, topPos + 51, 0xFFE8891C);
 		area.setMessage(Component.translatable(menu.shown() ? "easy-sort.machine.links_on" : "easy-sort.machine.links_off"));
-		MachinePanel.power(graphics, font, leftPos + 108, topPos + 22, menu.power(), GeneratorBlockEntity.CAPACITY,
+		MachinePanel.power(graphics, font, leftPos + 108, topPos + 22, menu.power(), menu.capacity(),
 				mouseX, mouseY);
 	}
 }

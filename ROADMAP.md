@@ -103,7 +103,7 @@ Built, waiting for in-game testing.
   and NeoForge.
 - Our own generator pushes power out at 200 RF per tick, so on its own it cannot use
   more than a copper cable. Faster tiers pay off with other mods' power.
-- [ ] Better generators (a faster one, or generator upgrades at the desk). Not built.
+- [x] Better generators: Gold (80 RF/tick, 800 out, 40,000 stored) and Diamond (320, 3,200, 60,000). Fuel burns 4x / 16x faster, so one coal is still 32,000 RF. They need the Gold / Diamond Power Cables talents.
 - [ ] Other mods' machines get power from our generator only; other mods' generators
       do not push into our cables (our Organiser pulls instead).
 
@@ -116,7 +116,7 @@ Inventory help (junk filter = "never pick up", chest labels = text on the screen
       switches, 9 picture boxes with a "becomes" row, make-at-least and keep-at-most).
       Talent Auto-compact (Packing, after Auto-sort). Empty list does nothing, so 4
       planks never turn into tables by surprise. Chosen: opened by sneak-click, not by a button.
-- [ ] Better generators
+- [x] Better generators (gold and diamond, same talents as the cables)
 - [ ] Sorting extras (bundles, optional auto-sort on a timer)
 - [ ] Inventory help (find item, chest labels, junk filter)
 

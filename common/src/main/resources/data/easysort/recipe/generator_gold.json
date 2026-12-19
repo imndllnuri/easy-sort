@@ -1,0 +1,16 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"key": {
+		"G": "minecraft:gold_ingot",
+		"R": "minecraft:redstone",
+		"X": "easysort:generator"
+	},
+	"pattern": [
+		"GRG",
+		"RXR",
+		"GRG"
+	],
+	"result": {
+		"id": "easysort:generator_gold"
+	}
+}

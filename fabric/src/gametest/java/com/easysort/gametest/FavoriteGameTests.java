@@ -66,7 +66,7 @@ public class FavoriteGameTests {
 		helper.assertTrue(tab != null, Component.literal("no Easy Sort tab"));
 		tab.buildContents(new CreativeModeTab.ItemDisplayParameters(helper.getLevel().enabledFeatures(), false,
 				helper.getLevel().registryAccess()));
-		helper.assertTrue(tab.getDisplayItems().size() == Talent.values().length + Upgrade.values().length + 17,
+		helper.assertTrue(tab.getDisplayItems().size() == Talent.values().length + Upgrade.values().length + 19,
 				Component.literal("tab has " + tab.getDisplayItems().size()));
 		helper.succeed();
 	}

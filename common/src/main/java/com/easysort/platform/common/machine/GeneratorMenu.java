@@ -21,7 +21,7 @@ public final class GeneratorMenu extends AbstractContainerMenu {
 
 	/** The player's side. */
 	public GeneratorMenu(int id, Inventory inventory) {
-		this(id, inventory, new SimpleContainer(1), new SimpleContainerData(4));
+		this(id, inventory, new SimpleContainer(1), new SimpleContainerData(5));
 	}
 
 	GeneratorMenu(int id, Inventory inventory, Container fuel, ContainerData data) {
@@ -40,6 +40,11 @@ public final class GeneratorMenu extends AbstractContainerMenu {
 
 	public int power() {
 		return data.get(0) & 0xFFFF;
+	}
+
+	/** What this generator can store. */
+	public int capacity() {
+		return Math.max(1, data.get(4) & 0xFFFF);
 	}
 
 	public int burnLeft() {

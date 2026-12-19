@@ -1,0 +1,16 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"key": {
+		"D": "minecraft:diamond",
+		"R": "minecraft:redstone_block",
+		"X": "easysort:generator_gold"
+	},
+	"pattern": [
+		"DRD",
+		"RXR",
+		"DRD"
+	],
+	"result": {
+		"id": "easysort:generator_diamond"
+	}
+}

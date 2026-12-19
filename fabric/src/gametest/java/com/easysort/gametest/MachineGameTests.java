@@ -35,6 +35,29 @@ public class MachineGameTests {
 		return BuiltInRegistries.BLOCK.getValue(Identifier.fromNamespaceAndPath("easysort", name));
 	}
 
+	@GameTest(maxTicks = 300)
+	public void betterGeneratorsMakeMoreAndBurnFaster(GameTestHelper helper) {
+		BlockPos gold = new BlockPos(1, 1, 1);
+		BlockPos diamond = new BlockPos(3, 1, 1);
+		helper.setBlock(gold, block("generator_gold"));
+		helper.setBlock(diamond, block("generator_diamond"));
+		GeneratorBlockEntity goldEntity = helper.getBlockEntity(gold, GeneratorBlockEntity.class);
+		GeneratorBlockEntity diamondEntity = helper.getBlockEntity(diamond, GeneratorBlockEntity.class);
+		goldEntity.setItem(0, new ItemStack(Items.COAL, 1));
+		diamondEntity.setItem(0, new ItemStack(Items.COAL, 1));
+		helper.runAfterDelay(10, () -> {
+			helper.assertTrue(goldEntity.power().capacity() == 40_000 && diamondEntity.power().capacity() == 60_000,
+					Component.literal("capacity"));
+			helper.assertTrue(goldEntity.power().amount() >= 9 * 80, Component.literal("gold " + goldEntity.power().amount()));
+			helper.assertTrue(diamondEntity.power().amount() >= 9 * 320, Component.literal("diamond " + diamondEntity.power().amount()));
+		});
+		// One coal is 1600 ticks of burning: 400 at 4x and 100 at 16x, and 32,000 RF either way.
+		helper.runAfterDelay(120, () -> {
+			helper.assertTrue(diamondEntity.power().amount() == 32_000, Component.literal("diamond total " + diamondEntity.power().amount()));
+			helper.succeed();
+		});
+	}
+
 	@GameTest
 	public void theGeneratorBurnsCoalIntoPower(GameTestHelper helper) {
 		BlockPos pos = new BlockPos(1, 1, 1);

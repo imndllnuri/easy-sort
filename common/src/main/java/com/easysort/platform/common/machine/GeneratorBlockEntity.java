@@ -1,6 +1,7 @@
 package com.easysort.platform.common.machine;
 
 import com.easysort.core.energy.EnergyBuffer;
+import com.easysort.core.machine.PowerRules;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
@@ -30,11 +31,13 @@ import java.util.List;
 /** Burns any fuel a furnace accepts (coal, logs, planks, ...) into power and sends it out. */
 public final class GeneratorBlockEntity extends BaseContainerBlockEntity implements PowerHolder, AreaShown {
 
-	public static final int CAPACITY = 10_000;
-	public static final int PER_TICK = 20;
-	public static final int MAX_OUT = 200;
+	/** What the first (copper) generator does; the better ones are in {@link PowerRules}. */
+	public static final int CAPACITY = PowerRules.generatorCapacity(PowerRules.Tier.COPPER);
+	public static final int PER_TICK = PowerRules.generatorPerTick(PowerRules.Tier.COPPER);
+	public static final int MAX_OUT = PowerRules.Tier.COPPER.perTick();
 
-	private final EnergyBuffer power = new EnergyBuffer(CAPACITY);
+	private final PowerRules.Tier tier;
+	private final EnergyBuffer power;
 	private NonNullList<ItemStack> items = NonNullList.withSize(1, ItemStack.EMPTY);
 	private int burnLeft;
 	// How long the piece now burning lasts in all, for the flame.
@@ -52,7 +55,8 @@ public final class GeneratorBlockEntity extends BaseContainerBlockEntity impleme
 				case 0 -> power.amount();
 				case 1 -> burnLeft;
 				case 2 -> shown ? 1 : 0;
-				default -> burnTotal;
+				case 3 -> burnTotal;
+				default -> power.capacity();
 			};
 		}
 
@@ -62,18 +66,22 @@ public final class GeneratorBlockEntity extends BaseContainerBlockEntity impleme
 
 		@Override
 		public int getCount() {
-			return 4;
+			return 5;
 		}
 	};
 
 	public GeneratorBlockEntity(BlockPos pos, BlockState state) {
 		super(MachineContent.generatorType, pos, state);
+		this.tier = state.getBlock() instanceof GeneratorBlock block ? block.tier() : PowerRules.Tier.COPPER;
+		this.power = new EnergyBuffer(PowerRules.generatorCapacity(tier));
 	}
 
 	public void serverTick() {
 		// Fuel is only burned while there is room for what it makes.
 		boolean burning = false;
-		if (power.space() >= PER_TICK) {
+		int speed = PowerRules.generatorSpeed(tier);
+		int perTick = PowerRules.generatorPerTick(tier);
+		if (power.space() >= perTick) {
 			if (burnLeft == 0 && isFuel(items.getFirst()) && level instanceof ServerLevel server) {
 				burnLeft = burnTime(server, items.getFirst());
 				burnTotal = burnLeft;
@@ -82,9 +90,10 @@ public final class GeneratorBlockEntity extends BaseContainerBlockEntity impleme
 				}
 			}
 			if (burnLeft > 0) {
-				burnLeft--;
+				// A faster generator burns the fuel faster, so one coal still makes 32,000 RF.
+				burnLeft = Math.max(0, burnLeft - speed);
 				burning = true;
-				power.receive(PER_TICK);
+				power.receive(perTick);
 				setChanged();
 			}
 		}
@@ -98,7 +107,7 @@ public final class GeneratorBlockEntity extends BaseContainerBlockEntity impleme
 		}
 		if (power.amount() > 0) {
 			int before = power.amount();
-			PowerNetwork.send(level, targets, power, MAX_OUT);
+			PowerNetwork.send(level, targets, power, tier.perTick());
 			if (power.amount() != before) {
 				setChanged();
 			}
@@ -161,7 +170,7 @@ public final class GeneratorBlockEntity extends BaseContainerBlockEntity impleme
 
 	@Override
 	protected Component getDefaultName() {
-		return Component.translatable("block.easysort.generator");
+		return Component.translatable(getBlockState().getBlock().getDescriptionId());
 	}
 
 	@Override

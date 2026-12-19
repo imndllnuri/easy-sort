@@ -38,6 +38,32 @@ public final class PowerRules {
 		}
 	}
 
+	/** How fast the fuel burns: a gold generator burns 4 times faster and makes 4 times the power per tick. */
+	public static int generatorSpeed(Tier tier) {
+		return switch (tier) {
+			case COPPER -> 1;
+			case GOLD -> 4;
+			case DIAMOND -> 16;
+		};
+	}
+
+	/** RF a generator makes each tick while it burns. Fuel gives the same total at every tier. */
+	public static int generatorPerTick(Tier tier) {
+		return GENERATOR_BASE * generatorSpeed(tier);
+	}
+
+	/** What a generator stores. Below 65,536, because the window gets it in 16 bits. */
+	public static int generatorCapacity(Tier tier) {
+		return switch (tier) {
+			case COPPER -> 10_000;
+			case GOLD -> 40_000;
+			case DIAMOND -> 60_000;
+		};
+	}
+
+	/** The copper generator makes this many RF per tick. */
+	public static final int GENERATOR_BASE = 20;
+
 	/** A walk goes through at most this many cables, the best ones first. */
 	public static final int MAX_CABLES = 256;
 

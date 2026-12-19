@@ -59,10 +59,15 @@ final class NeoForgeMachines {
 	/** @return the items, for the creative tab */
 	static List<DeferredItem<?>> register(IEventBus modEventBus, DeferredRegister.Blocks blocks, DeferredRegister.Items items) {
 		List<DeferredItem<?>> added = new ArrayList<>();
-		DeferredBlock<GeneratorBlock> generator = blocks.registerBlock(MachineContent.GENERATOR, GeneratorBlock::new,
-				properties -> properties.mapColor(MapColor.METAL).strength(3.5F).sound(SoundType.METAL)
-						.requiresCorrectToolForDrops().lightLevel(state -> state.getValue(GeneratorBlock.LIT) ? 13 : 0));
-		added.add(items.registerSimpleBlockItem(generator));
+		List<DeferredBlock<GeneratorBlock>> generators = new ArrayList<>();
+		for (PowerRules.Tier tier : PowerRules.Tier.values()) {
+			DeferredBlock<GeneratorBlock> generator = blocks.registerBlock(MachineContent.generator(tier),
+					properties -> new GeneratorBlock(properties, tier),
+					properties -> properties.mapColor(MapColor.METAL).strength(3.5F).sound(SoundType.METAL)
+							.requiresCorrectToolForDrops().lightLevel(state -> state.getValue(GeneratorBlock.LIT) ? 13 : 0));
+			generators.add(generator);
+			added.add(items.registerSimpleBlockItem(generator));
+		}
 		for (PowerRules.Tier tier : PowerRules.Tier.values()) {
 			DeferredBlock<CableBlock> cable = blocks.registerBlock(MachineContent.powerCable(tier),
 					properties -> new CableBlock(properties, tier),
@@ -101,7 +106,8 @@ final class NeoForgeMachines {
 
 		DeferredRegister<BlockEntityType<?>> entities = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, "easysort");
 		entities.register(MachineContent.GENERATOR,
-				() -> MachineContent.generatorType = new BlockEntityType<>(GeneratorBlockEntity::new, generator.get()));
+				() -> MachineContent.generatorType = new BlockEntityType<>(GeneratorBlockEntity::new,
+						generators.stream().map(DeferredBlock::get).toArray(net.minecraft.world.level.block.Block[]::new)));
 		entities.register("item_cable", () -> MachineContent.itemCableType = new BlockEntityType<>(ItemCableBlockEntity::new,
 				itemCables.stream().map(DeferredBlock::get).toArray(net.minecraft.world.level.block.Block[]::new)));
 		entities.register(MachineContent.ORGANISER,

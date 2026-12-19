@@ -279,3 +279,15 @@ Give yourself the scroll: `/easysort talent grant @s auto_compact` (or `all`).
 | J8 | Break the chest, place a new one | the new chest does nothing | [ ] |
 | J9 | Try a double chest (click either half) | works for both halves | [ ] |
 | J10 | Open the desk Inventory tab | Auto-compact sits under Auto-sort | [ ] |
+
+## K. Better generators
+
+| # | Do | You should see | OK? |
+|---|---|---|---|
+| K1 | Craft a Gold Generator (generator in the middle, 4 gold ingots in corners, 4 redstone on sides) | it appears with a golden look | [ ] |
+| K2 | Place it without the Gold Power Cables talent | it does not place; a red message names the talent | [ ] |
+| K3 | Learn the talent, place it, add coal | it burns about 4 times faster; the window shows up to 40,000 RF | [ ] |
+| K4 | Join it to an organiser with a gold cable | the organiser fills faster than with the Coal Generator | [ ] |
+| K5 | Craft and place a Diamond Generator | stores 60,000 RF; one coal lasts about 5 seconds | [ ] |
+| K6 | Hold each generator, press Shift | numbers for RF per tick, output and storage | [ ] |
+| K7 | Open the handbook, Machines chapter | both generators have pages with recipes | [ ] |

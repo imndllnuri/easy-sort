@@ -15,6 +15,12 @@ public final class MachineContent {
 
 	public static final String GENERATOR = "generator";
 	public static final String CABLE = "cable";
+
+	/** The registered name of a generator. The copper one keeps the first name, "generator", for old worlds. */
+	public static String generator(com.easysort.core.machine.PowerRules.Tier tier) {
+		return tier == com.easysort.core.machine.PowerRules.Tier.COPPER ? GENERATOR : GENERATOR + "_" + tier.id();
+	}
+
 	public static final String ORGANISER = "organiser";
 	public static final String MAGIC_CHEST = "magic_chest";
 	public static final String MAGIC_CORE = "magic_core";

@@ -352,7 +352,7 @@ public final class HandbookScreen extends Screen {
 	}
 
 	/** The machines and cables with a page, in the order of the book. */
-	private static final List<String> MACHINES = List.of("generator", "cable", "cable_gold", "cable_diamond", "organiser", "magic_chest",
+	private static final List<String> MACHINES = List.of("generator", "generator_gold", "generator_diamond", "cable", "cable_gold", "cable_diamond", "organiser", "magic_chest",
 			"item_cable_copper", "item_cable_gold", "item_cable_diamond", "item_pump");
 
 	/** How many one crafting makes. */
@@ -370,6 +370,12 @@ public final class HandbookScreen extends Screen {
 		ItemStack copper = stack("minecraft:copper_ingot", 1);
 		return switch (name) {
 			case "generator" -> List.of(iron, copper, iron, iron, stack("minecraft:furnace", 1), iron, iron, copper, iron);
+			case "generator_gold" -> List.of(stack("minecraft:gold_ingot", 1), stack("minecraft:redstone", 1), stack("minecraft:gold_ingot", 1),
+					stack("minecraft:redstone", 1), stack("easysort:generator", 1), stack("minecraft:redstone", 1),
+					stack("minecraft:gold_ingot", 1), stack("minecraft:redstone", 1), stack("minecraft:gold_ingot", 1));
+			case "generator_diamond" -> List.of(stack("minecraft:diamond", 1), stack("minecraft:redstone_block", 1), stack("minecraft:diamond", 1),
+					stack("minecraft:redstone_block", 1), stack("easysort:generator_gold", 1), stack("minecraft:redstone_block", 1),
+					stack("minecraft:diamond", 1), stack("minecraft:redstone_block", 1), stack("minecraft:diamond", 1));
 			case "cable" -> List.of(copper, stack("minecraft:redstone", 1), copper, none, none, none, none, none, none);
 			case "organiser" -> List.of(none, iron, none, iron, stack("easysort:organiser_core", 1), iron, none,
 					stack("minecraft:hopper", 1), none);

@@ -1,0 +1,8 @@
+{
+	"parent": "minecraft:block/orientable",
+	"textures": {
+		"front": "easysort:block/generator_diamond_front",
+		"side": "easysort:block/generator_diamond_side",
+		"top": "easysort:block/generator_diamond_top"
+	}
+}

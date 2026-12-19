@@ -2,6 +2,8 @@
 	"replace": false,
 	"values": [
 		"easysort:generator",
+		"easysort:generator_gold",
+		"easysort:generator_diamond",
 		"easysort:cable",
 		"easysort:organiser",
 		"easysort:item_cable_copper",

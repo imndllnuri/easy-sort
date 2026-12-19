@@ -1,6 +1,11 @@
 package com.easysort.platform.common.machine;
 
+import com.easysort.core.machine.PowerRules;
+import com.easysort.core.talent.Talent;
+import com.easysort.platform.common.TalentRules;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundEvents;
@@ -29,9 +34,25 @@ public final class GeneratorBlock extends Block implements EntityBlock {
 	public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
 	public static final BooleanProperty LIT = BlockStateProperties.LIT;
 
-	public GeneratorBlock(Properties properties) {
+	private final PowerRules.Tier tier;
+
+	public GeneratorBlock(Properties properties, PowerRules.Tier tier) {
 		super(properties);
+		this.tier = tier;
 		registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(LIT, false));
+	}
+
+	public PowerRules.Tier tier() {
+		return tier;
+	}
+
+	/** The talent needed to place this generator, or null for the first one. */
+	public Talent needed() {
+		return switch (tier) {
+			case COPPER -> null;
+			case GOLD -> Talent.GOLD_POWER_CABLES;
+			case DIAMOND -> Talent.DIAMOND_POWER_CABLES;
+		};
 	}
 
 	@Override
@@ -41,6 +62,17 @@ public final class GeneratorBlock extends Block implements EntityBlock {
 
 	@Override
 	public BlockState getStateForPlacement(BlockPlaceContext context) {
+		Talent needed = needed();
+		if (needed != null) {
+			if (context.getPlayer() instanceof ServerPlayer player && !TalentRules.allows(player, needed)) {
+				player.sendOverlayMessage(Component.translatable("easy-sort.cable.needs_power_talent",
+						Component.translatable(needed.translationKey())));
+				return null;
+			}
+			if (context.getLevel().isClientSide() && !com.easysort.platform.common.ClientTalents.has(needed)) {
+				return null;
+			}
+		}
 		return defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
 	}
 
