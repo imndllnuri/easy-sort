@@ -33,13 +33,13 @@
       unplaced shulker box item directly, so "nested inside player
       inventory" from the original wording here didn't correspond to a real
       vanilla interaction.
-- [ ] Bundles (data-component sort, not slot sort)
+- [x] Bundles (data-component sort, not slot sort)
 - [x] Favorite slots: a star button marks inventory/hotbar slots whose item sort,
       quick stack and shift-click into storage leave alone. Sort and restock put a
       misplaced favorite back. Five profiles, saved per world/server.
 - [x] Opt-in auto-sort on container close: a switch in the settings screen, off
       by default. Only when the player closes the container themselves.
-- [ ] Opt-in auto-sort on an interval
+- [x] Opt-in auto-sort on an interval
 
 ## Next plans (after 1.7.0)
 
@@ -132,7 +132,7 @@ No talent: these are small helpers for everyone. Key H opens the window (changea
 ### 6. Release
 
 - [ ] Screenshots and store text.
-- [ ] Release notes must say that the buttons are locked until learned (the game
+- [x] Release notes must say (see CHANGELOG, "Good to know") that the buttons are locked until learned (the game
       rule `easysort:require_scrolls` turns that off).
 
 ## v2 / stretch

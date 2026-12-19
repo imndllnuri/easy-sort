@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Good to know
+
+- Buttons for talents you have not learned are grey until you learn them at the Scribing
+  Desk. The game rule `easysort:require_scrolls` (set it to false) turns this off for everyone.
+
 ### Added
 
 - **Inventory help** (key H): find an item in chests near you (they glow), put labels on
