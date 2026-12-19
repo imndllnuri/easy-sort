@@ -42,7 +42,11 @@ if [ "$PLATFORM" != "fabric" ] && [ "$PLATFORM" != "neoforge" ]; then
 fi
 
 FAIL=0
-LOG_FILE="$PLATFORM/run/logs/latest.log"
+if [ "$PLATFORM" = "neoforge" ]; then
+	LOG_FILE="neoforge/runs/client/logs/latest.log"
+else
+	LOG_FILE="$PLATFORM/run/logs/latest.log"
+fi
 
 if [ "$PLATFORM" = "fabric" ]; then
 	MOD_ID="easy-sort"
