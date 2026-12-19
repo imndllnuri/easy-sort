@@ -464,4 +464,40 @@ public class CableGameTests {
 		helper.assertTrue(state.getValue(ItemCableBlock.side(Direction.WEST)) == Side.ARM, Component.literal("the storage should get an arm: " + state));
 		helper.succeed();
 	}
+
+	@GameTest
+	public void theEndsSayWhenALineNeedsAPump(GameTestHelper helper) {
+		int length = CableRules.Tier.COPPER.length() + 2;
+		longLine(helper, length, -1);
+		ItemCableBlockEntity pull = helper.getBlockEntity(new BlockPos(1, 1, 1), ItemCableBlockEntity.class);
+		ItemCableBlockEntity push = helper.getBlockEntity(new BlockPos(length, 1, 1), ItemCableBlockEntity.class);
+		helper.assertTrue(pull.status(Direction.WEST).kind() == com.easysort.platform.common.machine.CableStatus.Kind.PULL_FAR,
+				Component.literal("the Pull end should say it is too far: " + pull.status(Direction.WEST)));
+		helper.assertTrue(push.status(Direction.EAST).kind() == com.easysort.platform.common.machine.CableStatus.Kind.PUSH_FAR,
+				Component.literal("the Push end should say it is too far: " + push.status(Direction.EAST)));
+		helper.succeed();
+	}
+
+	@GameTest
+	public void thePumpMakesTheEndsSayAllIsWell(GameTestHelper helper) {
+		int length = CableRules.Tier.COPPER.length() + 2;
+		longLine(helper, length, 5);
+		ItemCableBlockEntity pull = helper.getBlockEntity(new BlockPos(1, 1, 1), ItemCableBlockEntity.class);
+		ItemCableBlockEntity push = helper.getBlockEntity(new BlockPos(length, 1, 1), ItemCableBlockEntity.class);
+		helper.assertTrue(pull.status(Direction.WEST).kind() == com.easysort.platform.common.machine.CableStatus.Kind.PULL_OK
+				&& pull.status(Direction.WEST).near() == 1, Component.literal("the Pull end should reach the Push end: " + pull.status(Direction.WEST)));
+		helper.assertTrue(push.status(Direction.EAST).kind() == com.easysort.platform.common.machine.CableStatus.Kind.PUSH_OK,
+				Component.literal("the Push end should be reached: " + push.status(Direction.EAST)));
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aLonelyEndSaysNothingIsJoined(GameTestHelper helper) {
+		helper.setBlock(new BlockPos(0, 1, 1), Blocks.BARREL);
+		helper.setBlock(new BlockPos(1, 1, 1), cable(Direction.WEST, Side.PULL));
+		ItemCableBlockEntity pull = helper.getBlockEntity(new BlockPos(1, 1, 1), ItemCableBlockEntity.class);
+		helper.assertTrue(pull.status(Direction.WEST).kind() == com.easysort.platform.common.machine.CableStatus.Kind.PULL_NONE,
+				Component.literal("no Push end is joined: " + pull.status(Direction.WEST)));
+		helper.succeed();
+	}
 }

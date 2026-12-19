@@ -60,7 +60,7 @@ public final class ItemCableMenu extends AbstractContainerMenu {
 	public boolean filterOpen;
 
 	public ItemCableMenu(int id, Inventory inventory) {
-		this(id, inventory, null, Direction.NORTH, new Filter(), new SimpleContainerData(6));
+		this(id, inventory, null, Direction.NORTH, new Filter(), new SimpleContainerData(9));
 	}
 
 	public ItemCableMenu(int id, Inventory inventory, ItemCableBlockEntity cable, Direction side) {
@@ -113,7 +113,10 @@ public final class ItemCableMenu extends AbstractContainerMenu {
 				case 2 -> cable.onlyThese(side) ? 1 : 0;
 				case 3 -> cable.priority(side);
 				case 4 -> cable.split(side) ? 1 : 0;
-				default -> cable.exact(side) ? 1 : 0;
+				case 5 -> cable.exact(side) ? 1 : 0;
+				case 6 -> cable.status(side).kind().ordinal();
+				case 7 -> cable.status(side).near();
+				default -> cable.status(side).far();
 			};
 		}
 
@@ -123,7 +126,7 @@ public final class ItemCableMenu extends AbstractContainerMenu {
 
 		@Override
 		public int getCount() {
-			return 6;
+			return 9;
 		}
 	}
 
@@ -145,6 +148,11 @@ public final class ItemCableMenu extends AbstractContainerMenu {
 
 	public boolean split() {
 		return data.get(4) != 0;
+	}
+
+	/** What the end reaches, and whether a pump is needed. */
+	public CableStatus status() {
+		return new CableStatus(CableStatus.Kind.byOrdinal(data.get(6)), data.get(7), data.get(8));
 	}
 
 	public boolean exact() {

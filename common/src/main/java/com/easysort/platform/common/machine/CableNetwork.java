@@ -59,4 +59,47 @@ final class CableNetwork {
 		}
 		return ends;
 	}
+
+	/** A very long run: for finding what is joined, however far. */
+	private static final int ANY_LENGTH = Integer.MAX_VALUE / 2;
+
+	/** What the end {@code side} of the cable at {@code cable} can reach. Walks the line, so ask now and then, not every tick. */
+	static CableStatus status(Level level, BlockPos cable, Direction side) {
+		BlockState state = level.getBlockState(cable);
+		if (!(state.getBlock() instanceof ItemCableBlock block)) {
+			return new CableStatus(CableStatus.Kind.OFF, 0, 0);
+		}
+		ItemCableBlock.Side mode = state.getValue(ItemCableBlock.side(side));
+		if (mode == ItemCableBlock.Side.PULL) {
+			int near = pushEnds(level, cable, block.tier().length()).size();
+			int all = pushEnds(level, cable, ANY_LENGTH).size();
+			CableStatus.Kind kind = all == 0 ? CableStatus.Kind.PULL_NONE : near == 0 ? CableStatus.Kind.PULL_FAR
+					: all > near ? CableStatus.Kind.PULL_PARTLY : CableStatus.Kind.PULL_OK;
+			return new CableStatus(kind, near, all - near);
+		}
+		if (mode == ItemCableBlock.Side.PUSH) {
+			Map<BlockPos, CableWalk.Reach> line = CableWalk.reach(cable, pos -> joined(level, pos),
+					pos -> level.getBlockState(pos).getBlock() instanceof ItemCableBlock other && other.isPump(), ANY_LENGTH);
+			boolean anyPull = false;
+			for (BlockPos pos : line.keySet()) {
+				BlockState there = level.getBlockState(pos);
+				if (!(there.getBlock() instanceof ItemCableBlock other)) {
+					continue;
+				}
+				for (Direction direction : Direction.values()) {
+					if (there.getValue(ItemCableBlock.side(direction)) != ItemCableBlock.Side.PULL) {
+						continue;
+					}
+					anyPull = true;
+					for (End end : pushEnds(level, pos, other.tier().length())) {
+						if (end.cable().equals(cable) && end.side() == side) {
+							return new CableStatus(CableStatus.Kind.PUSH_OK, 1, 0);
+						}
+					}
+				}
+			}
+			return new CableStatus(anyPull ? CableStatus.Kind.PUSH_FAR : CableStatus.Kind.PUSH_NONE, 0, 0);
+		}
+		return new CableStatus(CableStatus.Kind.OFF, 0, 0);
+	}
 }

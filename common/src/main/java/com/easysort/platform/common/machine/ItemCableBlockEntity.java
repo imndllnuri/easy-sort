@@ -113,7 +113,22 @@ public final class ItemCableBlockEntity extends BlockEntity {
 		};
 		level.setBlock(worldPosition, getBlockState().setValue(ItemCableBlock.side(side), value), 3);
 		ends = List.of();
+		Arrays.fill(statuses, null);
 		setChanged();
+	}
+
+	private final CableStatus[] statuses = new CableStatus[6];
+	private final long[] statusAt = new long[6];
+
+	/** What this end reaches, looked at again at most once a second. Server only. */
+	public CableStatus status(Direction side) {
+		int i = side.ordinal();
+		long now = level == null ? 0 : level.getGameTime();
+		if (statuses[i] == null || now - statusAt[i] >= 20 || now < statusAt[i]) {
+			statuses[i] = level == null ? new CableStatus(CableStatus.Kind.OFF, 0, 0) : CableNetwork.status(level, worldPosition, side);
+			statusAt[i] = now;
+		}
+		return statuses[i];
 	}
 
 	public CableRules.Mode mode(Direction side) {

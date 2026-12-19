@@ -239,6 +239,10 @@ public final class ItemCableBlock extends Block implements EntityBlock {
 		if (!level.isClientSide() && level.getBlockEntity(pos) instanceof ItemCableBlockEntity cable) {
 			player.openMenu(new SimpleMenuProvider((id, inventory, opener) -> new ItemCableMenu(id, inventory, cable, end),
 					getName()));
+			// Said at once on the click, as well as in the window: the line is too long.
+			if (cable.status(end).kind().needsPump()) {
+				player.sendOverlayMessage(Component.translatable("easy-sort.cable.status.pump_needed").withStyle(net.minecraft.ChatFormatting.RED));
+			}
 		}
 		return InteractionResult.SUCCESS;
 	}

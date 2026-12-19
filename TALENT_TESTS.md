@@ -197,6 +197,8 @@ Start with `/easysort talent grant @s all` and a chest on each side of a cable l
 | I16 | `grant @s cable_speed` and `cable_stack` | each speed step halves the time; stack doubles the items. In creative the same (no free max speed any more) | [ ] |
 | I17 | Make a copper line 10 cables long | nothing moves (copper reaches 8) | [ ] |
 | I18 | `grant @s cable_pump`, craft a pump (2 copper item cables left and right, iron ingot in the middle, redstone above and below), put it in the line | the same line works | [ ] |
+| I23 | Right-click a Pull end of a line longer than the cable allows (copper 8) | red message above the hotbar "This line is too long: add a pump." and the window says how many Push ends are too far | [ ] |
+| I24 | Add a pump in the line, right-click the end again | green "Reaches 1 Push end(s)."; the Push end says "A Pull end reaches this end." | [ ] |
 | I19 | Place a pump next to a chest | no arm to the chest; right-click the pump shows a message | [ ] |
 | I22 | Point at any Easy Sort item in the inventory or creative tab (cable, scroll, core, machine, book) | grey "Hold Shift for details" under the name; hold Shift for the details. Cables show a table with your tier marked ">" | [ ] |
 | I21 | Cable from a chest into a block of another storage mod (drawers, barrels, backpacks, machines) and back | items move both ways; furnace-like machines keep their side rules | [ ] |

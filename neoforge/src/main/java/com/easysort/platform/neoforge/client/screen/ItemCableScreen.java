@@ -115,12 +115,22 @@ public final class ItemCableScreen extends AbstractContainerScreen<ItemCableMenu
 			return;
 		}
 		graphics.text(font, Component.translatable("easy-sort.cable.hint." + mode.name().toLowerCase(java.util.Locale.ROOT)),
-				leftPos + 8, topPos + 50, 0xFF555555, false);
+				leftPos + 8, topPos + 49, 0xFF555555, false);
+		// What the end reaches; red when the line is too long and needs a pump.
+		com.easysort.platform.common.machine.CableStatus status = menu.status();
+		if (status.kind() != com.easysort.platform.common.machine.CableStatus.Kind.OFF) {
+			int y = topPos + 60;
+			for (net.minecraft.util.FormattedCharSequence line : font.split(Component.translatable("easy-sort.cable.status."
+					+ status.kind().name().toLowerCase(java.util.Locale.ROOT), status.near(), status.far()), imageWidth - 16)) {
+				graphics.text(font, line, leftPos + 8, y, status.kind().needsPump() ? 0xFFCC2222 : 0xFF2F7A2F, false);
+				y += 9;
+			}
+		}
 		int listed = listed();
 		graphics.text(font, listed == 0 ? Component.translatable("easy-sort.cable.filter_none")
 				: Component.translatable(menu.onlyThese() ? "easy-sort.cable.filter_only" : "easy-sort.cable.filter_except", listed),
-				leftPos + 8, topPos + 68, 0xFF222222, false);
-		graphics.text(font, Component.translatable("easy-sort.cable.priority", menu.priority()), leftPos + 8, topPos + 92, 0xFF222222, false);
+				leftPos + 8, topPos + 80, 0xFF222222, false);
+		graphics.text(font, Component.translatable("easy-sort.cable.priority", menu.priority()), leftPos + 8, topPos + 94, 0xFF222222, false);
 		down.active = mode == CableRules.Mode.PUSH && menu.priority() > 0 && ClientTalents.has(Talent.CABLE_PRIORITY);
 		up.active = mode == CableRules.Mode.PUSH && menu.priority() < CableRules.MAX_PRIORITY && ClientTalents.has(Talent.CABLE_PRIORITY);
 		split.setMessage(Component.translatable(menu.split() ? "easy-sort.cable.split_on" : "easy-sort.cable.split_off"));

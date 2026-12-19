@@ -23,6 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   inside the mod.
 - Every Easy Sort item has a grey "Hold Shift for details" line under its name. On Shift it shows what the item does; cables show their numbers (RF per tick, items per second, how many times faster than copper, longest line).
 - Item cables work with any block that holds items, also from other mods (Fabric Transfer API, NeoForge item capability).
+- The cable end window shows what the line reaches, and says in red when a pump is needed (also as a message when you right-click the end).
 - **Item Pump** (new talent Cable Pump): a block that starts a new count of cables in an item
   cable line, like a redstone repeater. No power, no settings.
 - Item cables differ more: copper moves 4 items a second up to 8 cables, gold 16 items twice a
