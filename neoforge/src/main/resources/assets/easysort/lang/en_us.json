@@ -248,5 +248,10 @@
 	"easy-sort.cable.dir.east": "east",
 	"easy-sort.cable.dir.west": "west",
 	"easy-sort.cable.dir.up": "up",
-	"easy-sort.cable.dir.down": "down"
+	"easy-sort.cable.dir.down": "down",
+	"easy-sort.cable.hint.off": "Nothing moves at this end.",
+	"easy-sort.cable.hint.pull": "Takes items OUT of the block here.",
+	"easy-sort.cable.hint.push": "Puts items INTO the block here.",
+	"easy-sort.cable.tip.pull": "Pull: takes items out of the chest or machine at this end and sends them down the cable to a Push end.",
+	"easy-sort.cable.tip.push": "Push: puts the items that come down the cable into the chest or machine at this end."
 }

@@ -243,4 +243,113 @@ public class CableGameTests {
 			helper.succeed();
 		});
 	}
+
+	/** The simplest setup: a chest, one cable and a chest, with the ends set through the window. */
+	@GameTest(maxTicks = 120)
+	public void oneCableBetweenTwoChestsMovesItems(GameTestHelper helper) {
+		BlockPos from = new BlockPos(0, 1, 1);
+		BlockPos to = new BlockPos(2, 1, 1);
+		helper.setBlock(from, Blocks.CHEST);
+		helper.setBlock(to, Blocks.CHEST);
+		helper.setBlock(new BlockPos(1, 1, 1), cable(Direction.WEST, Side.ARM, Direction.EAST, Side.ARM));
+		put(helper, from, new ItemStack(Items.IRON_INGOT, 10));
+		net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		BlockPos cablePos = helper.absolutePos(new BlockPos(1, 1, 1));
+		player.snapTo(cablePos.getX() + 0.5, cablePos.getY() + 1.0, cablePos.getZ() + 0.5);
+		ItemCableBlockEntity cable = helper.getBlockEntity(new BlockPos(1, 1, 1), ItemCableBlockEntity.class);
+		new com.easysort.platform.common.machine.ItemCableMenu(1, player.getInventory(), cable, Direction.WEST)
+				.clickMenuButton(player, com.easysort.platform.common.machine.ItemCableMenu.PULL);
+		new com.easysort.platform.common.machine.ItemCableMenu(2, player.getInventory(), cable, Direction.EAST)
+				.clickMenuButton(player, com.easysort.platform.common.machine.ItemCableMenu.PUSH);
+		helper.runAfterDelay(60, () -> {
+			helper.assertTrue(count(helper, to, Items.IRON_INGOT) >= 4, Component.literal("iron should arrive, got " + count(helper, to, Items.IRON_INGOT)));
+			helper.succeed();
+		});
+	}
+
+	/** Cables set by placing: the sides come from the world, not from the test. */
+	@GameTest(maxTicks = 120)
+	public void cablesPlacedByHandJoinTheChestsAndMoveItems(GameTestHelper helper) {
+		BlockPos from = new BlockPos(0, 1, 1);
+		BlockPos to = new BlockPos(3, 1, 1);
+		helper.setBlock(new BlockPos(1, 1, 1), MachineGameTests.block("item_cable_copper"));
+		helper.setBlock(new BlockPos(2, 1, 1), MachineGameTests.block("item_cable_copper"));
+		helper.setBlock(from, Blocks.CHEST);
+		helper.setBlock(to, Blocks.CHEST);
+		put(helper, from, new ItemStack(Items.IRON_INGOT, 10));
+		BlockState a = helper.getBlockState(new BlockPos(1, 1, 1));
+		helper.assertTrue(a.getValue(ItemCableBlock.side(Direction.WEST)) == Side.ARM, Component.literal("west should be an arm, got " + a));
+		helper.assertTrue(a.getValue(ItemCableBlock.side(Direction.EAST)) == Side.ARM, Component.literal("east should be an arm to the next cable, got " + a));
+		net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		BlockPos cablePos = helper.absolutePos(new BlockPos(1, 1, 1));
+		player.snapTo(cablePos.getX() + 0.5, cablePos.getY() + 1.0, cablePos.getZ() + 0.5);
+		new com.easysort.platform.common.machine.ItemCableMenu(1, player.getInventory(),
+				helper.getBlockEntity(new BlockPos(1, 1, 1), ItemCableBlockEntity.class), Direction.WEST)
+				.clickMenuButton(player, com.easysort.platform.common.machine.ItemCableMenu.PULL);
+		new com.easysort.platform.common.machine.ItemCableMenu(2, player.getInventory(),
+				helper.getBlockEntity(new BlockPos(2, 1, 1), ItemCableBlockEntity.class), Direction.EAST)
+				.clickMenuButton(player, com.easysort.platform.common.machine.ItemCableMenu.PUSH);
+		helper.runAfterDelay(60, () -> {
+			helper.assertTrue(count(helper, to, Items.IRON_INGOT) >= 4, Component.literal("iron should arrive, got " + count(helper, to, Items.IRON_INGOT)));
+			helper.succeed();
+		});
+	}
+
+	/** Everything a player does, through the same calls the game makes: place, right-click, press, wait. */
+	@GameTest(maxTicks = 160)
+	public void thePlayersWholeWayMovesItems(GameTestHelper helper) {
+		net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		BlockPos chestA = helper.absolutePos(new BlockPos(0, 1, 1));
+		BlockPos chestB = helper.absolutePos(new BlockPos(4, 1, 1));
+		player.snapTo(chestA.getX() + 2.5, chestA.getY() + 1.0, chestA.getZ() + 0.5);
+		helper.setBlock(new BlockPos(0, 1, 1), Blocks.CHEST);
+		helper.setBlock(new BlockPos(4, 1, 1), Blocks.CHEST);
+		put(helper, new BlockPos(0, 1, 1), new ItemStack(Items.IRON_INGOT, 10));
+		Block copper = MachineGameTests.block("item_cable_copper");
+		// Three cables, each placed against the one before, like a player building a line.
+		for (int x = 1; x <= 3; x++) {
+			BlockPos against = helper.absolutePos(new BlockPos(x - 1, 1, 1));
+			ItemStack held = new ItemStack(copper);
+			player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, held);
+			net.minecraft.world.InteractionResult placed = held.useOn(new net.minecraft.world.item.context.UseOnContext(
+					player, net.minecraft.world.InteractionHand.MAIN_HAND,
+					new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(against), Direction.EAST, against, false)));
+			helper.assertTrue(placed.consumesAction(), Component.literal("placing cable " + x + " failed: " + placed));
+		}
+		player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+		BlockPos first = helper.absolutePos(new BlockPos(1, 1, 1));
+		BlockPos last = helper.absolutePos(new BlockPos(3, 1, 1));
+		helper.assertTrue(helper.getLevel().getBlockState(first).getValue(ItemCableBlock.side(Direction.WEST)) == Side.ARM,
+				Component.literal("the first cable should reach the chest: " + helper.getLevel().getBlockState(first)));
+		helper.assertTrue(helper.getLevel().getBlockState(last).getValue(ItemCableBlock.side(Direction.EAST)) == Side.ARM,
+				Component.literal("the last cable should reach the chest: " + helper.getLevel().getBlockState(last)));
+
+		// Right-click each end with an empty hand, then press the button in the window that opens.
+		rightClickEnd(helper, player, first, Direction.WEST, com.easysort.platform.common.machine.ItemCableMenu.PULL);
+		rightClickEnd(helper, player, last, Direction.EAST, com.easysort.platform.common.machine.ItemCableMenu.PUSH);
+		helper.assertTrue(helper.getLevel().getBlockState(first).getValue(ItemCableBlock.side(Direction.WEST)) == Side.PULL,
+				Component.literal("the first end should be Pull: " + helper.getLevel().getBlockState(first)));
+		helper.assertTrue(helper.getLevel().getBlockState(last).getValue(ItemCableBlock.side(Direction.EAST)) == Side.PUSH,
+				Component.literal("the last end should be Push: " + helper.getLevel().getBlockState(last)));
+		helper.runAfterDelay(100, () -> {
+			helper.assertTrue(count(helper, new BlockPos(4, 1, 1), Items.IRON_INGOT) >= 4,
+					Component.literal("iron should arrive, got " + count(helper, new BlockPos(4, 1, 1), Items.IRON_INGOT)));
+			helper.assertTrue(chestB != null, Component.literal("ok"));
+			helper.succeed();
+		});
+	}
+
+	private static void rightClickEnd(GameTestHelper helper, net.minecraft.server.level.ServerPlayer player, BlockPos cable,
+			Direction end, int button) {
+		net.minecraft.world.phys.Vec3 on = net.minecraft.world.phys.Vec3.atLowerCornerOf(cable).add(0.5 + end.getStepX() * 0.35,
+				0.5 + end.getStepY() * 0.35, 0.5 + end.getStepZ() * 0.35);
+		net.minecraft.world.InteractionResult result = helper.getLevel().getBlockState(cable).useWithoutItem(helper.getLevel(), player,
+				new net.minecraft.world.phys.BlockHitResult(on, end.getOpposite(), cable, false));
+		helper.assertTrue(player.containerMenu instanceof com.easysort.platform.common.machine.ItemCableMenu,
+				Component.literal("the window did not open: " + result + " " + player.containerMenu));
+		com.easysort.platform.common.machine.ItemCableMenu menu = (com.easysort.platform.common.machine.ItemCableMenu) player.containerMenu;
+		helper.assertTrue(menu.side() == end, Component.literal("the window is for " + menu.side() + ", not " + end));
+		helper.assertTrue(menu.clickMenuButton(player, button), Component.literal("the button was refused"));
+		player.closeContainer();
+	}
 }

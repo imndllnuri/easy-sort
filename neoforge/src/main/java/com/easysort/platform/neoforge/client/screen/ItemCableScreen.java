@@ -30,9 +30,16 @@ public final class ItemCableScreen extends AbstractContainerScreen<ItemCableMenu
 	}
 
 	private Button button(Component label, int id, int x, int y, int width, Talent needed) {
+		return button(label, id, x, y, width, needed, null);
+	}
+
+	private Button button(Component label, int id, int x, int y, int width, Talent needed, String hint) {
 		Button button = addRenderableWidget(Button.builder(label,
 				pressed -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, id))
 				.bounds(leftPos + x, topPos + y, width, 16).build());
+		if (hint != null && (needed == null || ClientTalents.has(needed))) {
+			button.setTooltip(Tooltip.create(Component.translatable(hint)));
+		}
 		if (needed != null && !ClientTalents.has(needed)) {
 			button.active = false;
 			button.setTooltip(Tooltip.create(Component.translatable("easy-sort.cable.locked", Component.translatable(needed.translationKey()))));
@@ -44,8 +51,8 @@ public final class ItemCableScreen extends AbstractContainerScreen<ItemCableMenu
 	protected void init() {
 		super.init();
 		off = button(Component.translatable("easy-sort.cable.mode.off"), ItemCableMenu.OFF, 8, 30, 52, null);
-		pull = button(Component.translatable("easy-sort.cable.mode.pull"), ItemCableMenu.PULL, 62, 30, 52, Talent.CABLE_PULL);
-		push = button(Component.translatable("easy-sort.cable.mode.push"), ItemCableMenu.PUSH, 116, 30, 52, Talent.CABLE_PUSH);
+		pull = button(Component.translatable("easy-sort.cable.mode.pull"), ItemCableMenu.PULL, 62, 30, 52, Talent.CABLE_PULL, "easy-sort.cable.tip.pull");
+		push = button(Component.translatable("easy-sort.cable.mode.push"), ItemCableMenu.PUSH, 116, 30, 52, Talent.CABLE_PUSH, "easy-sort.cable.tip.push");
 		only = button(Component.empty(), ItemCableMenu.ONLY, 8, 82, 100, Talent.CABLE_FILTER);
 		clear = button(Component.translatable("easy-sort.cable.clear"), ItemCableMenu.CLEAR, 110, 82, 58, Talent.CABLE_FILTER);
 		down = button(Component.literal("-"), ItemCableMenu.PRIORITY_DOWN, 76, 102, 16, Talent.CABLE_PRIORITY);
@@ -63,6 +70,8 @@ public final class ItemCableScreen extends AbstractContainerScreen<ItemCableMenu
 		CableRules.Mode mode = menu.mode();
 		graphics.text(font, Component.translatable("easy-sort.cable.end", Component.translatable("easy-sort.cable.dir." + menu.side().getSerializedName())),
 				leftPos + 8, topPos + 19, 0xFF222222, false);
+		graphics.text(font, Component.translatable("easy-sort.cable.hint." + mode.name().toLowerCase(java.util.Locale.ROOT)),
+				leftPos + 8, topPos + 50, 0xFF555555, false);
 		// The chosen mode cannot be pressed again.
 		off.active = mode != CableRules.Mode.OFF;
 		pull.active = mode != CableRules.Mode.PULL && ClientTalents.has(Talent.CABLE_PULL);
