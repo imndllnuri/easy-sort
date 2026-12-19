@@ -40,33 +40,36 @@ public final class DeskMenu extends AbstractContainerMenu {
 	public static final int TALENTS = Talent.values().length;
 	public static final int SCROLLS = TALENTS + Upgrade.values().length;
 
-	// Button ids: one of these plus a scroll number or a puzzle action. All under 128.
+	// Button ids: one of these plus a scroll number or a puzzle action. They travel as a VarInt, so
+	// each range has room for 100 numbers.
 	public static final int TOGGLE = 0;
-	public static final int SOLVE = 16;
-	public static final int ACT = 40;
-	public static final int LEAVE = 100;
+	public static final int SOLVE = 100;
+	public static final int ACT = 200;
+	public static final int LEAVE = 300;
 	/** A different kind of puzzle, for one XP level. */
-	public static final int CHANGE = 101;
-	/** The crafting part of a machine talent: this plus the talent's number. */
-	public static final int CRAFT = 103;
+	public static final int CHANGE = 301;
 	/** More tries on a lost board, for XP. */
-	public static final int BUY = 102;
-	private static final int MAX_ACTION = LEAVE - ACT;
+	public static final int BUY = 302;
+	/** The crafting part of a machine talent or upgrade: this plus its scroll number. */
+	public static final int CRAFT = 400;
+	private static final int MAX_ACTION = 100;
 
 	public enum State {
 		IDLE, PLAYING, WON, LOST, CANNOT_PAY
 	}
 
 	static {
-		// Button ids travel as a byte, so every range must stay apart and under 128.
-		if (TOGGLE + TALENTS > SOLVE || SOLVE + SCROLLS > ACT || ACT + MAX_ACTION > LEAVE || CRAFT + SCROLLS > 128) {
+		// Every range must stay apart from the next one.
+		if (TOGGLE + TALENTS > SOLVE || SOLVE + SCROLLS > ACT || ACT + MAX_ACTION > LEAVE || CRAFT + SCROLLS > CRAFT + 100) {
 			throw new IllegalStateException("Desk button ranges overlap: too many talents or upgrades");
 		}
 	}
 
+	// A data slot is sent as 16 bits, so the talents are packed 16 to a slot.
+	private static final int WORDS = (TALENTS + 15) / 16;
 	private static final int LEARNED = 0;
-	private static final int ACTIVE = 1;
-	private static final int UPGRADES = 2;
+	private static final int ACTIVE = LEARNED + WORDS;
+	private static final int UPGRADES = ACTIVE + WORDS;
 	private static final int TARGET = UPGRADES + Upgrade.values().length;
 	private static final int MOVES = TARGET + 1;
 	private static final int STATE = MOVES + 1;
@@ -321,16 +324,18 @@ public final class DeskMenu extends AbstractContainerMenu {
 			return;
 		}
 		PlayerTalents talents = TalentRules.learned(serverPlayer).of(serverPlayer.getUUID());
-		int learned = 0;
-		int active = 0;
+		long learned = 0;
+		long active = 0;
 		for (Talent talent : Talent.values()) {
 			// With scrolls not required, or in creative, machine parts need no learning.
 			boolean free = !talent.needsSlot() && TalentRules.allows(serverPlayer, talent);
-			learned |= talents.knows(talent) || free ? 1 << talent.ordinal() : 0;
-			active |= talents.activeIds().contains(talent.id()) || free ? 1 << talent.ordinal() : 0;
+			learned |= talents.knows(talent) || free ? 1L << talent.ordinal() : 0;
+			active |= talents.activeIds().contains(talent.id()) || free ? 1L << talent.ordinal() : 0;
 		}
-		data.set(LEARNED, learned);
-		data.set(ACTIVE, active);
+		for (int word = 0; word < WORDS; word++) {
+			data.set(LEARNED + word, (int) (learned >> 16 * word & 0xFFFF));
+			data.set(ACTIVE + word, (int) (active >> 16 * word & 0xFFFF));
+		}
 		for (Upgrade upgrade : Upgrade.values()) {
 			data.set(UPGRADES + upgrade.ordinal(), talents.level(upgrade));
 		}
@@ -351,11 +356,11 @@ public final class DeskMenu extends AbstractContainerMenu {
 	// What the screen shows.
 
 	public boolean learned(Talent talent) {
-		return (data.get(LEARNED) & 1 << talent.ordinal()) != 0;
+		return (data.get(LEARNED + talent.ordinal() / 16) & 0xFFFF & 1 << talent.ordinal() % 16) != 0;
 	}
 
 	public boolean active(Talent talent) {
-		return (data.get(ACTIVE) & 1 << talent.ordinal()) != 0;
+		return (data.get(ACTIVE + talent.ordinal() / 16) & 0xFFFF & 1 << talent.ordinal() % 16) != 0;
 	}
 
 	public int level(Upgrade upgrade) {
