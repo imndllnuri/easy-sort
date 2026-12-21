@@ -38,10 +38,12 @@ public class TestAddon implements EasySortAddon {
 		var content = registrar.content();
 		BLOCK = content.blockWithItem("test_block", net.minecraft.world.level.block.Block::new, p -> p.strength(1.0F));
 		ITEM = content.item("test_item", net.minecraft.world.item.Item::new);
+		content.item("test_core", net.minecraft.world.item.Item::new, false);
 		MENU = content.menu("test_menu", (id, inventory) -> net.minecraft.world.inventory.ChestMenu.threeRows(id, inventory));
 		FIRE = registrar.talent("fire").tier(1).xpLevels(5).material("minecraft:coal", 2)
 				.place(TAB, "test_branch", 0, 0).register();
 		FIRE_TWO = registrar.talent("fire_two").parent(FIRE).tier(2).xpLevels(8)
+				.core("test_core", 3, new com.easysort.core.desk.ScrollCost.Material("minecraft:iron_ingot", 1))
 				.place(TAB, "test_branch", 0, 1).register();
 		POWER = registrar.upgrade("power").needs(FIRE).steps(5, 10).material("minecraft:iron_ingot", 1)
 				.place(TAB, "test_branch", 1, 0).register();

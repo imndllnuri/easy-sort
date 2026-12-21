@@ -2,6 +2,7 @@ package com.easysort.api;
 
 import com.easysort.core.action.AddonAction;
 import com.easysort.core.action.CustomIcon;
+import com.easysort.core.desk.CoreCost;
 import com.easysort.core.desk.ScrollCost;
 import com.easysort.platform.common.AddonActions;
 import com.easysort.core.talent.DeskLayout;
@@ -68,6 +69,12 @@ public final class EasySortRegistrar {
 		return new ContentRegistrar(com.easysort.core.talent.Ids.BUILT_IN);
 	}
 
+	/** The id of a core item: the add-on's own, or an old Easy Sort id for the add-ons that took a part over. */
+	private String coreItem(String itemName) {
+		return (com.easysort.core.talent.Ids.mayUseBuiltIn(modId) && !itemName.contains(":") ? com.easysort.core.talent.Ids.BUILT_IN : modId)
+				+ ":" + itemName;
+	}
+
 	/**
 	 * A new page of the desk. Its heading is the language key {@code modid.desk.tab.name}.
 	 * Tabs are shown in the order they were added, after the ones of Easy Sort.
@@ -119,6 +126,7 @@ public final class EasySortRegistrar {
 		private final Talent.Builder builder;
 		private final String id;
 		private final List<ScrollCost.Material> materials = new ArrayList<>();
+		private CoreCost core;
 		private DeskLayout.Place place;
 
 		private TalentBuilder(String name) {
@@ -163,6 +171,18 @@ public final class EasySortRegistrar {
 		}
 
 		/**
+		 * Once the talent is learned, the desk can make this item (a "core": a machine part) again and again, for XP and
+		 * materials, with no puzzle. Use it with {@link #noSlot()}. The item is yours: register it with
+		 * {@link EasySortRegistrar#content()}. Its name in the desk is the language key {@code item.modid.name}.
+		 *
+		 * @param itemName the name of your item, without the mod id
+		 */
+		public TalentBuilder core(String itemName, int xpLevels, ScrollCost.Material... materials) {
+			this.core = new CoreCost(coreItem(itemName), xpLevels, List.of(materials));
+			return this;
+		}
+
+		/**
 		 * Where it sits on the desk.
 		 *
 		 * @param branch the heading above the column: the language key {@code modid.desk.<branch>}
@@ -179,6 +199,9 @@ public final class EasySortRegistrar {
 			Talent talent = builder.build();
 			DeskLayout.place(talent, place);
 			ScrollCost.register(talent, materials);
+			if (core != null) {
+				CoreCost.register(talent, core);
+			}
 			return talent;
 		}
 	}
@@ -190,6 +213,7 @@ public final class EasySortRegistrar {
 		private final List<ScrollCost.Material> materials = new ArrayList<>();
 		private Talent needs;
 		private int[] xpLevels = new int[0];
+		private final java.util.Map<Integer, CoreCost> cores = new java.util.TreeMap<>();
 		private DeskLayout.Place place;
 
 		private UpgradeBuilder(String name) {
@@ -214,6 +238,15 @@ public final class EasySortRegistrar {
 			return this;
 		}
 
+		/**
+		 * Once this step is learned, the desk can make this item (see {@link TalentBuilder#core}). Call it for the
+		 * steps that unlock a part; a step with none keeps the part of the step before. Steps count from 1.
+		 */
+		public UpgradeBuilder core(int step, String itemName, int xpLevels, ScrollCost.Material... materials) {
+			cores.put(step, new CoreCost(coreItem(itemName), xpLevels, List.of(materials)));
+			return this;
+		}
+
 		public UpgradeBuilder place(DeskLayout.Tab tab, String branch, int column, int row) {
 			this.place = new DeskLayout.Place(tab, branch, column, row);
 			return this;
@@ -225,6 +258,7 @@ public final class EasySortRegistrar {
 			Upgrade upgrade = Upgrade.of(id, needs, xpLevels);
 			DeskLayout.place(upgrade, place);
 			ScrollCost.register(upgrade, materials);
+			cores.forEach((step, core) -> CoreCost.register(upgrade, step, core));
 			return upgrade;
 		}
 	}

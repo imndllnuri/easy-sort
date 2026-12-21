@@ -184,7 +184,7 @@ public final class DeskMenu extends AbstractContainerMenu {
 			return;
 		}
 		pay(user, cost.xpLevels(), cost.materials());
-		give(user, new ItemStack(item("easysort:" + cost.itemName())));
+		give(user, new ItemStack(item(cost.itemId())));
 	}
 
 	private static void pay(ServerPlayer user, int xpLevels, List<ScrollCost.Material> materials) {

@@ -68,6 +68,17 @@ public class AddonGameTests {
 	}
 
 	@GameTest
+	public void anAddonTalentCanLetTheDeskMakeAPart(GameTestHelper helper) {
+		com.easysort.core.desk.CoreCost core = com.easysort.core.desk.CoreCost.of(TestAddon.FIRE_TWO);
+		helper.assertTrue(core != null && core.itemId().equals("easy-sort-test:test_core") && core.xpLevels() == 3, Component.literal("core " + core));
+		helper.assertTrue(core.langKey().equals("item.easy-sort-test.test_core"), Component.literal("lang key " + core.langKey()));
+		helper.assertTrue(BuiltInRegistries.ITEM.containsKey(Identifier.parse(core.itemId())), Component.literal("the part is a real item"));
+		helper.assertTrue(com.easysort.core.desk.CoreCost.of(TestAddon.FIRE) == null, Component.literal("a talent with no core has none"));
+		helper.assertTrue(com.easysort.core.desk.CoreCost.of(Talent.ORGANISER).itemId().equals("easysort:organiser_core"), Component.literal("ours still work"));
+		helper.succeed();
+	}
+
+	@GameTest
 	public void onlyTheTakenOverAddonsMayUseTheOldNamespace(GameTestHelper helper) {
 		boolean refused = false;
 		try {

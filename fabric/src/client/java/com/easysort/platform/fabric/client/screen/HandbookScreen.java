@@ -316,7 +316,7 @@ public final class HandbookScreen extends Screen {
 			if (core != null) {
 				// A heading, so that the price does not land on the next page.
 				body.add(heading(null, Component.translatable("easy-sort.book.core",
-						Component.translatable("item.easysort." + core.itemName()))));
+						Component.translatable(core.langKey()))));
 				body.add(price(new ScrollCost(core.xpLevels(), core.materials(), 1)));
 			}
 			result.add(new Section(made.getHoverName().getString() + " " + text, body));
@@ -340,7 +340,7 @@ public final class HandbookScreen extends Screen {
 		for (Talent talent : Talent.values()) {
 			CoreCost core = CoreCost.of(talent);
 			if (core != null) {
-				result.add(atDesk(false, stack("easysort:" + core.itemName(), 1), null,
+				result.add(atDesk(false, stack(core.itemId(), 1), null,
 						new ScrollCost(core.xpLevels(), core.materials(), 1)));
 			}
 			result.add(atDesk(first, new ItemStack(DeskMenu.scrollItem(talent.wireIndex())), null, ScrollCost.of(talent)));
@@ -350,7 +350,7 @@ public final class HandbookScreen extends Screen {
 			for (int level = 0; level < upgrade.steps(); level++) {
 				CoreCost part = CoreCost.of(upgrade, level + 1);
 				if (part != null) {
-					result.add(atDesk(false, stack("easysort:" + part.itemName(), 1), null, new ScrollCost(part.xpLevels(), part.materials(), 1)));
+					result.add(atDesk(false, stack(part.itemId(), 1), null, new ScrollCost(part.xpLevels(), part.materials(), 1)));
 				}
 				result.add(atDesk(false, new ItemStack(DeskMenu.scrollItem(Talent.wireCount() + upgrade.wireIndex())),
 						Component.translatable("easy-sort.desk.step", level + 1, upgrade.steps()), ScrollCost.of(upgrade, level)));

@@ -345,7 +345,7 @@ public final class DeskScreen extends AbstractContainerScreen<DeskMenu> {
 		CoreCost core = core(selected);
 		if (core != null) {
 			boolean free = minecraft.player.hasInfiniteMaterials();
-			y = wrapped(graphics, Component.translatable("item.easysort." + core.itemName()), left, y + 2);
+			y = wrapped(graphics, Component.translatable(core.langKey()), left, y + 2);
 			y = line(graphics, Component.translatable("easy-sort.desk.xp", core.xpLevels()), left, y,
 					free || minecraft.player.experienceLevel >= core.xpLevels());
 			for (ScrollCost.Material material : core.materials()) {

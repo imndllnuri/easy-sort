@@ -151,6 +151,17 @@ public class MyClient implements EasySortClientAddon {
 - **Fabric:** list it under the entrypoint `easysort-client` in `fabric.mod.json`.
 - **NeoForge:** in your mod constructor, only on the client: `EasySortClientApi.registerClientAddon(MOD_ID, new MyClient())`. Put the call behind `FMLEnvironment.getDist() == Dist.CLIENT`, in your own constructor, so a dedicated server does not load client classes.
 
+### Machine parts at the desk ("cores")
+
+A talent can let the desk make an item again and again once it is learned (Easy Sort does this for the organiser and cables). Use `.noSlot()` for a talent that is on as soon as it is learned, and `.core(...)` for the part:
+
+```java
+registrar.talent("pump").noSlot().tier(2).xpLevels(10).place(TAB, "machines", 0, 0)
+		.core("pump_core", 5, new ScrollCost.Material("minecraft:iron_ingot", 4)).register();
+```
+
+An upgrade does the same per step: `.core(step, "name", xp, materials...)`; a step with no part keeps the part of the step before (like Cable Tier).
+
 ### What the API does not do for you
 
 Energy, item storage of other mods, ticking and events are different on each loader. Do them in the loader part of your add-on with the loader's own API (Fabric: Transfer API and events; NeoForge: capabilities and the event bus). A block that opens a menu, saves data and counts is plain Minecraft code and works in the shared part.

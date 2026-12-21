@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - **Add-on check on join**: the server sends its list of talents, upgrades, tabs and actions, and the player's game leaves with a clear message (naming the mod) if they differ.
 
 - **Extension API (v2): content.** Add-ons can add blocks, items, block entity types and menu types with `registrar.content()`, and screens and block renderers with a client add-on (Fabric entrypoint `easysort-client`, NeoForge `EasySortClientApi.registerClientAddon`). Same code on both loaders. `registrar.legacyContent()` lets the add-ons that take over cables, power and machines keep the `easysort:` ids, so old worlds still load.
+- **Desk cores for add-ons**: `talent.core(...)` and `upgrade.core(step, ...)` let the desk make an add-on's machine part.
 - **Action keys while playing**: `action.inGame()` makes an add-on key work with no screen open.
 - Test scripts to start a dedicated server of each loader (`scripts/server-boot-test.sh`).
 
