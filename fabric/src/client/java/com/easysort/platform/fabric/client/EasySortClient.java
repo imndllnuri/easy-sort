@@ -87,6 +87,7 @@ public final class EasySortClient implements ClientModInitializer {
 		// Under the name of every Easy Sort item: "Hold Shift for details", and the details on Shift.
 		ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> EasySortTooltips.add(stack, Minecraft.getInstance().hasShiftDown(), lines));
 		HandbookItem.opener = () -> Minecraft.getInstance().setScreenAndShow(new HandbookScreen(null, HandbookScreen.CONTENTS));
+		com.easysort.platform.common.AddonBookItem.opener = modId -> Minecraft.getInstance().setScreenAndShow(new HandbookScreen(null, modId, HandbookScreen.CONTENTS));
 
 		// The server's add-ons must be the same as ours, or the desk and the buttons would show the wrong things.
 		ClientPlayNetworking.registerGlobalReceiver(com.easysort.platform.fabric.network.RosterPayload.TYPE, (payload, context) -> {

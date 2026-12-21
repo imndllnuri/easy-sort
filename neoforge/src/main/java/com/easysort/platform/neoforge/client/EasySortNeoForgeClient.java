@@ -59,6 +59,7 @@ public final class EasySortNeoForgeClient {
 	public static void init(IEventBus modEventBus) {
 		EasySortClientConfig.load();
 		HandbookItem.opener = () -> Minecraft.getInstance().setScreenAndShow(new HandbookScreen(null, HandbookScreen.CONTENTS));
+		com.easysort.platform.common.AddonBookItem.opener = modId -> Minecraft.getInstance().setScreenAndShow(new HandbookScreen(null, modId, HandbookScreen.CONTENTS));
 		modEventBus.addListener(EasySortNeoForgeClient::registerKeyMappings);
 		modEventBus.addListener((RegisterMenuScreensEvent event) -> {
 			event.register(DeskContent.menu, DeskScreen::new);

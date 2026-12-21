@@ -6,6 +6,7 @@ import com.easysort.core.desk.Puzzle;
 import com.easysort.core.desk.PuzzleType;
 import com.easysort.core.desk.ScrollCost;
 import com.easysort.core.talent.PlayerTalents;
+import net.minecraft.network.chat.Component;
 import com.easysort.core.talent.Talent;
 import com.easysort.core.talent.Upgrade;
 import com.easysort.core.talent.Words;
@@ -144,8 +145,9 @@ public final class DeskMenu extends AbstractContainerMenu {
 			}
 			if (talents.activeIds().contains(talent.id())) {
 				talents.deactivate(talent);
-			} else {
-				talents.activate(talent);
+			} else if (talents.activate(talent) == PlayerTalents.Result.NO_FREE_SLOT) {
+				// The desk screen says this itself; a game without the desk's new text, or a chat-only player, still hears it.
+				serverPlayer.sendSystemMessage(Component.translatable("easy-sort.desk.full_click", talents.slots()));
 			}
 			saved.setDirty();
 		} else if (button >= SOLVE && button < SOLVE + SCROLLS) {

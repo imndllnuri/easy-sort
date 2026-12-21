@@ -35,6 +35,7 @@ public class TestAddon implements EasySortAddon {
 	@Override
 	public void register(EasySortRegistrar registrar) {
 		TAB = registrar.tab("test");
+		registrar.book("basics");
 		var content = registrar.content();
 		BLOCK = content.blockWithItem("test_block", net.minecraft.world.level.block.Block::new, p -> p.strength(1.0F));
 		ITEM = content.item("test_item", net.minecraft.world.item.Item::new);

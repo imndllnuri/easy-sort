@@ -63,6 +63,9 @@ public final class DeskScreen extends AbstractContainerScreen<DeskMenu> {
 	private int filter;
 	private String query = "";
 	private EditBox search;
+	/** A short warning in red, for example "all slots are used". It fades after a few seconds. */
+	private Component notice;
+	private long noticeUntil;
 	// The size of the window drawn now: the tree view and the puzzles differ.
 	private int winW = WIDTH;
 	private int winH = HEIGHT;
@@ -139,6 +142,14 @@ public final class DeskScreen extends AbstractContainerScreen<DeskMenu> {
 		text(graphics, Component.translatable("easy-sort.desk.slots", usedSlots(), slots()), 8, footer);
 		Component xp = Component.translatable("easy-sort.desk.your_xp", minecraft.player.experienceLevel);
 		text(graphics, xp, winW - 8 - font.width(xp), footer);
+		if (notice != null && System.currentTimeMillis() < noticeUntil) {
+			// A red bar over the bottom of the window, so it cannot be missed.
+			int width = Math.min(winW - 16, font.width(notice) + 12);
+			int x = winW / 2 - width / 2;
+			graphics.fill(x, footer - 6, x + width, footer + 11, 0xFF7A1F1F);
+			graphics.fill(x + 1, footer - 5, x + width - 1, footer + 10, 0xFFB03030);
+			graphics.text(font, notice, leftPos + x + 6, topPos + footer, 0xFFFFFFFF, false);
+		}
 	}
 
 	private void extractHeader(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
@@ -664,7 +675,9 @@ public final class DeskScreen extends AbstractContainerScreen<DeskMenu> {
 			if (inside(x, y, search.getX(), search.getY(), search.getWidth(), search.getHeight())) {
 				return super.mouseClicked(event, doubleClick);
 			}
-			search.setFocused(false);
+			// Let go of the focus on the screen, not only on the box: the screen would think the box still has it
+			// and not give it back when it is clicked again.
+			setFocused(null);
 			int slotWidth = font.width(slotLabel()) + 10;
 			if (menu.level(Upgrade.TALENT_SLOT) < Upgrade.TALENT_SLOT.steps()
 					&& inside(x, y, slotButtonX(slotWidth), topPos + 4, slotWidth, 16)) {
@@ -697,6 +710,13 @@ public final class DeskScreen extends AbstractContainerScreen<DeskMenu> {
 					return press(DeskMenu.CRAFT + selected);
 				}
 				boolean toggle = selected < DeskMenu.TALENTS && menu.learned(Talent.byWire(selected));
+				if (toggle && !menu.active(Talent.byWire(selected)) && usedSlots() >= slots()) {
+					// The server would refuse. Say why, here, where the player looks.
+					notice = Component.translatable("easy-sort.desk.full_click", slots());
+					noticeUntil = System.currentTimeMillis() + 6000;
+					minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.VILLAGER_NO, 1.0F));
+					return true;
+				}
 				return press((toggle ? DeskMenu.TOGGLE : DeskMenu.SOLVE) + selected);
 			}
 		}

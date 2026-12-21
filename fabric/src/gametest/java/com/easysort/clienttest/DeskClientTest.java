@@ -88,6 +88,28 @@ public class DeskClientTest implements FabricClientGameTest {
 				DeskLayout.Place first = DeskLayout.of(Talent.byWire((Integer) Clicks.field(screen, "selected")));
 				check(first != null && first.tab() == tab, "the first node of the " + tab.id() + " tab should be selected");
 			}
+			// The search box must work again after the tab or the filter changed (it stopped taking clicks).
+			clickTab(context, screen, DeskLayout.Tab.INVENTORY);
+			for (int round = 0; round < 3; round++) {
+				clickSearch(context, screen);
+				context.getInput().typeChars(String.valueOf((char) ('a' + round)));
+				context.waitTicks(2);
+				check(((String) Clicks.field(screen, "query")).contains(String.valueOf((char) ('a' + round))),
+						"typing in the search box should work, round " + round + ", got '" + Clicks.field(screen, "query") + "', box focused="
+								+ ((net.minecraft.client.gui.components.EditBox) Clicks.field(screen, "search")).isFocused() + ", screen focus=" + screen.getFocused()
+								+ ", tab=" + Clicks.field(screen, "tab"));
+				clickTab(context, screen, DeskLayout.tabs().get((round + 1) % DeskLayout.tabs().size()));
+				context.waitTicks(2);
+			}
+			context.takeScreenshot("desk-search");
+			clickTab(context, screen, DeskLayout.Tab.INVENTORY);
+			// Clear it again, so the other checks see every node.
+			for (int i = 0; i < 4 && !((String) Clicks.field(screen, "query")).isEmpty(); i++) {
+				clickSearch(context, screen);
+				context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_BACKSPACE);
+				context.waitTicks(1);
+			}
+			check(((String) Clicks.field(screen, "query")).isEmpty(), "the search should be empty again");
 			// The add-on's own tab: its talent is learned and active, and the real mouse can stop and use it.
 			check(context.computeOnClient(c -> menu.learned(TestAddon.FIRE) && menu.active(TestAddon.FIRE)), "the add-on's talent should show as learned and active");
 			clickTab(context, screen, TestAddon.TAB);
@@ -123,6 +145,20 @@ public class DeskClientTest implements FabricClientGameTest {
 			check(serverActive(server, Talent.QUICK_STACK), "server should say quick stack is active again");
 			context.takeScreenshot("desk-used");
 
+			// All slots are used: a fourth talent waits. Pressing Use must say why, in red on the desk.
+			server.runCommand("easysort talent grant @a easysort:take_all");
+			context.waitTicks(10);
+			check(Clicks.intCall(screen, "usedSlots") >= Clicks.intCall(screen, "slots"), "the slots should be full for this check");
+			check(context.computeOnClient(c -> menu.learned(Talent.TAKE_ALL) && !menu.active(Talent.TAKE_ALL)), "Take All should wait for a slot");
+			clickNode(context, screen, Talent.TAKE_ALL);
+			check(Clicks.field(screen, "notice") == null, "no warning before the click");
+			clickActionButton(context, screen);
+			context.waitTicks(3);
+			check(Clicks.field(screen, "notice") != null, "pressing Use with all slots full should show a warning");
+			context.takeScreenshot("desk-slots-full");
+			check(!context.computeOnClient(c -> menu.active(Talent.TAKE_ALL)), "it must stay inactive");
+			server.runCommand("easysort talent revoke @a easysort:take_all");
+
 			// A talent with no slot (Organiser) is on as soon as it is learned: the desk must not offer Stop or Use for it,
 			// because the server would refuse. (This is what happened to talents learned from a scroll.)
 			server.runCommand("easysort talent grant @a organiser");
@@ -140,6 +176,12 @@ public class DeskClientTest implements FabricClientGameTest {
 		int x = Clicks.intCall(screen, "tabX", tab) + 5;
 		int y = (Integer) Clicks.field(screen, "topPos") + 22 + 8;
 		Clicks.clickGui(context, x, y, Clicks.LEFT);
+	}
+
+	private static void clickSearch(ClientGameTestContext context, DeskScreen screen) {
+		net.minecraft.client.gui.components.EditBox box = (net.minecraft.client.gui.components.EditBox) Clicks.field(screen, "search");
+		Clicks.clickGui(context, box.getX() + 10, box.getY() + 7, Clicks.LEFT);
+		context.waitTicks(3);
 	}
 
 	private static void clickNode(ClientGameTestContext context, DeskScreen screen, Talent talent) {

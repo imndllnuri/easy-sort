@@ -94,6 +94,8 @@ public final class EasySort implements ModInitializer {
 		com.easysort.platform.fabric.network.HelpReplyPayload.register();
 		com.easysort.platform.fabric.server.HelpServerHandler.register();
 
+		Registry.register(BuiltInRegistries.RECIPE_SERIALIZER, Identifier.fromNamespaceAndPath("easysort", "book_cycle"),
+				com.easysort.platform.common.BookCycleRecipe.SERIALIZER);
 		Registry.register(BuiltInRegistries.GAME_RULE, TalentRules.REQUIRE_SCROLLS_ID, TalentRules.REQUIRE_SCROLLS);
 		Identifier deskId = Identifier.fromNamespaceAndPath("easysort", DeskContent.NAME);
 		ResourceKey<Block> deskBlockKey = ResourceKey.create(Registries.BLOCK, deskId);

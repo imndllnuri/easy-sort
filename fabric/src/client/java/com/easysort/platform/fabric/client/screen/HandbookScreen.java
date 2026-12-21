@@ -12,6 +12,8 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.easysort.core.desk.CoreCost;
 import com.easysort.core.desk.ScrollCost;
 import com.easysort.core.handbook.HandbookSearch;
+import com.easysort.core.talent.Ids;
+import com.easysort.platform.common.AddonBooks;
 import com.easysort.core.talent.Talent;
 import com.easysort.core.talent.Upgrade;
 import com.easysort.platform.common.ClientTalents;
@@ -65,6 +67,8 @@ public final class HandbookScreen extends Screen {
 	private static final int SLOT_BACK = 0x33000000;
 
 	private final Screen parent;
+	/** Whose book this is: "easysort" for the Sorter's Handbook, or the mod id of an add-on. */
+	private final String book;
 	private String chapter;
 	private String query = "";
 	private List<List<Block>> pages = List.of();
@@ -76,9 +80,39 @@ public final class HandbookScreen extends Screen {
 	private Component hovered;
 
 	public HandbookScreen(Screen parent, String chapter) {
-		super(Component.translatable("item.easysort.handbook"));
+		this(parent, Ids.BUILT_IN, chapter);
+	}
+
+	public HandbookScreen(Screen parent, String book, String chapter) {
+		super(Component.translatable("item." + book + ".handbook"));
 		this.parent = parent;
+		this.book = book;
 		this.chapter = chapter;
+	}
+
+	private boolean own() {
+		return book.equals(Ids.BUILT_IN);
+	}
+
+	/** The chapters of this book. An add-on's: the ones it named, then its talents and upgrades if it has any. */
+	private List<String> chapters() {
+		if (own()) {
+			return CHAPTERS;
+		}
+		List<String> result = new ArrayList<>(AddonBooks.chapters(book));
+		if (Talent.all().stream().anyMatch(talent -> Ids.namespace(talent.id()).equals(book))) {
+			result.add("talents");
+		}
+		if (Upgrade.all().stream().anyMatch(upgrade -> Ids.namespace(upgrade.id()).equals(book))) {
+			result.add("slots");
+		}
+		return result;
+	}
+
+	/** Language key start of a chapter: Easy Sort's own keep "easy-sort.book.x", an add-on's is "modid.book.x". */
+	private String key(String id) {
+		boolean shared = !own() && (id.equals("talents") || id.equals("slots"));
+		return (shared ? Ids.BUILT_IN_LANG : Ids.langPrefix(book)) + ".book." + id;
 	}
 
 	private int left() {
@@ -142,13 +176,13 @@ public final class HandbookScreen extends Screen {
 
 	/** The chapters the search finds. */
 	private List<String> found() {
-		return CHAPTERS.stream()
+		return chapters().stream()
 				.filter(id -> HandbookSearch.matches(query, title(id).getString() + " " + words(id)))
 				.toList();
 	}
 
-	private static Component title(String id) {
-		return Component.translatable("easy-sort.book." + id + ".title");
+	private Component title(String id) {
+		return Component.translatable(key(id) + ".title");
 	}
 
 	/** Fills pages from the top, never cutting a block, nor leaving a heading behind. */
@@ -205,7 +239,7 @@ public final class HandbookScreen extends Screen {
 	}
 
 	private String words(String id) {
-		StringBuilder words = new StringBuilder(Component.translatable("easy-sort.book." + id + ".text").getString());
+		StringBuilder words = new StringBuilder(Component.translatable(key(id) + ".text").getString());
 		sections(id).forEach(section -> words.append(' ').append(section.words()));
 		return words.toString();
 	}
@@ -215,7 +249,10 @@ public final class HandbookScreen extends Screen {
 	 * with "- " a point in a list.
 	 */
 	private List<Block> intro(String id) {
-		return written(Component.translatable("easy-sort.book." + id + ".text").getString());
+		if (!own() && id.equals("slots")) {
+			return written(Component.translatable("easy-sort.book.addon_upgrades.text").getString());
+		}
+		return written(Component.translatable(key(id) + ".text").getString());
 	}
 
 	private List<Block> written(String text) {
@@ -251,6 +288,9 @@ public final class HandbookScreen extends Screen {
 		switch (id) {
 			case "talents" -> {
 				for (Talent talent : Talent.values()) {
+					if (!Ids.namespace(talent.id()).equals(book)) {
+						continue;
+					}
 					List<Block> body = new ArrayList<>();
 					Component name = Component.translatable(talent.translationKey());
 					body.add(heading(new ItemStack(DeskMenu.scrollItem(talent.wireIndex())), name));
@@ -271,6 +311,9 @@ public final class HandbookScreen extends Screen {
 			}
 			case "slots" -> {
 				for (Upgrade upgrade : Upgrade.values()) {
+					if (!Ids.namespace(upgrade.id()).equals(book)) {
+						continue;
+					}
 					ItemStack scrollItem = new ItemStack(DeskMenu.scrollItem(Talent.wireCount() + upgrade.wireIndex()));
 					Component about = Component.translatable(upgrade.aboutKey());
 					List<Block> body = new ArrayList<>();

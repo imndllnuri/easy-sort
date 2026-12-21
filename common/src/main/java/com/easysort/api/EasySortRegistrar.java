@@ -48,6 +48,31 @@ public final class EasySortRegistrar {
 	}
 
 	/**
+	 * The handbook of this add-on. <b>Every add-on must call this once</b>: players read how the add-on works in its own
+	 * book, an item {@code modid:handbook} that Easy Sort makes for you. In a crafting table, one handbook alone turns
+	 * into the next one (Sorter's Handbook, then each add-on's), so players find every add-on's book that way.
+	 *
+	 * <p>What you write, in your language file:
+	 * <ul>
+	 *   <li>{@code item.modid.handbook}: the name of the book, for example "Sparkle Handbook";</li>
+	 *   <li>for each chapter name you pass here: {@code modid.book.<chapter>.title} and {@code modid.book.<chapter>.text}.
+	 *       In the text, a line starting with {@code "# "} is a heading and one starting with {@code "- "} a list point.</li>
+	 * </ul>
+	 * The book adds a chapter for your talents and one for your upgrades by itself, from their names and prices.
+	 *
+	 * @param chapters the names of your own chapters, for example {@code "basics", "keys"}; there can be none
+	 */
+	public void book(String... chapters) {
+		requireOpen();
+		for (String chapter : chapters) {
+			if (chapter == null || !chapter.matches("[a-z0-9_]+")) {
+				throw new IllegalArgumentException("The chapter name '" + chapter + "' must use lower case letters, digits and '_'.");
+			}
+		}
+		com.easysort.platform.common.AddonBooks.register(modId, java.util.List.of(chapters));
+	}
+
+	/**
 	 * Blocks, items, block entity types and menu types, with ids {@code modid:name}. See {@link ContentRegistrar}.
 	 */
 	public ContentRegistrar content() {

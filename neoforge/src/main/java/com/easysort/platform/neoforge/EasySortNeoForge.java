@@ -87,6 +87,8 @@ public final class EasySortNeoForge {
 			addContent(event, Registries.BLOCK, com.easysort.platform.common.AddonContent.Kind.BLOCK);
 			addContent(event, Registries.BLOCK_ENTITY_TYPE, com.easysort.platform.common.AddonContent.Kind.BLOCK_ENTITY);
 			addContent(event, Registries.MENU, com.easysort.platform.common.AddonContent.Kind.MENU);
+			event.register(Registries.RECIPE_SERIALIZER, helper -> helper.register(Identifier.fromNamespaceAndPath("easysort", "book_cycle"),
+					com.easysort.platform.common.BookCycleRecipe.SERIALIZER));
 			event.register(Registries.ITEM, helper -> {
 				com.easysort.platform.common.AddonContent.registerAll(com.easysort.platform.common.AddonContent.Kind.ITEM,
 						(id, value) -> helper.register(id, (Item) value));

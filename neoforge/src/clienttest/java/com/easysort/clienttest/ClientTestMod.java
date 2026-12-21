@@ -58,6 +58,7 @@ public class ClientTestMod implements EasySortAddon {
 	@Override
 	public void register(EasySortRegistrar registrar) {
 		DeskLayout.Tab tab = registrar.tab("test");
+		registrar.book();
 		FIRE = registrar.talent("fire").tier(1).xpLevels(5).place(tab, "test_branch", 0, 0).register();
 		registrar.action("pulse").talent(FIRE)
 				.icon("........", "...##...", "..####..", ".######.", ".######.", "..####..", "...##...", "........")

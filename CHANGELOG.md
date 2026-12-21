@@ -17,12 +17,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - **Add-on check on join**: the server sends its list of talents, upgrades, tabs and actions, and the player's game leaves with a clear message (naming the mod) if they differ.
 
 - **Extension API (v2): content.** Add-ons can add blocks, items, block entity types and menu types with `registrar.content()`, and screens and block renderers with a client add-on (Fabric entrypoint `easysort-client`, NeoForge `EasySortClientApi.registerClientAddon`). Same code on both loaders. `registrar.legacyContent()` lets the add-ons that take over cables, power and machines keep the `easysort:` ids, so old worlds still load.
+- **Handbooks for add-ons (required)**: every add-on must call `registrar.book(...)` and gets its own handbook item. One handbook alone in a crafting grid turns into the next one (Sorter's Handbook, then each add-on's). Add-on talents and upgrades are listed in their own book, no longer in the Sorter's Handbook.
 - **Desk cores for add-ons**: `talent.core(...)` and `upgrade.core(step, ...)` let the desk make an add-on's machine part.
 - **Action keys while playing**: `action.inGame()` makes an add-on key work with no screen open.
 - Test scripts to start a dedicated server of each loader (`scripts/server-boot-test.sh`).
 
 ### Fixed
 
+- **The desk search box could not be clicked after changing the tab or filter.**
+- **Pressing Use with all talent slots full now tells you why** (a red message on the desk, and in chat from the server).
 - **NeoForge dedicated servers crashed at start** (a client class was checked while loading the mod). Found by the new server start-up test.
 
 ### Changed

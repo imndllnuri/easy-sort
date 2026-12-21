@@ -119,6 +119,28 @@ player.getInventory().add(EasySortApi.issueKey(spark));
 - Right-click uses it up. The parent talent rules still apply: if the player lacks the parent, the key is kept.
 - Anyone can use any key, so keys can be traded.
 
+## The handbook (every add-on needs one)
+
+Players read how an add-on works in its own book. **Every add-on must call `registrar.book(...)` once.** Without it the game stops at start-up with a message that names your add-on. Easy Sort makes the item `yourmod:handbook` for you. In a crafting table, one handbook alone turns into the next handbook (Sorter's Handbook, then each add-on's, then back), so players find every book that way. The books are also in the Easy Sort creative tab.
+
+```java
+registrar.book("basics", "keys");   // your own chapters; can be empty: registrar.book()
+```
+
+You write, in your language file:
+
+```json
+"item.yourmod.handbook": "Sparkle Handbook",
+"yourmod.book.basics.title": "Basics",
+"yourmod.book.basics.text": "# What it does\n- Gives you a glow.\n- Needs a talent."
+```
+
+- In a chapter text, a line starting with `# ` is a heading and a line starting with `- ` is a list point. `\n` is a new line.
+- Your talents and upgrades get their own chapters by themselves, from their names, texts and prices.
+- You also ship the model of the book: `assets/yourmod/items/handbook.json` with
+  `{ "model": { "type": "minecraft:model", "model": "easysort:item/handbook" } }`
+  (it looks like the Sorter's Handbook, or point it at your own model).
+
 ## Add blocks, items, block entities and menus
 
 Easy Sort can register these for you, the same way on Fabric and NeoForge, so your code is shared. You ask in `register`, and you get a ticket (`Registered<T>`). The real thing exists a bit later: call `ticket.get()` when the game runs, never inside `register`.

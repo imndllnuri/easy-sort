@@ -79,6 +79,37 @@ public class AddonGameTests {
 	}
 
 	@GameTest
+	public void everyAddonHasAHandbookAndCraftingCyclesThroughThem(GameTestHelper helper) {
+		helper.assertTrue(com.easysort.platform.common.AddonBooks.has("easy-sort-test"), Component.literal("the add-on's book"));
+		helper.assertTrue(com.easysort.platform.common.AddonBooks.cycle().equals(List.of("easysort", "easy-sort-test")),
+				Component.literal("cycle " + com.easysort.platform.common.AddonBooks.cycle()));
+		Item addonBook = BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath("easy-sort-test", "handbook"));
+		helper.assertTrue(addonBook instanceof com.easysort.platform.common.AddonBookItem, Component.literal("the add-on's book item"));
+		Item ours = BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath("easysort", "handbook"));
+		var recipe = com.easysort.platform.common.BookCycleRecipe.INSTANCE;
+		var oursInGrid = net.minecraft.world.item.crafting.CraftingInput.of(1, 1, List.of(new ItemStack(ours)));
+		helper.assertTrue(recipe.matches(oursInGrid, helper.getLevel()), Component.literal("one book alone matches"));
+		helper.assertTrue(recipe.assemble(oursInGrid).getItem() == addonBook, Component.literal("Sorter's Handbook turns into the add-on's"));
+		var addonInGrid = net.minecraft.world.item.crafting.CraftingInput.of(1, 1, List.of(new ItemStack(addonBook)));
+		helper.assertTrue(recipe.assemble(addonInGrid).getItem() == ours, Component.literal("the last book turns into the first"));
+		var two = net.minecraft.world.item.crafting.CraftingInput.of(2, 1, List.of(new ItemStack(ours), new ItemStack(addonBook)));
+		helper.assertTrue(!recipe.matches(two, helper.getLevel()), Component.literal("two books do not match"));
+		var withPaper = net.minecraft.world.item.crafting.CraftingInput.of(2, 1, List.of(new ItemStack(ours), new ItemStack(net.minecraft.world.item.Items.PAPER)));
+		helper.assertTrue(!recipe.matches(withPaper, helper.getLevel()), Component.literal("a book with other things does not match"));
+		var keyRecipe = helper.getLevel().getServer().getRecipeManager().byKey(net.minecraft.resources.ResourceKey.create(
+				net.minecraft.core.registries.Registries.RECIPE, Identifier.fromNamespaceAndPath("easysort", "handbook_cycle")));
+		helper.assertTrue(keyRecipe.isPresent(), Component.literal("the data pack recipe is loaded"));
+		boolean twice = false;
+		try {
+			new com.easysort.api.EasySortRegistrar("easy-sort-test").book();
+		} catch (IllegalStateException expected) {
+			twice = true;
+		}
+		helper.assertTrue(twice, Component.literal("a second book() must be refused"));
+		helper.succeed();
+	}
+
+	@GameTest
 	public void onlyTheTakenOverAddonsMayUseTheOldNamespace(GameTestHelper helper) {
 		boolean refused = false;
 		try {

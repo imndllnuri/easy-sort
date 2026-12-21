@@ -64,6 +64,17 @@ public final class AddonLoader {
 			} finally {
 				registrar.close();
 			}
+			if (!AddonBooks.has(pending.modId)) {
+				throw new IllegalStateException("The Easy Sort add-on '" + pending.modId + "' has no handbook. Every add-on needs one: "
+						+ "call registrar.book(...) in register(). See the wiki page \"Writing an add-on\".");
+			}
+			// Its book item, made like the add-on's other items: it shows in the Easy Sort tab of the creative inventory.
+			// The add-on ships its model: assets/modid/items/handbook.json (it can point at easysort:item/handbook).
+			net.minecraft.resources.Identifier book = net.minecraft.resources.Identifier.fromNamespaceAndPath(pending.modId, AddonBooks.ITEM_NAME);
+			net.minecraft.resources.ResourceKey<net.minecraft.world.item.Item> bookKey = net.minecraft.resources.ResourceKey.create(
+					net.minecraft.core.registries.Registries.ITEM, book);
+			AddonContent.queue(AddonContent.Kind.ITEM, book,
+					() -> new AddonBookItem(new net.minecraft.world.item.Item.Properties().setId(bookKey), pending.modId), true);
 		}
 		TalentRegistry.freezeAll();
 		LOGGER.info("Easy Sort add-ons: {} loaded {}. Now {} talents, {} upgrades, {} tabs, {} add-on actions.", PENDING.size(),
