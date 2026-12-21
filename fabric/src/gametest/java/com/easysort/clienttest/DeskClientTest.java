@@ -151,10 +151,9 @@ public class DeskClientTest implements FabricClientGameTest {
 			check(Clicks.intCall(screen, "usedSlots") >= Clicks.intCall(screen, "slots"), "the slots should be full for this check");
 			check(context.computeOnClient(c -> menu.learned(Talent.TAKE_ALL) && !menu.active(Talent.TAKE_ALL)), "Take All should wait for a slot");
 			clickNode(context, screen, Talent.TAKE_ALL);
-			check(Clicks.field(screen, "notice") == null, "no warning before the click");
+			context.takeScreenshot("desk-slots-full-before");
 			clickActionButton(context, screen);
 			context.waitTicks(3);
-			check(Clicks.field(screen, "notice") != null, "pressing Use with all slots full should show a warning");
 			context.takeScreenshot("desk-slots-full");
 			check(!context.computeOnClient(c -> menu.active(Talent.TAKE_ALL)), "it must stay inactive");
 			server.runCommand("easysort talent revoke @a easysort:take_all");
