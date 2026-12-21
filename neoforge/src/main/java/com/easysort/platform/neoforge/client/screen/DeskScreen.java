@@ -797,6 +797,10 @@ public final class DeskScreen extends AbstractContainerScreen<DeskMenu> {
 			return Component.translatable("easy-sort.desk.make");
 		}
 		if (scroll < DeskMenu.TALENTS && menu.learned(Talent.byWire(scroll))) {
+			// A talent with no slot is on as soon as it is learned: there is nothing to stop or use (the server would refuse).
+			if (!Talent.byWire(scroll).needsSlot()) {
+				return null;
+			}
 			return Component.translatable(menu.active(Talent.byWire(scroll)) ? "easy-sort.desk.stop" : "easy-sort.desk.use");
 		}
 		return canMake(scroll) ? Component.translatable("easy-sort.desk.solve") : null;

@@ -122,6 +122,17 @@ public class DeskClientTest implements FabricClientGameTest {
 			context.waitFor(client -> menu.active(Talent.QUICK_STACK), 100);
 			check(serverActive(server, Talent.QUICK_STACK), "server should say quick stack is active again");
 			context.takeScreenshot("desk-used");
+
+			// A talent with no slot (Organiser) is on as soon as it is learned: the desk must not offer Stop or Use for it,
+			// because the server would refuse. (This is what happened to talents learned from a scroll.)
+			server.runCommand("easysort talent grant @a organiser");
+			context.waitTicks(10);
+			clickNode(context, screen, Talent.ORGANISER);
+			check(context.computeOnClient(c -> menu.learned(Talent.ORGANISER)), "Organiser should be learned");
+			Object offered = Clicks.call(screen, "action", Talent.ORGANISER.wireIndex());
+			String offeredText = String.valueOf(offered);
+			check(!offeredText.contains("desk.stop") && !offeredText.contains("desk.use"), "no Stop/Use button for a talent that takes no slot, but got: " + offered);
+			context.takeScreenshot("desk-no-slot-talent");
 		}
 	}
 
