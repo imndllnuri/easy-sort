@@ -19,15 +19,20 @@ Machines, cables and power come in version 2 of the API.
 
 ## Step 1: add Easy Sort to your project
 
-Put the Easy Sort jar of your loader in a `libs` folder:
+Easy Sort is on a Maven repository, in the [easy-sort-api](https://github.com/imndllnuri/easy-sort-api) repository. No jars to copy:
 
 ```gradle
+repositories {
+    maven { url = 'https://raw.githubusercontent.com/imndllnuri/easy-sort-api/main/maven' }
+}
+
 dependencies {
-    implementation files("libs/easy-sort-fabric-1.8.0-beta.1.jar")
+    implementation "com.easysort:easy-sort-fabric:1.8.0-beta.2"     // Fabric
+    // implementation "com.easysort:easy-sort-neoforge:1.8.0-beta.2" // NeoForge
 }
 ```
 
-The API is the package `com.easysort.api`.
+The API is the package `com.easysort.api`. You also use `Talent`, `Upgrade`, `DeskLayout` and `AddonAction` from `com.easysort.core`.
 
 ## Step 2: write the add-on class
 
