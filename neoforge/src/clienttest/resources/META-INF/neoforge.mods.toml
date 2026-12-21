@@ -1,0 +1,18 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="MIT"
+
+[[mods]]
+modId="easysort_clienttest"
+version="1.0.0"
+displayName="Easy Sort click test"
+description='''
+Only for tests: a test add-on and a driver that plays the game.
+'''
+
+[[dependencies.easysort_clienttest]]
+    modId="easysort"
+    type="required"
+    versionRange="[1.8.0-beta.2,)"
+    ordering="AFTER"
+    side="BOTH"

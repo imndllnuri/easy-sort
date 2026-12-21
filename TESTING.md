@@ -98,3 +98,7 @@ Run before every tagged release, on every platform being released
 - `AddonGameTests`: registry rules, scrolls, desk, and the server checks of add-on actions.
 - `AddonActionClientTest`: a key bound in Controls and a click on the button, in the inventory and in a chest, with a counter that counts on the server.
 - The example add-on (separate repository) has its own client test.
+
+## NeoForge client test
+
+`scripts/neoforge-client-test.sh` starts the real NeoForge game in a virtual screen (Xvfb), makes a Survival world through the real Create World screen, and plays the add-on's key and button in the inventory and in a chest. Keys and clicks are sent as the same events the window sends (key press, mouse move, mouse button). The test mod is in `neoforge/src/clienttest`. It mutes the game, and prints `PASSED` or the failed check.

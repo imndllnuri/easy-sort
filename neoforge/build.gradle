@@ -3,10 +3,27 @@ plugins {
 	id 'net.neoforged.moddev'
 }
 
+// A small mod that only exists for the click test: a test add-on and the code that plays the game.
+sourceSets {
+	clienttest {
+		compileClasspath += sourceSets.main.output
+		runtimeClasspath += sourceSets.main.output
+	}
+}
+
 neoForge {
 	version = neoforge_version
 
 	runs {
+		// Starts the real game in a window, plays through the add-on's key and button, and exits.
+		// Run it with: scripts/neoforge-client-test.sh (it gives the game a virtual screen).
+		clientTest {
+			client()
+			gameDirectory = this.mkdir(this.file('runs/clienttest'))
+			sourceSet = sourceSets.clienttest
+			systemProperty 'easysort.clienttest', 'true'
+			systemProperty 'neoforge.enabledGameTestNamespaces', 'easysort'
+		}
 		configureEach {
 			systemProperty 'neoforge.enabledGameTestNamespaces', 'easysort'
 		}
@@ -25,5 +42,16 @@ neoForge {
 		"easysort" {
 			sourceSet sourceSets.main
 		}
+		"easysort_clienttest" {
+			sourceSet sourceSets.clienttest
+		}
 	}
+}
+
+neoForge {
+	addModdingDependenciesTo(sourceSets.clienttest)
+}
+
+configurations {
+	clienttestImplementation.extendsFrom implementation
 }
