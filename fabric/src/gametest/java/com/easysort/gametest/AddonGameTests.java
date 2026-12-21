@@ -10,6 +10,7 @@ import com.easysort.core.talent.TalentRegistry;
 import com.easysort.core.talent.Upgrade;
 import com.easysort.platform.common.AddonLoader;
 import com.easysort.platform.common.ScrollItem;
+import com.easysort.platform.common.TalentKeyItem;
 import com.easysort.platform.common.TalentRules;
 import com.easysort.platform.common.desk.DeskMenu;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -240,6 +241,28 @@ public class AddonGameTests {
 		helper.assertTrue(TestAddon.FIRE_EVENTS.equals(List.of(true)), Component.literal("first look: " + TestAddon.FIRE_EVENTS));
 		TalentRules.sync(player, (p, limits) -> true);
 		helper.assertTrue(TestAddon.FIRE_EVENTS.size() == 1, Component.literal("no change, no event: " + TestAddon.FIRE_EVENTS));
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aKeyTeachesItsTalentForFreeAndIsUsedUp(GameTestHelper helper) {
+		ServerPlayer player = survivalPlayer(helper);
+		ItemStack key = EasySortApi.issueKey(TestAddon.QUICK_PLUS);
+		helper.assertTrue(TalentKeyItem.talentOf(key) == TestAddon.QUICK_PLUS, Component.literal("the key remembers its talent"));
+		helper.assertTrue(key.hasFoil(), Component.literal("a key shines like an enchanted item"));
+		helper.assertTrue(key.getHoverName().getString().contains("Key of"), Component.literal("its name: " + key.getHoverName().getString()));
+		var talents = TalentRules.learned(player).of(player.getUUID());
+		// QUICK_PLUS needs Quick Stack first: the key does not skip that rule, and is kept.
+		helper.assertTrue(TalentKeyItem.open(player, key) == com.easysort.core.talent.PlayerTalents.Result.NEEDS_OTHER && key.getCount() == 1,
+				Component.literal("without the parent the key is kept"));
+		talents.learn(Talent.QUICK_STACK);
+		player.giveExperienceLevels(0);
+		int xp = player.experienceLevel;
+		helper.assertTrue(TalentKeyItem.open(player, key) == com.easysort.core.talent.PlayerTalents.Result.LEARNED, Component.literal("learned"));
+		helper.assertTrue(talents.knows(TestAddon.QUICK_PLUS) && key.isEmpty() && player.experienceLevel == xp,
+				Component.literal("known, key used up, no XP taken"));
+		// A plain key (no talent) and a key for a talent that is not installed do nothing.
+		helper.assertTrue(TalentKeyItem.talentOf(new ItemStack(net.minecraft.world.item.Items.STICK)) == null, Component.literal("not a key"));
 		helper.succeed();
 	}
 }

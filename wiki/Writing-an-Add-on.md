@@ -103,6 +103,16 @@ EasySortApi.onTalentUsable((player, talent, usable) -> {
 - It also runs for every talent a player can use when they join or respawn. Use transient effects (for example `addTransientModifier`) and remove them when `usable` is false.
 - It follows `hasTalent`: scrolls, commands, the game rule and the game mode all count.
 
+## Give a talent as a reward: keys
+
+```java
+player.getInventory().add(EasySortApi.issueKey(spark));
+```
+
+- A key opens one talent for free (no XP). It shines like an enchanted item and is named "Key of <talent>".
+- Right-click uses it up. The parent talent rules still apply: if the player lacks the parent, the key is kept.
+- Anyone can use any key, so keys can be traded.
+
 ## Rules to remember
 
 - Add-ons must be the same on the server and on the player's game. Different add-ons give different numbers and the desk will not match.

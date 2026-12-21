@@ -88,6 +88,7 @@ public final class EasySortNeoForge {
 				properties -> properties.mapColor(MapColor.WOOD).strength(2.5F).sound(SoundType.WOOD));
 		DeferredItem<?> deskItem = items.registerSimpleBlockItem(desk);
 		DeferredItem<?> handbook = items.registerItem(HandbookItem.NAME, HandbookItem::new);
+		items.registerItem(com.easysort.platform.common.TalentKeyItem.NAME, com.easysort.platform.common.TalentKeyItem::new);
 		DeferredRegister<PoiType> jobSites = DeferredRegister.create(Registries.POINT_OF_INTEREST_TYPE, "easysort");
 		jobSites.register(Scribe.NAME, () -> new PoiType(ImmutableSet.copyOf(desk.get().getStateDefinition().getPossibleStates()), 1, 1));
 		jobSites.register(modEventBus);

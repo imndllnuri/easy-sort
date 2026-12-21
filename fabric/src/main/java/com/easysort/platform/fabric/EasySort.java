@@ -34,6 +34,7 @@ import com.easysort.platform.fabric.server.SortPlayerInventoryServerHandler;
 import com.easysort.core.talent.Limits;
 import com.easysort.core.talent.Talent;
 import com.easysort.platform.common.ScrollItem;
+import com.easysort.platform.common.TalentKeyItem;
 import com.easysort.platform.common.TalentCommand;
 import com.easysort.platform.common.TalentRules;
 import com.easysort.platform.fabric.network.TalentsPayload;
@@ -103,6 +104,8 @@ public final class EasySort implements ModInitializer {
 		DeskContent.menu = Registry.register(BuiltInRegistries.MENU, deskId, new MenuType<>(DeskMenu::new, FeatureFlags.VANILLA_SET));
 		ResourceKey<Item> bookKey = ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("easysort", HandbookItem.NAME));
 		Item handbook = Registry.register(BuiltInRegistries.ITEM, bookKey, new HandbookItem(new Item.Properties().setId(bookKey)));
+		ResourceKey<Item> keyKey = ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("easysort", TalentKeyItem.NAME));
+		Registry.register(BuiltInRegistries.ITEM, keyKey, new TalentKeyItem(new Item.Properties().setId(keyKey)));
 		List<Item> scrolls = new ArrayList<>();
 		for (ScrollItem.Entry entry : ScrollItem.all()) {
 			ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(entry.namespace(), entry.name()));

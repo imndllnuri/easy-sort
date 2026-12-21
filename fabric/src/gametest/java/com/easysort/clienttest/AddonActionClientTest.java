@@ -33,6 +33,24 @@ public class AddonActionClientTest implements FabricClientGameTest {
 			// Events from other tests (other worlds) are still in the list: start clean.
 			TestAddon.FIRE_EVENTS.clear();
 
+			// A talent key: put one in the hand and right-click with the real mouse. It teaches the talent and is used up.
+			server.runCommand("easysort talent grant @a quick_stack");
+			server.computeOnServer(minecraft -> {
+				ServerPlayer player = minecraft.getPlayerList().getPlayers().get(0);
+				player.getInventory().setItem(player.getInventory().getSelectedSlot(), com.easysort.api.EasySortApi.issueKey(TestAddon.QUICK_PLUS));
+				return null;
+			});
+			context.waitTicks(5);
+			check(context.computeOnClient(c -> c.player.getMainHandItem().hasFoil()), "the key in the hand should shine");
+			context.takeScreenshot("talent-key-in-hand");
+			context.getInput().pressMouse(Clicks.RIGHT);
+			context.waitTicks(10);
+			check(server.computeOnServer(minecraft -> {
+				ServerPlayer player = minecraft.getPlayerList().getPlayers().get(0);
+				return com.easysort.platform.common.TalentRules.learned(player).of(player.getUUID()).knows(TestAddon.QUICK_PLUS)
+						&& player.getMainHandItem().isEmpty();
+			}), "right-clicking the key should teach the talent and use the key up");
+
 			// The keys are in the game's list of key mappings and start unbound, like ours.
 			KeyMapping pulse = bind(context, "key.easy-sort-test.pulse", KEY_J);
 			KeyMapping chestPulse = bind(context, "key.easy-sort-test.chest_pulse", KEY_K);

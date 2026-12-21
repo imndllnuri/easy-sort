@@ -4,9 +4,11 @@ import com.easysort.core.talent.Talent;
 import com.easysort.core.talent.Upgrade;
 import com.easysort.platform.common.AddonLoader;
 import com.easysort.platform.common.TalentEvents;
+import com.easysort.platform.common.TalentKeyItem;
 import com.easysort.platform.common.ClientTalents;
 import com.easysort.platform.common.TalentRules;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
 
 /**
  * What other mods call. Everything in {@code com.easysort.api} follows the version rules in VERSIONING.md:
@@ -27,6 +29,15 @@ public final class EasySortApi {
 	 */
 	public static void registerAddon(String modId, EasySortAddon addon) {
 		AddonLoader.add(modId, addon);
+	}
+
+	/**
+	 * A key for one talent, which shines like an enchanted item. A player who uses it learns the talent for free
+	 * (no XP), and the key is used up. Give it as a reward, for example at the end of a game or a quest. Keys can
+	 * be traded: anyone can use any key.
+	 */
+	public static ItemStack issueKey(Talent talent) {
+		return TalentKeyItem.create(talent);
 	}
 
 	/**
