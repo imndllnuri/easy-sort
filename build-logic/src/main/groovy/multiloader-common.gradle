@@ -29,8 +29,26 @@ processResources {
 publishing {
 	publications {
 		register('mavenJava', MavenPublication) {
-			artifactId base.archivesName.get()
+			// easy-sort-fabric, easy-sort-neoforge: add-ons compile against the one of their loader.
+			artifactId "${archives_base_name}-${project.name}"
 			from components.java
+			// The jar already carries what it needs, and add-ons bring their own Minecraft and loader. No dependencies in the pom.
+			pom.withXml {
+				def node = asNode()
+				node.children().removeAll { it.name().toString().endsWith('dependencies') }
+			}
 		}
 	}
+	repositories {
+		// Filled by scripts/publish-api.sh, which copies it to the easy-sort-api repository.
+		maven {
+			name = 'ApiRepo'
+			url = rootProject.layout.buildDirectory.dir('api-maven')
+		}
+	}
+}
+
+// Gradle's own metadata file would list Minecraft and the loaders as dependencies; the pom above has none.
+tasks.withType(GenerateModuleMetadata).configureEach {
+	enabled = false
 }
