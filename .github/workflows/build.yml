@@ -12,12 +12,12 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # The last one listed runs Gradle: Fabric Loom 1.19 needs Java 25.
       # build-logic still compiles with a Java 21 toolchain.
       - name: Set up JDK 21 and 25
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: |
@@ -34,14 +34,14 @@ jobs:
       # is no root-level build/libs), and both jars share the same file name -
       # so they go up as two separately named artifacts.
       - name: Upload Fabric build artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: easy-sort-fabric
           path: fabric/build/libs/*.jar
           if-no-files-found: error
 
       - name: Upload NeoForge build artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: easy-sort-neoforge
           path: neoforge/build/libs/*.jar
