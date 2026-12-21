@@ -89,6 +89,7 @@ public final class EasySort implements ModInitializer {
 		ServerPlayNetworking.registerGlobalReceiver(com.easysort.platform.fabric.network.AddonActionPayload.TYPE, (payload, context) ->
 				context.server().execute(() -> com.easysort.platform.common.AddonActions.handle(context.player(), payload.id(), payload.containerId())));
 		TalentsPayload.register();
+		com.easysort.platform.fabric.network.RosterPayload.register();
 		com.easysort.platform.fabric.network.HelpRequestPayload.register();
 		com.easysort.platform.fabric.network.HelpReplyPayload.register();
 		com.easysort.platform.fabric.server.HelpServerHandler.register();
@@ -127,8 +128,17 @@ public final class EasySort implements ModInitializer {
 						.build());
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> TalentCommand.register(dispatcher));
 		ServerTickEvents.END_SERVER_TICK.register(server -> server.getPlayerList().getPlayers()
-				.forEach(player -> TalentRules.sync(player, EasySort::sendTalents)));
+				.forEach(player -> TalentRules.sync(player, EasySort::sendTalents, EasySort::sendRoster)));
 		FavoriteServerHandler.register();
+	}
+
+	/** True once sent. Servers hear nothing from a game that does not have Easy Sort. */
+	private static boolean sendRoster(ServerPlayer player) {
+		if (!ServerPlayNetworking.canSend(player, com.easysort.platform.fabric.network.RosterPayload.TYPE)) {
+			return false;
+		}
+		ServerPlayNetworking.send(player, com.easysort.platform.fabric.network.RosterPayload.current());
+		return true;
 	}
 
 	private static boolean sendTalents(ServerPlayer player, Limits limits) {

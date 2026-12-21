@@ -116,7 +116,7 @@ public final class EasySortNeoForge {
 		tabs.register(modEventBus);
 		NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent event) -> TalentCommand.register(event.getDispatcher()));
 		NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post event) -> event.getServer().getPlayerList().getPlayers()
-				.forEach(player -> TalentRules.sync(player, EasySortNeoForge::sendTalents)));
+				.forEach(player -> TalentRules.sync(player, EasySortNeoForge::sendTalents, EasySortNeoForge::sendRoster)));
 
 		// EasySortNeoForgeClient (and the client-only NeoForge/vanilla classes
 		// it references) is only ever loaded when this branch actually runs,
@@ -126,6 +126,15 @@ public final class EasySortNeoForge {
 			modContainer.registerExtensionPoint(net.neoforged.neoforge.client.gui.IConfigScreenFactory.class,
 					(container, parent) -> new com.easysort.platform.neoforge.client.screen.EasySortConfigScreen(parent));
 		}
+	}
+
+	/** True once sent. Servers hear nothing from a game that does not have Easy Sort. */
+	private static boolean sendRoster(ServerPlayer player) {
+		if (!player.connection.hasChannel(com.easysort.platform.neoforge.network.RosterPayload.TYPE)) {
+			return false;
+		}
+		PacketDistributor.sendToPlayer(player, com.easysort.platform.neoforge.network.RosterPayload.current());
+		return true;
 	}
 
 	private static boolean sendTalents(ServerPlayer player, Limits limits) {

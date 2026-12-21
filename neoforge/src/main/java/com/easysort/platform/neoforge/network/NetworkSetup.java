@@ -38,6 +38,7 @@ public final class NetworkSetup {
 		HelpReplyPayload.register(optional, (payload, context) -> com.easysort.platform.common.ClientHelp.receive(
 				new com.easysort.platform.common.machine.InventoryHelp.Reply(payload.kind(), payload.positions(), payload.texts()),
 				context.player().level().getGameTime()));
+		RosterPayload.register(optional, (payload, context) -> com.easysort.platform.neoforge.client.RosterClient.check(payload));
 		TalentsPayload.register(optional,
 				(payload, context) -> ClientTalents.set(new Limits(Talent.fromIds(payload.talents()), payload.stars(), payload.profiles())));
 	}

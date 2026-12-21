@@ -172,6 +172,7 @@ Step 2 and 4 are the risky ones: they touch saves and network. We do them alone,
 
 Not done yet (v1 follow-ups):
 
-- A check that the server and the client have the same add-ons (today a mismatch gives wrong desk numbers).
 - NeoForge was started with an add-on (it loads, registers and logs), but there is no in-world click test on NeoForge.
 - Machines, cables and power (v2).
+
+Done later: talent events, talent key item, and the add-on check on join (`Roster`, packet `roster`).

@@ -14,6 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 - **Talent key** item and `EasySortApi.issueKey(talent)`: a shiny, tradeable item that teaches one talent for free when used. For add-on rewards (games, quests).
 
+- **Add-on check on join**: the server sends its list of talents, upgrades, tabs and actions, and the player's game leaves with a clear message (naming the mod) if they differ.
+
 ### Changed
 
 - Talents, upgrades and desk tabs are lists you can add to, not fixed enums. Ids are now `modid:name` (older saves and the `/easysort talent` command still work with bare names like `quick_stack`; our own ids are still written bare in saves, so an older version can read a new world).

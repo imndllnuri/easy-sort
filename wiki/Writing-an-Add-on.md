@@ -115,6 +115,6 @@ player.getInventory().add(EasySortApi.issueKey(spark));
 
 ## Rules to remember
 
-- Add-ons must be the same on the server and on the player's game. Different add-ons give different numbers and the desk will not match.
+- Add-ons must be the same on the server and on the player's game. Easy Sort checks this when a player joins: the server sends its list of talents, upgrades, tabs and actions, and the game leaves with a message that names the mod that is missing or extra. A game or server without the new check (an older Easy Sort) is let in without a check.
 - Your ids are saved in the world. If a player removes your add-on, the learned talents stay in the save and come back when it returns.
 - Mistakes (wrong parent, two talents on the same desk cell, a talent without a place) stop the game at start with a message that names your add-on.

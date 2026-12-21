@@ -21,7 +21,8 @@
 		"fabric-client-gametest": [
 			"com.easysort.clienttest.SmokeClientTest",
 			"com.easysort.clienttest.DeskClientTest",
-			"com.easysort.clienttest.AddonActionClientTest"
+			"com.easysort.clienttest.AddonActionClientTest",
+			"com.easysort.clienttest.RosterMismatchClientTest"
 		],
 		"easysort": [
 			"com.easysort.gametest.TestAddon"

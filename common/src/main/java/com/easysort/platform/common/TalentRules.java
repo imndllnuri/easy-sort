@@ -34,6 +34,7 @@ public final class TalentRules {
 
 	// A rejoin or respawn makes a new player object, which is told again.
 	private static final Map<ServerPlayer, Limits> TOLD = new WeakHashMap<>();
+	private static final Map<ServerPlayer, Boolean> ROSTER_TOLD = new WeakHashMap<>();
 
 	private TalentRules() {
 	}
@@ -79,6 +80,19 @@ public final class TalentRules {
 	 * @param send returns false while that player's game cannot receive it
 	 */
 	public static void sync(ServerPlayer player, BiPredicate<ServerPlayer, Limits> send) {
+		sync(player, send, p -> true);
+	}
+
+	/**
+	 * Like {@link #sync(ServerPlayer, BiPredicate)}. Also sends the list of talents and add-ons once to each new
+	 * player object (join, respawn), so their game can check that it has the same add-ons.
+	 *
+	 * @param sendRoster returns false while that player's game cannot receive it; it is then tried again next tick
+	 */
+	public static void sync(ServerPlayer player, BiPredicate<ServerPlayer, Limits> send, java.util.function.Predicate<ServerPlayer> sendRoster) {
+		if (!ROSTER_TOLD.containsKey(player) && sendRoster.test(player)) {
+			ROSTER_TOLD.put(player, Boolean.TRUE);
+		}
 		Limits limits = limits(player);
 		if (!TOLD.containsKey(player)) {
 			giveHandbook(player);

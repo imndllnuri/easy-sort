@@ -35,6 +35,7 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
 import java.util.EnumMap;
@@ -66,6 +67,14 @@ public final class EasySortClient implements ClientModInitializer {
 		ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> EasySortTooltips.add(stack, Minecraft.getInstance().hasShiftDown(), lines));
 		HandbookItem.opener = () -> Minecraft.getInstance().setScreenAndShow(new HandbookScreen(null, HandbookScreen.CONTENTS));
 
+		// The server's add-ons must be the same as ours, or the desk and the buttons would show the wrong things.
+		ClientPlayNetworking.registerGlobalReceiver(com.easysort.platform.fabric.network.RosterPayload.TYPE, (payload, context) -> {
+			Component problem = com.easysort.platform.common.RosterCheck.problem(payload.roster());
+			if (problem != null) {
+				context.client().disconnect(new net.minecraft.client.gui.screens.DisconnectedScreen(
+						new net.minecraft.client.gui.screens.TitleScreen(), Component.translatable("easy-sort.roster.screen"), problem), false);
+			}
+		});
 		ClientPlayNetworking.registerGlobalReceiver(TalentsPayload.TYPE,
 				(payload, context) -> ClientTalents.set(new Limits(Talent.fromIds(payload.talents()), payload.stars(), payload.profiles())));
 		ClientTickEvents.END_CLIENT_TICK.register(client -> ClientFavorites.tick());
