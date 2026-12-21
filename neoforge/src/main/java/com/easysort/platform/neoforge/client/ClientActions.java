@@ -22,6 +22,7 @@ import com.easysort.platform.neoforge.network.SortContainerPayload;
 import com.easysort.platform.neoforge.network.SortPlayerInventoryPayload;
 import com.easysort.platform.neoforge.network.SortPlayerInventoryWithFavoritesPayload;
 import com.easysort.platform.neoforge.network.TaggedFavoritesPayload;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
@@ -101,6 +102,19 @@ public final class ClientActions {
 		if (Minecraft.getInstance().getConnection().hasChannel(com.easysort.platform.neoforge.network.AddonActionPayload.TYPE)) {
 			ClientPacketDistributor.sendToServer(new com.easysort.platform.neoforge.network.AddonActionPayload(action.id(), menu.containerId));
 		}
+	}
+
+	/** Keys of add-on actions that also work while playing, with no screen open. */
+	public static void addonKeysInGame(java.util.Map<AddonAction, net.minecraft.client.KeyMapping> keys) {
+		Minecraft mc = Minecraft.getInstance();
+		if (mc.player == null || mc.gui.screen() != null) {
+			return;
+		}
+		keys.forEach((action, key) -> {
+			while (action.inGame() && key.consumeClick()) {
+				performAddon(action, mc.player.inventoryMenu);
+			}
+		});
 	}
 
 	/**

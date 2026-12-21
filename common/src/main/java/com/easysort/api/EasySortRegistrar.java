@@ -214,6 +214,7 @@ public final class EasySortRegistrar {
 		private CustomIcon icon;
 		private Talent talent;
 		private boolean needsContainer;
+		private boolean inGame;
 		private ActionHandler handler;
 
 		private ActionBuilder(String name) {
@@ -238,6 +239,15 @@ public final class EasySortRegistrar {
 			return this;
 		}
 
+		/**
+		 * The key also works while playing, with no screen open (the handler gets the player's own
+		 * inventory menu). The button on inventory screens stays. Not together with needsContainer().
+		 */
+		public ActionBuilder inGame() {
+			this.inGame = true;
+			return this;
+		}
+
 		/** What happens, on the server. */
 		public ActionBuilder handler(ActionHandler handler) {
 			this.handler = handler;
@@ -249,7 +259,7 @@ public final class EasySortRegistrar {
 			if (handler == null) {
 				throw new IllegalStateException("The action '" + id + "' needs a handler: call handler(...).");
 			}
-			AddonAction action = AddonAction.of(id, icon, talent, needsContainer);
+			AddonAction action = AddonAction.of(id, icon, talent, needsContainer, inGame);
 			AddonActions.setHandler(action, handler);
 			return action;
 		}

@@ -20,9 +20,11 @@ public final class AddonAction implements ActionInfo {
 	private final PixelIcon icon;
 	private final Talent talent;
 	private final boolean needsContainer;
+	private final boolean inGame;
 	private final int index;
 
-	private AddonAction(String id, PixelIcon icon, Talent talent, boolean needsContainer) {
+	private AddonAction(String id, PixelIcon icon, Talent talent, boolean needsContainer, boolean inGame) {
+		this.inGame = inGame;
 		this.id = id;
 		this.icon = icon;
 		this.talent = talent;
@@ -32,11 +34,24 @@ public final class AddonAction implements ActionInfo {
 
 	/** @param talent the talent this needs, or null for everyone */
 	public static AddonAction of(String id, PixelIcon icon, Talent talent, boolean needsContainer) {
+		return of(id, icon, talent, needsContainer, false);
+	}
+
+	/** @param inGame true if the key also works while playing, with no screen open */
+	public static AddonAction of(String id, PixelIcon icon, Talent talent, boolean needsContainer, boolean inGame) {
 		Ids.require("action", id);
 		if (icon == null) {
 			throw new IllegalArgumentException("Action '" + id + "' needs an icon.");
 		}
-		return new AddonAction(id, icon, talent, needsContainer);
+		if (inGame && needsContainer) {
+			throw new IllegalArgumentException("Action '" + id + "' cannot need a container and work in the game at once.");
+		}
+		return new AddonAction(id, icon, talent, needsContainer, inGame);
+	}
+
+	/** True if the key also works while playing, with no screen open. */
+	public boolean inGame() {
+		return inGame;
 	}
 
 	public String id() {

@@ -79,6 +79,7 @@ public final class EasySortClient implements ClientModInitializer {
 				(payload, context) -> ClientTalents.set(new Limits(Talent.fromIds(payload.talents()), payload.stars(), payload.profiles())));
 		ClientTickEvents.END_CLIENT_TICK.register(client -> ClientFavorites.tick());
 		ClientTickEvents.END_CLIENT_TICK.register(client -> ClientActions.autoSortTick());
+		ClientTickEvents.END_CLIENT_TICK.register(client -> ClientActions.addonKeysInGame(ADDON_KEYS));
 		HelpClient.key = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.easy-sort.help", 72 /* H */, CATEGORY));
 		ClientTickEvents.END_CLIENT_TICK.register(client -> HelpClient.tick());
 		ClientPlayNetworking.registerGlobalReceiver(com.easysort.platform.fabric.network.HelpReplyPayload.TYPE,

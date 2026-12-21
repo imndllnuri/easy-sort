@@ -63,6 +63,7 @@ public class MyAddon implements EasySortAddon {
 - You can put a talent under one of ours: `parent(Talent.QUICK_STACK)` and `place(DeskLayout.Tab.INVENTORY, ...)`.
 - The handler of an action runs on the **server**. Easy Sort checks the talent and the open screen first.
 - `needsContainer()` on an action makes it work only in chests, barrels and shulker boxes.
+- `inGame()` on an action makes its key work while playing too, with no screen open (the button stays on inventory screens). Use it for things like a spell. Not together with `needsContainer()`.
 
 ## Step 3: tell Easy Sort
 

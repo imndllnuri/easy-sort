@@ -47,7 +47,7 @@ public class TestAddon implements EasySortAddon {
 		});
 
 		// A button and key that needs the Fire talent, and one that needs a chest.
-		PULSE = registrar.action("pulse").talent(FIRE)
+		PULSE = registrar.action("pulse").talent(FIRE).inGame()
 				.icon("........", "...##...", "..####..", ".######.", ".######.", "..####..", "...##...", "........")
 				.handler((player, menu) -> PULSES.incrementAndGet()).register();
 		CHEST_PULSE = registrar.action("chest_pulse").needsContainer()

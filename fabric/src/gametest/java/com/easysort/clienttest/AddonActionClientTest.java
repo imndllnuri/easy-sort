@@ -128,6 +128,19 @@ public class AddonActionClientTest implements FabricClientGameTest {
 			click(context, chestButton);
 			context.waitTicks(5);
 			check(TestAddon.CHEST_PULSES.get() == chestBefore + 2, "the click should run the chest handler");
+
+			// 5. No screen open, just playing: an in-game key works, a chest-only key does not.
+			context.getInput().pressKey(options -> options.keyInventory);
+			context.waitTicks(5);
+			check(Clicks.screen(context) == null, "the screen should be closed");
+			int playing = TestAddon.PULSES.get();
+			int chestPlaying = TestAddon.CHEST_PULSES.get();
+			context.getInput().pressKey(KEY_J);
+			context.waitTicks(5);
+			check(TestAddon.PULSES.get() == playing + 1, "the in-game key should run the handler with no screen open, got " + (TestAddon.PULSES.get() - playing));
+			context.getInput().pressKey(KEY_K);
+			context.waitTicks(5);
+			check(TestAddon.CHEST_PULSES.get() == chestPlaying, "a chest-only key must do nothing while playing");
 		}
 	}
 

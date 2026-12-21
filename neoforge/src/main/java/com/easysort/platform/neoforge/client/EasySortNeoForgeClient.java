@@ -67,6 +67,7 @@ public final class EasySortNeoForgeClient {
 		NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> ClientFavorites.tick());
 		NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> ClientActions.autoSortTick());
 		NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> HelpClient.tick());
+		NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> ClientActions.addonKeysInGame(ADDON_KEYS));
 		NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> MachineOutlines.tick());
 		// Under the name of every Easy Sort item: "Hold Shift for details", and the details on Shift.
 		NeoForge.EVENT_BUS.addListener((ItemTooltipEvent event) ->

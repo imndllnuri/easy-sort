@@ -23,6 +23,7 @@ import com.easysort.platform.fabric.network.SortPlayerInventoryPayload;
 import com.easysort.platform.fabric.network.SortPlayerInventoryWithFavoritesPayload;
 import com.easysort.platform.fabric.network.TaggedFavoritesPayload;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
@@ -101,6 +102,19 @@ public final class ClientActions {
 		if (ClientPlayNetworking.canSend(com.easysort.platform.fabric.network.AddonActionPayload.TYPE)) {
 			ClientPlayNetworking.send(new com.easysort.platform.fabric.network.AddonActionPayload(action.id(), menu.containerId));
 		}
+	}
+
+	/** Keys of add-on actions that also work while playing, with no screen open. */
+	public static void addonKeysInGame(java.util.Map<AddonAction, net.minecraft.client.KeyMapping> keys) {
+		Minecraft mc = Minecraft.getInstance();
+		if (mc.player == null || mc.gui.screen() != null) {
+			return;
+		}
+		keys.forEach((action, key) -> {
+			while (action.inGame() && key.consumeClick()) {
+				performAddon(action, mc.player.inventoryMenu);
+			}
+		});
 	}
 
 	/**
