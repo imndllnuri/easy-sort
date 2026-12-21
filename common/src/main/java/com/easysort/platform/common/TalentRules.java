@@ -83,6 +83,7 @@ public final class TalentRules {
 		if (!TOLD.containsKey(player)) {
 			giveHandbook(player);
 		}
+		TalentEvents.update(player, limits.talents());
 		if (!limits.equals(TOLD.get(player)) && send.test(player, limits)) {
 			TOLD.put(player, limits);
 		}

@@ -3,6 +3,7 @@ package com.easysort.api;
 import com.easysort.core.talent.Talent;
 import com.easysort.core.talent.Upgrade;
 import com.easysort.platform.common.AddonLoader;
+import com.easysort.platform.common.TalentEvents;
 import com.easysort.platform.common.ClientTalents;
 import com.easysort.platform.common.TalentRules;
 import net.minecraft.server.level.ServerPlayer;
@@ -26,6 +27,14 @@ public final class EasySortApi {
 	 */
 	public static void registerAddon(String modId, EasySortAddon addon) {
 		AddonLoader.add(modId, addon);
+	}
+
+	/**
+	 * Server side. Calls the listener when a player can start or stop using any talent, yours or ours. Add it
+	 * while the game loads, in {@link EasySortAddon#register}.
+	 */
+	public static void onTalentUsable(TalentListener listener) {
+		TalentEvents.add(listener);
 	}
 
 	/**

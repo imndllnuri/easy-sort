@@ -17,6 +17,8 @@ public class TestAddon implements EasySortAddon {
 	/** How many times the add-on's action handlers ran, on the server. */
 	public static final java.util.concurrent.atomic.AtomicInteger PULSES = new java.util.concurrent.atomic.AtomicInteger();
 	public static final java.util.concurrent.atomic.AtomicInteger CHEST_PULSES = new java.util.concurrent.atomic.AtomicInteger();
+	/** What the talent listener saw for FIRE: +1 for each gain, and -1 for each loss, in order. */
+	public static final java.util.List<Boolean> FIRE_EVENTS = java.util.Collections.synchronizedList(new java.util.ArrayList<>());
 	public static AddonAction PULSE;
 	public static AddonAction CHEST_PULSE;
 
@@ -38,6 +40,12 @@ public class TestAddon implements EasySortAddon {
 		// A talent under a talent of Easy Sort, on Easy Sort's own tab.
 		QUICK_PLUS = registrar.talent("quick_plus").parent(Talent.QUICK_STACK).tier(2).xpLevels(7)
 				.place(DeskLayout.Tab.INVENTORY, "packing", 1, 2).register();
+		com.easysort.api.EasySortApi.onTalentUsable((player, talent, usable) -> {
+			if (talent == FIRE) {
+				FIRE_EVENTS.add(usable);
+			}
+		});
+
 		// A button and key that needs the Fire talent, and one that needs a chest.
 		PULSE = registrar.action("pulse").talent(FIRE)
 				.icon("........", "...##...", "..####..", ".######.", ".######.", "..####..", "...##...", "........")

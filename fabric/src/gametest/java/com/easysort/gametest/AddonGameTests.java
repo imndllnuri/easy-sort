@@ -230,4 +230,16 @@ public class AddonGameTests {
 				&& TestAddon.PULSE.buttonTranslationKey().equals("easy-sort-test.button.pulse"), Component.literal("names"));
 		helper.succeed();
 	}
+
+	@GameTest
+	public void theTalentListenerHearsWhenAPlayerGetsATalent(GameTestHelper helper) {
+		ServerPlayer player = survivalPlayer(helper);
+		TestAddon.FIRE_EVENTS.clear();
+		// A mock player counts as creative: it can use every talent, so the first look says "gained".
+		TalentRules.sync(player, (p, limits) -> true);
+		helper.assertTrue(TestAddon.FIRE_EVENTS.equals(List.of(true)), Component.literal("first look: " + TestAddon.FIRE_EVENTS));
+		TalentRules.sync(player, (p, limits) -> true);
+		helper.assertTrue(TestAddon.FIRE_EVENTS.size() == 1, Component.literal("no change, no event: " + TestAddon.FIRE_EVENTS));
+		helper.succeed();
+	}
 }

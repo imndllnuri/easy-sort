@@ -91,6 +91,18 @@ EasySortApi.hasTalent(serverPlayer, Talent.RESTOCK);   // learned and active (or
 EasySortApi.hasTalent(serverPlayer, spark);            // works for your talents too
 ```
 
+## Know when a player gets or loses a talent
+
+```java
+EasySortApi.onTalentUsable((player, talent, usable) -> {
+    if (talent == spark) { /* add or remove a temporary effect */ }
+});
+```
+
+- Call it while the game loads (inside `register`).
+- It also runs for every talent a player can use when they join or respawn. Use transient effects (for example `addTransientModifier`) and remove them when `usable` is false.
+- It follows `hasTalent`: scrolls, commands, the game rule and the game mode all count.
+
 ## Rules to remember
 
 - Add-ons must be the same on the server and on the player's game. Different add-ons give different numbers and the desk will not match.

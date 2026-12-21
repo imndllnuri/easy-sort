@@ -30,6 +30,8 @@ public class AddonActionClientTest implements FabricClientGameTest {
 		try (TestSingleplayerContext world = context.worldBuilder().create()) {
 			world.getConnection().waitForChunksRender();
 			TestServerContext server = world.getServer();
+			// Events from other tests (other worlds) are still in the list: start clean.
+			TestAddon.FIRE_EVENTS.clear();
 
 			// The keys are in the game's list of key mappings and start unbound, like ours.
 			KeyMapping pulse = bind(context, "key.easy-sort-test.pulse", KEY_J);
@@ -60,10 +62,14 @@ public class AddonActionClientTest implements FabricClientGameTest {
 			context.waitTicks(10);
 			check(TestAddon.PULSES.get() == before, "the server must refuse a packet for a talent the player does not have");
 
+			check(!TestAddon.FIRE_EVENTS.contains(true) || TestAddon.FIRE_EVENTS.get(TestAddon.FIRE_EVENTS.size() - 1) == false,
+					"before learning it, the listener must not say the player can use Fire: " + TestAddon.FIRE_EVENTS);
+
 			// 2. With the talent: key and click both work.
 			server.runCommand("easysort talent grant @a easy-sort-test:fire");
 			context.waitTicks(10);
 			check(context.computeOnClient(c -> button.active), "the button should light up after learning the talent");
+			check(!TestAddon.FIRE_EVENTS.isEmpty() && TestAddon.FIRE_EVENTS.get(TestAddon.FIRE_EVENTS.size() - 1), "the listener should say the player can use Fire now: " + TestAddon.FIRE_EVENTS);
 			context.getInput().pressKey(KEY_J);
 			context.waitTicks(5);
 			check(TestAddon.PULSES.get() == before + 1, "the key should run the handler once, got " + (TestAddon.PULSES.get() - before));
