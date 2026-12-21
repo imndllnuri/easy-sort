@@ -44,7 +44,7 @@ public final class TalentRules {
 
 	public static Limits limits(ServerPlayer player) {
 		if (!player.level().getServer().getGameRules().get(REQUIRE_SCROLLS) || player.isCreative()) {
-			return Limits.NONE;
+			return Limits.none();
 		}
 		return learned(player).of(player.getUUID()).limits();
 	}

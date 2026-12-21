@@ -19,7 +19,7 @@ fabricApi {
 		createSourceSet = true
 		modId = "easy-sort-test"
 		enableGameTests = true
-		enableClientGameTests = false
+		enableClientGameTests = true
 	}
 }
 

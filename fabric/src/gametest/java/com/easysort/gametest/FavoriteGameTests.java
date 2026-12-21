@@ -66,7 +66,7 @@ public class FavoriteGameTests {
 		helper.assertTrue(tab != null, Component.literal("no Easy Sort tab"));
 		tab.buildContents(new CreativeModeTab.ItemDisplayParameters(helper.getLevel().enabledFeatures(), false,
 				helper.getLevel().registryAccess()));
-		helper.assertTrue(tab.getDisplayItems().size() == Talent.values().length + Upgrade.values().length + 19,
+		helper.assertTrue(tab.getDisplayItems().size() == Talent.wireCount() + Upgrade.wireCount() + 19,
 				Component.literal("tab has " + tab.getDisplayItems().size()));
 		helper.succeed();
 	}
@@ -81,7 +81,7 @@ public class FavoriteGameTests {
 		DeskMenu.force(player.getUUID(), PuzzleType.STACK_MERGE);
 		DeskMenu menu = new DeskMenu(1, player.getInventory());
 
-		menu.clickMenuButton(player, DeskMenu.SOLVE + Talent.FAVORITES.ordinal());
+		menu.clickMenuButton(player, DeskMenu.SOLVE + Talent.FAVORITES.wireIndex());
 		helper.assertTrue(menu.puzzleType() == PuzzleType.STACK_MERGE && menu.state() == DeskMenu.State.PLAYING,
 				Component.literal("forced puzzle, got " + menu.puzzleType() + " " + menu.state()));
 		helper.assertTrue(menu.view(StackMerge.SIDE * StackMerge.SIDE) == 5, Component.literal("target 32"));
@@ -89,7 +89,7 @@ public class FavoriteGameTests {
 		helper.assertTrue(player.experienceLevel == 12 && player.getInventory().countItem(Items.COPPER_INGOT) == 3,
 				Component.literal("leaving is free"));
 
-		menu.clickMenuButton(player, DeskMenu.SOLVE + Talent.FAVORITES.ordinal());
+		menu.clickMenuButton(player, DeskMenu.SOLVE + Talent.FAVORITES.wireIndex());
 		menu.clickMenuButton(player, DeskMenu.CHANGE);
 		helper.assertTrue(menu.puzzleType() != PuzzleType.STACK_MERGE && player.experienceLevel == 11,
 				Component.literal("another puzzle for one level, got " + menu.puzzleType() + " " + player.experienceLevel));

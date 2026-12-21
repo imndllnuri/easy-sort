@@ -14,7 +14,20 @@
 			"com.easysort.gametest.CableGameTests",
 			"com.easysort.gametest.PowerGameTests",
 			"com.easysort.gametest.CompactGameTests",
-			"com.easysort.gametest.HelpGameTests"
+			"com.easysort.gametest.HelpGameTests",
+			"com.easysort.gametest.TalentSaveGameTests",
+			"com.easysort.gametest.AddonGameTests"
+		],
+		"fabric-client-gametest": [
+			"com.easysort.clienttest.SmokeClientTest",
+			"com.easysort.clienttest.DeskClientTest",
+			"com.easysort.clienttest.AddonActionClientTest"
+		],
+		"easysort": [
+			"com.easysort.gametest.TestAddon"
 		]
+	},
+	"depends": {
+		"easy-sort": "*"
 	}
 }

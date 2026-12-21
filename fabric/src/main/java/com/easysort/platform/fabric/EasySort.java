@@ -62,6 +62,13 @@ public final class EasySort implements ModInitializer {
 	@Override
 	public void onInitialize() {
 		LOGGER.info("Easy Sort initializing");
+		// Add-ons first: their talents need scrolls, and the scrolls are registered below. The lists are locked after this.
+		for (net.fabricmc.loader.api.entrypoint.EntrypointContainer<com.easysort.api.EasySortAddon> addon
+				: net.fabricmc.loader.api.FabricLoader.getInstance().getEntrypointContainers("easysort", com.easysort.api.EasySortAddon.class)) {
+			com.easysort.api.EasySortApi.registerAddon(addon.getProvider().getMetadata().getId(), addon.getEntrypoint());
+		}
+		com.easysort.platform.common.AddonLoader.load();
+		LOGGER.info("Easy Sort: {} talents, add-ons: {}", Talent.all().size(), com.easysort.platform.common.AddonLoader.addons());
 		com.easysort.platform.common.SettingsFile.load(net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir());
 		SortContainerPayload.register();
 		SortContainerServerHandler.register();
@@ -77,6 +84,9 @@ public final class EasySort implements ModInitializer {
 		TagFavoritePayload.register();
 		TaggedFavoritesPayload.register();
 		KeepFullPayload.register();
+		com.easysort.platform.fabric.network.AddonActionPayload.register();
+		ServerPlayNetworking.registerGlobalReceiver(com.easysort.platform.fabric.network.AddonActionPayload.TYPE, (payload, context) ->
+				context.server().execute(() -> com.easysort.platform.common.AddonActions.handle(context.player(), payload.id(), payload.containerId())));
 		TalentsPayload.register();
 		com.easysort.platform.fabric.network.HelpRequestPayload.register();
 		com.easysort.platform.fabric.network.HelpReplyPayload.register();
@@ -95,7 +105,7 @@ public final class EasySort implements ModInitializer {
 		Item handbook = Registry.register(BuiltInRegistries.ITEM, bookKey, new HandbookItem(new Item.Properties().setId(bookKey)));
 		List<Item> scrolls = new ArrayList<>();
 		for (ScrollItem.Entry entry : ScrollItem.all()) {
-			ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("easysort", entry.name()));
+			ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(entry.namespace(), entry.name()));
 			scrolls.add(Registry.register(BuiltInRegistries.ITEM, key, entry.factory().apply(new Item.Properties().setId(key))));
 		}
 		PoiHelper.register(Scribe.JOB_SITE.identifier(), 1, 1, desk);
@@ -104,7 +114,7 @@ public final class EasySort implements ModInitializer {
 		Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, Identifier.fromNamespaceAndPath("easysort", "easysort"),
 				FabricCreativeModeTab.builder()
 						.title(Component.translatable("itemGroup.easysort"))
-						.icon(() -> new ItemStack(scrolls.get(Talent.FAVORITES.ordinal())))
+						.icon(() -> new ItemStack(scrolls.get(Talent.FAVORITES.index())))
 						.displayItems((parameters, output) -> {
 							output.accept(deskItem);
 							output.accept(handbook);

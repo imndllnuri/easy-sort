@@ -1,6 +1,7 @@
 package com.easysort.platform.neoforge.client;
 
 import com.easysort.platform.common.desk.DeskMenu;
+import com.easysort.core.action.AddonAction;
 import com.easysort.core.action.EasySortAction;
 import com.easysort.core.favorite.FavoriteSlots;
 import com.easysort.core.sort.SortKey;
@@ -81,6 +82,24 @@ public final class ClientActions {
 			}
 			case FAVORITES -> ((FavoriteModeScreen) screen).easysort$toggleFavoriteMode();
 			case NEXT_FAVORITE_PROFILE -> ClientFavorites.switchProfile(1);
+		}
+	}
+
+	public static boolean isAvailable(AddonAction action, AbstractContainerMenu menu) {
+		if (menu instanceof DeskMenu) {
+			return false;
+		}
+		return !action.needsContainer() || MenuContainers.isSupported(menu);
+	}
+
+	/** A button or key of an add-on: the server runs it, after checking the talent and the screen again. */
+	public static void performAddon(AddonAction action, AbstractContainerMenu menu) {
+		if (!ClientTalents.canUse(action)) {
+			Minecraft.getInstance().player.sendSystemMessage(ClientTalents.lockReason(action));
+			return;
+		}
+		if (Minecraft.getInstance().getConnection().hasChannel(com.easysort.platform.neoforge.network.AddonActionPayload.TYPE)) {
+			ClientPacketDistributor.sendToServer(new com.easysort.platform.neoforge.network.AddonActionPayload(action.id(), menu.containerId));
 		}
 	}
 

@@ -8,6 +8,7 @@ import com.easysort.core.desk.ScrollCost;
 import com.easysort.core.talent.PlayerTalents;
 import com.easysort.core.talent.Talent;
 import com.easysort.core.talent.Upgrade;
+import com.easysort.core.talent.Words;
 import com.easysort.platform.common.LearnedTalents;
 import com.easysort.platform.common.TalentRules;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -33,25 +34,30 @@ import java.util.UUID;
  * The desk has no item slots. The player's screen clicks "menu buttons" and reads a
  * few numbers back; the server keeps the puzzle and checks everything itself.
  *
- * <p>The puzzle kinds are in core. A "scroll number" is a talent's ordinal, or {@code TALENTS + upgrade ordinal}.
+ * <p>The puzzle kinds are in core. A "scroll number" is a talent's {@link Talent#wireIndex() wire index}, or
+ * {@code TALENTS + upgrade wire index}. Wire indexes are the order by id, so the server and the player's game
+ * agree even when mods loaded in a different order.
  */
 public final class DeskMenu extends AbstractContainerMenu {
 
-	public static final int TALENTS = Talent.values().length;
-	public static final int SCROLLS = TALENTS + Upgrade.values().length;
+	// Counted when this class first loads, which freezes the lists of talents and upgrades: after that
+	// no mod can add one, so the numbers below cannot change. Client and server count the same.
+	public static final int TALENTS = Talent.wireCount();
+	public static final int SCROLLS = TALENTS + Upgrade.wireCount();
 
-	// Button ids: one of these plus a scroll number or a puzzle action. They travel as a VarInt, so
-	// each range has room for 100 numbers.
+	// Button ids: one of these plus a scroll number or a puzzle action. They travel as a VarInt. Each
+	// range has room for 1000 scrolls: other mods add talents and upgrades too.
+	private static final int RANGE = 1000;
 	public static final int TOGGLE = 0;
-	public static final int SOLVE = 100;
-	public static final int ACT = 200;
-	public static final int LEAVE = 300;
+	public static final int SOLVE = RANGE;
+	public static final int ACT = 2 * RANGE;
+	public static final int LEAVE = 3 * RANGE;
 	/** A different kind of puzzle, for one XP level. */
-	public static final int CHANGE = 301;
+	public static final int CHANGE = LEAVE + 1;
 	/** More tries on a lost board, for XP. */
-	public static final int BUY = 302;
+	public static final int BUY = LEAVE + 2;
 	/** The crafting part of a machine talent or upgrade: this plus its scroll number. */
-	public static final int CRAFT = 400;
+	public static final int CRAFT = 4 * RANGE;
 	private static final int MAX_ACTION = 100;
 
 	public enum State {
@@ -60,17 +66,17 @@ public final class DeskMenu extends AbstractContainerMenu {
 
 	static {
 		// Every range must stay apart from the next one.
-		if (TOGGLE + TALENTS > SOLVE || SOLVE + SCROLLS > ACT || ACT + MAX_ACTION > LEAVE || CRAFT + SCROLLS > CRAFT + 100) {
+		if (TOGGLE + TALENTS > SOLVE || SOLVE + SCROLLS > ACT || ACT + MAX_ACTION > LEAVE || CRAFT + SCROLLS > CRAFT + RANGE) {
 			throw new IllegalStateException("Desk button ranges overlap: too many talents or upgrades");
 		}
 	}
 
 	// A data slot is sent as 16 bits, so the talents are packed 16 to a slot.
-	private static final int WORDS = (TALENTS + 15) / 16;
+	private static final int WORDS = Words.count(TALENTS);
 	private static final int LEARNED = 0;
 	private static final int ACTIVE = LEARNED + WORDS;
 	private static final int UPGRADES = ACTIVE + WORDS;
-	private static final int TARGET = UPGRADES + Upgrade.values().length;
+	private static final int TARGET = UPGRADES + Upgrade.wireCount();
 	private static final int MOVES = TARGET + 1;
 	private static final int STATE = MOVES + 1;
 	private static final int TYPE = STATE + 1;
@@ -132,7 +138,7 @@ public final class DeskMenu extends AbstractContainerMenu {
 		LearnedTalents saved = TalentRules.learned(serverPlayer);
 		PlayerTalents talents = saved.of(serverPlayer.getUUID());
 		if (button >= TOGGLE && button < TOGGLE + TALENTS) {
-			Talent talent = Talent.values()[button - TOGGLE];
+			Talent talent = Talent.byWire(button - TOGGLE);
 			if (!talent.needsSlot()) {
 				return false;
 			}
@@ -168,10 +174,10 @@ public final class DeskMenu extends AbstractContainerMenu {
 	private void craft(ServerPlayer user, PlayerTalents talents, int scroll) {
 		CoreCost cost;
 		if (scroll < TALENTS) {
-			Talent talent = Talent.values()[scroll];
+			Talent talent = Talent.byWire(scroll);
 			cost = TalentRules.allows(user, talent) ? CoreCost.of(talent) : null;
 		} else {
-			Upgrade upgrade = Upgrade.values()[scroll - TALENTS];
+			Upgrade upgrade = Upgrade.byWire(scroll - TALENTS);
 			cost = CoreCost.of(upgrade, talents.level(upgrade));
 		}
 		if (cost == null || !canPay(user, cost.xpLevels(), cost.materials())) {
@@ -203,16 +209,16 @@ public final class DeskMenu extends AbstractContainerMenu {
 	}
 
 	private static boolean canMake(PlayerTalents talents, int scroll) {
-		return scroll < TALENTS ? talents.canMake(Talent.values()[scroll])
-				: talents.canMake(Upgrade.values()[scroll - TALENTS]);
+		return scroll < TALENTS ? talents.canMake(Talent.byWire(scroll))
+				: talents.canMake(Upgrade.byWire(scroll - TALENTS));
 	}
 
 	/** Only for a scroll the player can make, or an upgrade step they have not finished. */
 	private static ScrollCost cost(PlayerTalents talents, int scroll) {
 		if (scroll < TALENTS) {
-			return ScrollCost.of(Talent.values()[scroll]);
+			return ScrollCost.of(Talent.byWire(scroll));
 		}
-		Upgrade upgrade = Upgrade.values()[scroll - TALENTS];
+		Upgrade upgrade = Upgrade.byWire(scroll - TALENTS);
 		return ScrollCost.of(upgrade, talents.level(upgrade));
 	}
 
@@ -221,8 +227,16 @@ public final class DeskMenu extends AbstractContainerMenu {
 	}
 
 	public static Item scrollItem(int scroll) {
-		String name = scroll < TALENTS ? Talent.values()[scroll].id() : Upgrade.values()[scroll - TALENTS].id();
-		return item("easysort:scroll_" + name);
+		return scroll < TALENTS ? scrollOf(Talent.byWire(scroll)) : scrollOf(Upgrade.byWire(scroll - TALENTS));
+	}
+
+	/** A scroll is in the namespace of its talent: {@code easysort:scroll_quick_stack}. */
+	public static Item scrollOf(Talent talent) {
+		return item(talent.namespace() + ":" + talent.scrollName());
+	}
+
+	public static Item scrollOf(Upgrade upgrade) {
+		return item(upgrade.namespace() + ":" + upgrade.scrollName());
 	}
 
 	public static boolean canPay(Player user, ScrollCost cost) {
@@ -312,7 +326,7 @@ public final class DeskMenu extends AbstractContainerMenu {
 			pay(user, cost.xpLevels(), cost.materials());
 			ItemStack scroll = new ItemStack(scrollItem(target));
 			if (target >= TALENTS) {
-				ScrollItem.writeStep(scroll, talents.level(Upgrade.values()[target - TALENTS]) + 1);
+				ScrollItem.writeStep(scroll, talents.level(Upgrade.byWire(target - TALENTS)) + 1);
 			}
 			give(user, scroll);
 			state = State.WON;
@@ -324,20 +338,22 @@ public final class DeskMenu extends AbstractContainerMenu {
 			return;
 		}
 		PlayerTalents talents = TalentRules.learned(serverPlayer).of(serverPlayer.getUUID());
-		long learned = 0;
-		long active = 0;
+		boolean[] learned = new boolean[TALENTS];
+		boolean[] active = new boolean[TALENTS];
 		for (Talent talent : Talent.values()) {
 			// With scrolls not required, or in creative, machine parts need no learning.
 			boolean free = !talent.needsSlot() && TalentRules.allows(serverPlayer, talent);
-			learned |= talents.knows(talent) || free ? 1L << talent.ordinal() : 0;
-			active |= talents.activeIds().contains(talent.id()) || free ? 1L << talent.ordinal() : 0;
+			learned[talent.wireIndex()] = talents.knows(talent) || free;
+			active[talent.wireIndex()] = talents.activeIds().contains(talent.id()) || free;
 		}
+		int[] learnedWords = Words.pack(learned);
+		int[] activeWords = Words.pack(active);
 		for (int word = 0; word < WORDS; word++) {
-			data.set(LEARNED + word, (int) (learned >> 16 * word & 0xFFFF));
-			data.set(ACTIVE + word, (int) (active >> 16 * word & 0xFFFF));
+			data.set(LEARNED + word, learnedWords[word]);
+			data.set(ACTIVE + word, activeWords[word]);
 		}
 		for (Upgrade upgrade : Upgrade.values()) {
-			data.set(UPGRADES + upgrade.ordinal(), talents.level(upgrade));
+			data.set(UPGRADES + upgrade.wireIndex(), talents.level(upgrade));
 		}
 		data.set(TARGET, target);
 		data.set(MOVES, puzzle == null ? 0 : puzzle.movesLeft());
@@ -356,15 +372,15 @@ public final class DeskMenu extends AbstractContainerMenu {
 	// What the screen shows.
 
 	public boolean learned(Talent talent) {
-		return (data.get(LEARNED + talent.ordinal() / 16) & 0xFFFF & 1 << talent.ordinal() % 16) != 0;
+		return (data.get(LEARNED + talent.wireIndex() / 16) & 0xFFFF & 1 << talent.wireIndex() % 16) != 0;
 	}
 
 	public boolean active(Talent talent) {
-		return (data.get(ACTIVE + talent.ordinal() / 16) & 0xFFFF & 1 << talent.ordinal() % 16) != 0;
+		return (data.get(ACTIVE + talent.wireIndex() / 16) & 0xFFFF & 1 << talent.wireIndex() % 16) != 0;
 	}
 
 	public int level(Upgrade upgrade) {
-		return data.get(UPGRADES + upgrade.ordinal());
+		return data.get(UPGRADES + upgrade.wireIndex());
 	}
 
 	/** The scroll number of the puzzle. */

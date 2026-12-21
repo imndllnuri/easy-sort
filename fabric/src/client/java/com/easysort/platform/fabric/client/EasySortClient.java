@@ -16,6 +16,7 @@ import com.easysort.platform.common.EasySortTooltips;
 import com.easysort.platform.fabric.client.screen.ItemCableScreen;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import com.easysort.platform.fabric.client.screen.OrganiserScreen;
+import com.easysort.core.action.AddonAction;
 import com.easysort.core.action.EasySortAction;
 import com.easysort.platform.fabric.EasySort;
 import com.easysort.platform.fabric.client.config.EasySortClientConfig;
@@ -47,6 +48,7 @@ public final class EasySortClient implements ClientModInitializer {
 	// All unbound by default, so the mod never takes a key the player already
 	// uses. Players pick their own under Controls > Key Binds > Easy Sort.
 	private static final Map<EasySortAction, KeyMapping> KEYS = new EnumMap<>(EasySortAction.class);
+	private static final Map<AddonAction, KeyMapping> ADDON_KEYS = new java.util.LinkedHashMap<>();
 
 	@Override
 	public void onInitializeClient() {
@@ -83,6 +85,12 @@ public final class EasySortClient implements ClientModInitializer {
 					new KeyMapping(action.keyTranslationKey(), InputConstants.UNKNOWN.getValue(), CATEGORY)));
 		}
 
+		// Add-ons were loaded in the main entrypoint, which runs before this one.
+		for (AddonAction action : AddonAction.all()) {
+			ADDON_KEYS.put(action, KeyMappingHelper.registerKeyMapping(
+					new KeyMapping(action.keyTranslationKey(), InputConstants.UNKNOWN.getValue(), CATEGORY)));
+		}
+
 		// These only fire while a container-type screen is open, matching where
 		// the in-screen sort buttons live - not a fully global hotkey (yet).
 		//
@@ -108,6 +116,11 @@ public final class EasySortClient implements ClientModInitializer {
 				KEYS.forEach((action, key) -> {
 					if (key.matches(keyEvent) && ClientActions.isAvailable(action, containerScreen.getMenu())) {
 						ClientActions.perform(action, containerScreen, containerScreen.getMenu());
+					}
+				});
+				ADDON_KEYS.forEach((action, key) -> {
+					if (key.matches(keyEvent) && ClientActions.isAvailable(action, containerScreen.getMenu())) {
+						ClientActions.performAddon(action, containerScreen.getMenu());
 					}
 				});
 			});

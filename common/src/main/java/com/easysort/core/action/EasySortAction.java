@@ -7,7 +7,7 @@ import com.easysort.core.talent.Talent;
  * one key binding; both platforms build both from this list, so a button and
  * its key can't drift apart.
  */
-public enum EasySortAction {
+public enum EasySortAction implements ActionInfo {
 	// Sent over the network by position: add new actions at the end only.
 	SORT_CONTAINER("sort_container", "sort", ButtonIcon.EQUALS, true),
 	QUICK_STACK("quick_stack", "quick_stack", ButtonIcon.ARROW_UP, true),
@@ -35,19 +35,23 @@ public enum EasySortAction {
 	 * Name of the key binding. Minecraft also saves the player's chosen key under
 	 * this name in options.txt, so changing one resets that key for everybody.
 	 */
+	@Override
 	public String keyTranslationKey() {
 		return "key.easy-sort." + keyId;
 	}
 
+	@Override
 	public String buttonTranslationKey() {
 		return "easy-sort.button." + buttonId;
 	}
 
+	@Override
 	public ButtonIcon icon() {
 		return icon;
 	}
 
 	/** The talent this needs, or null for what everyone can do. */
+	@Override
 	public Talent talent() {
 		return switch (this) {
 			case QUICK_STACK -> Talent.QUICK_STACK;
@@ -61,6 +65,7 @@ public enum EasySortAction {
 	}
 
 	/** Whether this only works in a supported storage screen (chest, shulker box, ...). */
+	@Override
 	public boolean needsContainer() {
 		return needsContainer;
 	}

@@ -1,6 +1,7 @@
 package com.easysort.platform.neoforge.mixin.client;
 
 import com.easysort.platform.common.desk.DeskMenu;
+import com.easysort.core.action.AddonAction;
 import com.easysort.core.action.ButtonIcon;
 import com.easysort.core.action.EasySortAction;
 import com.easysort.platform.common.FavoriteModeScreen;
@@ -10,6 +11,8 @@ import com.easysort.platform.neoforge.client.screen.KeepFullScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.item.ItemStack;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import com.easysort.platform.neoforge.client.ClientActions;
 import com.easysort.platform.neoforge.client.ClientFavorites;
@@ -87,6 +90,9 @@ public abstract class AbstractContainerScreenMixin extends Screen implements Fav
 	private MiniButton easysort$profileButton;
 
 	@Unique
+	private final List<MiniButton> easysort$addonButtons = new ArrayList<>();
+
+	@Unique
 	private boolean easysort$favoriteMode;
 
 	// Kept when init runs again, e.g. after a window resize or a trip to another screen.
@@ -136,6 +142,17 @@ public abstract class AbstractContainerScreenMixin extends Screen implements Fav
 		easysort$profileButton.onRightClick(() -> ClientFavorites.switchProfile(-1));
 		this.addRenderableWidget(easysort$profileButton);
 
+		// Buttons of add-ons that work anywhere sit on the inventory row, after ours.
+		easysort$addonButtons.clear();
+		int addonIndex = MenuContainers.isSupported(this.menu) ? 5 : 3;
+		for (AddonAction addon : AddonAction.all()) {
+			if (!addon.needsContainer()) {
+				MiniButton button = easysort$addonButton(addon, addonIndex++, inventoryButtonY);
+				easysort$addonButtons.add(button);
+				this.addRenderableWidget(button);
+			}
+		}
+
 		if (!MenuContainers.isSupported(this.menu)) {
 			return;
 		}
@@ -155,6 +172,14 @@ public abstract class AbstractContainerScreenMixin extends Screen implements Fav
 		this.addRenderableWidget(easysort$button(EasySortAction.RESTOCK, 1, buttonY));
 		this.addRenderableWidget(easysort$button(EasySortAction.QUICK_STACK, 2, buttonY));
 		this.addRenderableWidget(easysort$button(EasySortAction.SORT_CONTAINER, 3, buttonY));
+
+		// Buttons of add-ons that need a chest go on the title row, left of ours.
+		int addonTitleIndex = 4;
+		for (AddonAction addon : AddonAction.all()) {
+			if (addon.needsContainer()) {
+				this.addRenderableWidget(easysort$addonButton(addon, addonTitleIndex++, buttonY));
+			}
+		}
 	}
 
 	// CreativeModeInventoryScreen reuses this same screen/widgets across all
@@ -173,6 +198,7 @@ public abstract class AbstractContainerScreenMixin extends Screen implements Fav
 				|| CreativeModeInventoryScreenAccessor.easysort$getSelectedTab().getType() == CreativeModeTab.Type.INVENTORY;
 		easysort$favoritesButton.visible = easysort$inventoryButton.visible;
 		easysort$profileButton.visible = easysort$inventoryButton.visible;
+		easysort$addonButtons.forEach(button -> button.visible = easysort$inventoryButton.visible);
 	}
 
 	// Only runs when the player closes the screen (Esc or the inventory key). The
@@ -256,6 +282,13 @@ public abstract class AbstractContainerScreenMixin extends Screen implements Fav
 		Component label = Component.translatable(action.buttonTranslationKey());
 		MiniButton button = new MiniButton(easysort$buttonX(indexFromRight), buttonY, BUTTON_SIZE, action.icon(), label,
 				() -> ClientActions.perform(action, this, this.menu));
+		button.lockedBy(action);
+		return button;
+	}
+
+	private MiniButton easysort$addonButton(AddonAction action, int indexFromRight, int buttonY) {
+		MiniButton button = new MiniButton(easysort$buttonX(indexFromRight), buttonY, BUTTON_SIZE, action.icon(),
+				Component.translatable(action.buttonTranslationKey()), () -> ClientActions.performAddon(action, this.menu));
 		button.lockedBy(action);
 		return button;
 	}

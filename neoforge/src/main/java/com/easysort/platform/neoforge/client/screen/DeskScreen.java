@@ -57,7 +57,8 @@ public final class DeskScreen extends AbstractContainerScreen<DeskMenu> {
 	private static final int OPEN = 0xFFE0A81C;
 	private static final int LOCKED = 0xFF6F6F6F;
 
-	private int selected;
+	// The first talent that was added, as it always was. Scroll numbers are in id order, not this one.
+	private int selected = Talent.all().getFirst().wireIndex();
 	private DeskLayout.Tab tab = DeskLayout.Tab.INVENTORY;
 	private int filter;
 	private String query = "";
@@ -118,7 +119,7 @@ public final class DeskScreen extends AbstractContainerScreen<DeskMenu> {
 			graphics.item(new ItemStack(DeskMenu.scrollItem(scroll)), x + (NODE - 16) / 2, y + (NODE - 16) / 2);
 			badge(graphics, x + NODE - 6, y - 3, color);
 			if (scroll >= DeskMenu.TALENTS) {
-				Upgrade upgrade = Upgrade.values()[scroll - DeskMenu.TALENTS];
+				Upgrade upgrade = Upgrade.byWire(scroll - DeskMenu.TALENTS);
 				String steps = menu.level(upgrade) + "/" + upgrade.steps();
 				graphics.text(font, steps, x + NODE / 2 - font.width(steps) / 2, y + NODE + 2, 0xFF222222, false);
 			}
@@ -166,7 +167,7 @@ public final class DeskScreen extends AbstractContainerScreen<DeskMenu> {
 	}
 
 	private int slotScroll() {
-		return DeskMenu.TALENTS + Upgrade.TALENT_SLOT.ordinal();
+		return DeskMenu.TALENTS + Upgrade.TALENT_SLOT.wireIndex();
 	}
 
 	private int slotButtonX(int width) {
@@ -289,11 +290,11 @@ public final class DeskScreen extends AbstractContainerScreen<DeskMenu> {
 	/** The scroll number of the talent this one needs first, or -1. */
 	private static int parentScroll(int scroll) {
 		if (scroll < DeskMenu.TALENTS) {
-			Talent parent = Talent.values()[scroll].parent();
-			return parent == null ? -1 : parent.ordinal();
+			Talent parent = Talent.byWire(scroll).parent();
+			return parent == null ? -1 : parent.wireIndex();
 		}
-		Talent needs = Upgrade.values()[scroll - DeskMenu.TALENTS].needs();
-		return needs == null ? -1 : needs.ordinal();
+		Talent needs = Upgrade.byWire(scroll - DeskMenu.TALENTS).needs();
+		return needs == null ? -1 : needs.wireIndex();
 	}
 
 	/** A small square in the corner of a node. The shape says the state too, not only the colour. */
@@ -328,7 +329,7 @@ public final class DeskScreen extends AbstractContainerScreen<DeskMenu> {
 		graphics.outline(panelLeft(), top, PANEL_W, bodyHeight(), 0xFF555555);
 		int y = top + 6;
 		y = wrapped(graphics, name(selected), left, y);
-		y = wrapped(graphics, Component.translatable("easy-sort.desk." + scrollId(selected)), left, y + 2);
+		y = wrapped(graphics, Component.translatable(aboutKey(selected)), left, y + 2);
 		y = wrapped(graphics, status(selected), left, y + 4);
 		if (canMake(selected)) {
 			ScrollCost cost = cost(selected);
@@ -353,7 +354,7 @@ public final class DeskScreen extends AbstractContainerScreen<DeskMenu> {
 				y = line(graphics, Component.literal(material.count() + " ").append(stack.getHoverName()), left, y, has);
 			}
 		}
-		if (selected < DeskMenu.TALENTS && menu.learned(Talent.values()[selected]) && !menu.active(Talent.values()[selected])
+		if (selected < DeskMenu.TALENTS && menu.learned(Talent.byWire(selected)) && !menu.active(Talent.byWire(selected))
 				&& usedSlots() >= slots()) {
 			wrapped(graphics, Component.translatable("easy-sort.desk.full"), left, y + 2);
 		}
@@ -401,8 +402,8 @@ public final class DeskScreen extends AbstractContainerScreen<DeskMenu> {
 
 	/** True when the talent is learned, or an upgrade has at least one step. */
 	private boolean learned(int scroll) {
-		return scroll < DeskMenu.TALENTS ? menu.learned(Talent.values()[scroll])
-				: menu.level(Upgrade.values()[scroll - DeskMenu.TALENTS]) > 0;
+		return scroll < DeskMenu.TALENTS ? menu.learned(Talent.byWire(scroll))
+				: menu.level(Upgrade.byWire(scroll - DeskMenu.TALENTS)) > 0;
 	}
 
 	/** False when the search words or the filter hide this node. */
@@ -418,8 +419,8 @@ public final class DeskScreen extends AbstractContainerScreen<DeskMenu> {
 	}
 
 	private static DeskLayout.Place place(int scroll) {
-		return scroll < DeskMenu.TALENTS ? DeskLayout.of(Talent.values()[scroll])
-				: DeskLayout.of(Upgrade.values()[scroll - DeskMenu.TALENTS]);
+		return scroll < DeskMenu.TALENTS ? DeskLayout.of(Talent.byWire(scroll))
+				: DeskLayout.of(Upgrade.byWire(scroll - DeskMenu.TALENTS));
 	}
 
 	private static boolean onTab(int scroll, DeskLayout.Tab target) {
@@ -428,9 +429,15 @@ public final class DeskScreen extends AbstractContainerScreen<DeskMenu> {
 	}
 
 	private int firstOnTab(DeskLayout.Tab target) {
-		for (int scroll = 0; scroll < DeskMenu.SCROLLS; scroll++) {
-			if (onTab(scroll, target)) {
-				return scroll;
+		// In the order they were added, not the order of scroll numbers (which is by id).
+		for (Talent talent : Talent.all()) {
+			if (onTab(talent.wireIndex(), target)) {
+				return talent.wireIndex();
+			}
+		}
+		for (Upgrade upgrade : Upgrade.all()) {
+			if (onTab(DeskMenu.TALENTS + upgrade.wireIndex(), target)) {
+				return DeskMenu.TALENTS + upgrade.wireIndex();
 			}
 		}
 		return selected;
@@ -689,7 +696,7 @@ public final class DeskScreen extends AbstractContainerScreen<DeskMenu> {
 				if (core(selected) != null && !canMake(selected)) {
 					return press(DeskMenu.CRAFT + selected);
 				}
-				boolean toggle = selected < DeskMenu.TALENTS && menu.learned(Talent.values()[selected]);
+				boolean toggle = selected < DeskMenu.TALENTS && menu.learned(Talent.byWire(selected));
 				return press((toggle ? DeskMenu.TOGGLE : DeskMenu.SOLVE) + selected);
 			}
 		}
@@ -761,27 +768,27 @@ public final class DeskScreen extends AbstractContainerScreen<DeskMenu> {
 
 	private boolean canMake(int scroll) {
 		if (scroll < DeskMenu.TALENTS) {
-			Talent talent = Talent.values()[scroll];
+			Talent talent = Talent.byWire(scroll);
 			return !menu.learned(talent) && (talent.parent() == null || menu.learned(talent.parent()));
 		}
-		Upgrade upgrade = Upgrade.values()[scroll - DeskMenu.TALENTS];
+		Upgrade upgrade = Upgrade.byWire(scroll - DeskMenu.TALENTS);
 		return menu.level(upgrade) < upgrade.steps() && (upgrade.needs() == null || menu.learned(upgrade.needs()));
 	}
 
 	private ScrollCost cost(int scroll) {
 		if (scroll < DeskMenu.TALENTS) {
-			return ScrollCost.of(Talent.values()[scroll]);
+			return ScrollCost.of(Talent.byWire(scroll));
 		}
-		Upgrade upgrade = Upgrade.values()[scroll - DeskMenu.TALENTS];
+		Upgrade upgrade = Upgrade.byWire(scroll - DeskMenu.TALENTS);
 		return ScrollCost.of(upgrade, menu.level(upgrade));
 	}
 
 	/** The machine part the chosen talent makes, once it is learned. */
 	private CoreCost core(int scroll) {
 		if (scroll < DeskMenu.TALENTS) {
-			return menu.learned(Talent.values()[scroll]) ? CoreCost.of(Talent.values()[scroll]) : null;
+			return menu.learned(Talent.byWire(scroll)) ? CoreCost.of(Talent.byWire(scroll)) : null;
 		}
-		Upgrade upgrade = Upgrade.values()[scroll - DeskMenu.TALENTS];
+		Upgrade upgrade = Upgrade.byWire(scroll - DeskMenu.TALENTS);
 		return CoreCost.of(upgrade, menu.level(upgrade));
 	}
 
@@ -789,18 +796,18 @@ public final class DeskScreen extends AbstractContainerScreen<DeskMenu> {
 		if (core(scroll) != null && !canMake(scroll)) {
 			return Component.translatable("easy-sort.desk.make");
 		}
-		if (scroll < DeskMenu.TALENTS && menu.learned(Talent.values()[scroll])) {
-			return Component.translatable(menu.active(Talent.values()[scroll]) ? "easy-sort.desk.stop" : "easy-sort.desk.use");
+		if (scroll < DeskMenu.TALENTS && menu.learned(Talent.byWire(scroll))) {
+			return Component.translatable(menu.active(Talent.byWire(scroll)) ? "easy-sort.desk.stop" : "easy-sort.desk.use");
 		}
 		return canMake(scroll) ? Component.translatable("easy-sort.desk.solve") : null;
 	}
 
 	private int color(int scroll) {
-		if (scroll < DeskMenu.TALENTS && menu.learned(Talent.values()[scroll])) {
-			return menu.active(Talent.values()[scroll]) ? ACTIVE : WAITING;
+		if (scroll < DeskMenu.TALENTS && menu.learned(Talent.byWire(scroll))) {
+			return menu.active(Talent.byWire(scroll)) ? ACTIVE : WAITING;
 		}
 		if (scroll >= DeskMenu.TALENTS) {
-			Upgrade upgrade = Upgrade.values()[scroll - DeskMenu.TALENTS];
+			Upgrade upgrade = Upgrade.byWire(scroll - DeskMenu.TALENTS);
 			if (menu.level(upgrade) >= upgrade.steps()) {
 				return ACTIVE;
 			}
@@ -810,13 +817,13 @@ public final class DeskScreen extends AbstractContainerScreen<DeskMenu> {
 
 	private Component status(int scroll) {
 		if (scroll >= DeskMenu.TALENTS) {
-			Upgrade upgrade = Upgrade.values()[scroll - DeskMenu.TALENTS];
+			Upgrade upgrade = Upgrade.byWire(scroll - DeskMenu.TALENTS);
 			if (upgrade.needs() != null && !menu.learned(upgrade.needs())) {
 				return Component.translatable("easy-sort.scroll.needs", Component.translatable(upgrade.needs().translationKey()));
 			}
 			return Component.translatable("easy-sort.desk.step", menu.level(upgrade), upgrade.steps());
 		}
-		Talent talent = Talent.values()[scroll];
+		Talent talent = Talent.byWire(scroll);
 		if (menu.active(talent) && talent.worksWith() != null && !menu.active(talent.worksWith())) {
 			return Component.translatable("easy-sort.desk.needs_also", Component.translatable(talent.worksWith().translationKey()));
 		}
@@ -830,9 +837,9 @@ public final class DeskScreen extends AbstractContainerScreen<DeskMenu> {
 				: Component.translatable("easy-sort.scroll.needs", Component.translatable(talent.parent().translationKey()));
 	}
 
-	private static String scrollId(int scroll) {
-		return "about." + (scroll < DeskMenu.TALENTS ? Talent.values()[scroll].id()
-				: Upgrade.values()[scroll - DeskMenu.TALENTS].id());
+	private static String aboutKey(int scroll) {
+		return scroll < DeskMenu.TALENTS ? Talent.byWire(scroll).aboutKey()
+				: Upgrade.byWire(scroll - DeskMenu.TALENTS).aboutKey();
 	}
 
 	private static Component name(int scroll) {

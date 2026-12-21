@@ -18,6 +18,10 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.CreativeModeTab;
 import com.easysort.core.talent.Limits;
 import com.easysort.core.talent.Talent;
+import com.easysort.core.talent.Upgrade;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.item.Item;
 import com.easysort.platform.common.ScrollItem;
 import com.easysort.platform.common.TalentCommand;
 import com.easysort.platform.common.TalentRules;
@@ -66,10 +70,19 @@ public final class EasySortNeoForge {
 		gameRules.register(TalentRules.REQUIRE_SCROLLS_ID.getPath(), () -> TalentRules.REQUIRE_SCROLLS);
 		gameRules.register(modEventBus);
 		DeferredRegister.Items items = DeferredRegister.createItems("easysort");
-		List<DeferredItem<?>> scrolls = new ArrayList<>();
-		for (ScrollItem.Entry entry : ScrollItem.all()) {
-			scrolls.add(items.registerItem(entry.name(), entry.factory()));
-		}
+		// Scrolls are made when the first registry is filled, not here: add-ons call the API in their own
+		// constructors, which may run after this one. By then every add-on has been heard and the talent
+		// lists are locked, and each scroll goes in the namespace of its talent.
+		modEventBus.addListener((net.neoforged.neoforge.registries.RegisterEvent event) -> {
+			com.easysort.platform.common.AddonLoader.load();
+			event.register(Registries.ITEM, helper -> {
+				for (ScrollItem.Entry entry : ScrollItem.all()) {
+					Identifier id = Identifier.fromNamespaceAndPath(entry.namespace(), entry.name());
+					ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, id);
+					helper.register(id, entry.factory().apply(new Item.Properties().setId(key)));
+				}
+			});
+		});
 		DeferredRegister.Blocks blocks = DeferredRegister.createBlocks("easysort");
 		DeferredBlock<ScribingDeskBlock> desk = blocks.registerBlock(DeskContent.NAME, ScribingDeskBlock::new,
 				properties -> properties.mapColor(MapColor.WOOD).strength(2.5F).sound(SoundType.WOOD));
@@ -90,11 +103,12 @@ public final class EasySortNeoForge {
 		DeferredRegister<CreativeModeTab> tabs = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, "easysort");
 		tabs.register("easysort", () -> CreativeModeTab.builder()
 				.title(Component.translatable("itemGroup.easysort"))
-				.icon(() -> new ItemStack(scrolls.get(Talent.FAVORITES.ordinal()).get()))
+				.icon(() -> new ItemStack(DeskMenu.scrollOf(Talent.FAVORITES)))
 				.displayItems((parameters, output) -> {
 					output.accept(deskItem.get());
 					output.accept(handbook.get());
-					scrolls.forEach(scroll -> output.accept(scroll.get()));
+					Talent.all().forEach(talent -> output.accept(DeskMenu.scrollOf(talent)));
+					Upgrade.all().forEach(upgrade -> output.accept(DeskMenu.scrollOf(upgrade)));
 					machines.forEach(machine -> output.accept(machine.get()));
 				})
 				.build());

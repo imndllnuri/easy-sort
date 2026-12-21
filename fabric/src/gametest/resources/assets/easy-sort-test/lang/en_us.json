@@ -1,0 +1,19 @@
+{
+	"item.easy-sort-test.scroll_fire": "Scroll of Fire",
+	"item.easy-sort-test.scroll_fire_two": "Scroll of Fire Two",
+	"item.easy-sort-test.scroll_quick_plus": "Scroll of Quick Plus",
+	"item.easy-sort-test.scroll_power": "Scroll of Power",
+	"easy-sort-test.talent.fire": "Fire Sorting",
+	"easy-sort-test.talent.fire_two": "Hotter Fire",
+	"easy-sort-test.talent.quick_plus": "Quick Plus",
+	"easy-sort-test.desk.about.fire": "A talent that comes from the test add-on.",
+	"easy-sort-test.desk.about.fire_two": "A second talent from the test add-on.",
+	"easy-sort-test.desk.about.quick_plus": "A talent from the test add-on, under Quick Stack.",
+	"easy-sort-test.desk.about.power": "An upgrade from the test add-on.",
+	"easy-sort-test.desk.tab.test": "Test Add-on",
+	"easy-sort-test.desk.test_branch": "Fire",
+	"key.easy-sort-test.pulse": "Test pulse",
+	"key.easy-sort-test.chest_pulse": "Test chest pulse",
+	"easy-sort-test.button.pulse": "Test pulse",
+	"easy-sort-test.button.chest_pulse": "Test chest pulse"
+}

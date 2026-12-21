@@ -43,7 +43,8 @@ public final class TalentCommand {
 		for (Action action : Action.values()) {
 			talent.then(Commands.literal(action.name().toLowerCase(Locale.ROOT))
 					.then(Commands.argument("players", EntityArgument.players())
-							.then(Commands.argument("talent", StringArgumentType.word())
+							// Not word(): a word cannot hold the colon of an id like "myaddon:fire_sort". It is the last argument, so it can take the rest.
+							.then(Commands.argument("talent", StringArgumentType.greedyString())
 									.suggests((context, builder) -> SharedSuggestionProvider.suggest(
 											Stream.concat(Stream.concat(Stream.of(ALL), Arrays.stream(Talent.values()).map(Talent::id)),
 											Arrays.stream(Upgrade.values()).map(Upgrade::id)), builder))
@@ -70,9 +71,10 @@ public final class TalentCommand {
 
 	private static int run(CommandContext<CommandSourceStack> context, Action action) throws CommandSyntaxException {
 		Collection<ServerPlayer> players = EntityArgument.getPlayers(context, "players");
-		String id = StringArgumentType.getString(context, "talent");
+		String id = StringArgumentType.getString(context, "talent").trim();
+		// An id with no mod id is one of ours, as it was before the API: "restock" is "easysort:restock".
 		Talent talent = Talent.byId(id);
-		Upgrade one = Arrays.stream(Upgrade.values()).filter(each -> each.id().equals(id)).findFirst().orElse(null);
+		Upgrade one = Upgrade.byId(id);
 		if (one != null && action == Action.GRANT) {
 			// One step, for testing.
 			for (ServerPlayer player : players) {

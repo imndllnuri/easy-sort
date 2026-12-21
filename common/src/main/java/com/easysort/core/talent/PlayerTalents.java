@@ -1,8 +1,10 @@
 package com.easysort.core.talent;
 
 import java.util.ArrayList;
-import java.util.EnumSet;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -18,23 +20,76 @@ public final class PlayerTalents {
 		LEARNED, ACTIVATED, ALREADY_KNOWN, NEEDS_OTHER, NO_FREE_SLOT, EARLIER_STEP
 	}
 
-	// Ids, not talents: one from a newer version must survive being loaded here.
+	/**
+	 * The first five upgrades, in the order the old save format kept them as plain numbers.
+	 * Fixed on purpose: adding upgrades must never change what a saved number means.
+	 */
+	private static final List<Upgrade> LEGACY_ORDER = List.of(Upgrade.TALENT_SLOT, Upgrade.MORE_STARS, Upgrade.MORE_PROFILES,
+			Upgrade.CHEST_SIZE, Upgrade.CHEST_REACH);
+
+	// Ids, not talents: a talent from a mod that is gone, or from a newer version, must survive
+	// being loaded here, and comes back when the mod does.
 	private final List<String> learned;
 	private final List<String> active;
-	private final int[] upgrades = new int[Upgrade.values().length];
+	// Steps done of each upgrade, by id, for the same reason.
+	private final Map<String, Integer> upgrades = new LinkedHashMap<>();
 	private boolean gotHandbook;
 
 	public PlayerTalents() {
 		this(List.of(), List.of());
 	}
 
-	/** @param levels steps done of each upgrade, in their order; missing ones are none */
+	/**
+	 * @param learned ids, with or without the mod id (the old format had none)
+	 * @param levels steps done of the first five upgrades, in the old order; missing ones are none
+	 */
 	public PlayerTalents(List<String> learned, List<String> active, int... levels) {
-		this.learned = new ArrayList<>(learned);
-		this.active = new ArrayList<>(active);
-		for (Upgrade upgrade : Upgrade.values()) {
-			upgrades[upgrade.ordinal()] = upgrade.ordinal() < levels.length ? Math.clamp(levels[upgrade.ordinal()], 0, upgrade.steps()) : 0;
+		this(learned, active, Map.of(), levels);
+	}
+
+	/**
+	 * @param levelsById steps done by upgrade id; wins over {@code levels} where both have the upgrade
+	 */
+	public PlayerTalents(List<String> learned, List<String> active, Map<String, Integer> levelsById, int... levels) {
+		this.learned = normalised(learned);
+		this.active = normalised(active);
+		for (int i = 0; i < levels.length && i < LEGACY_ORDER.size(); i++) {
+			setLevel(LEGACY_ORDER.get(i).id(), levels[i]);
 		}
+		levelsById.forEach((id, level) -> setLevel(Ids.full(id), level));
+		trimActive();
+	}
+
+	/**
+	 * Talents from a mod that was away do not count against the slots, so when the mod is back there can
+	 * be more active ones than slots. The ones that come last wait, as if there had been no free slot.
+	 */
+	private void trimActive() {
+		int used = 0;
+		for (java.util.Iterator<String> each = active.iterator(); each.hasNext();) {
+			Talent talent = Talent.byId(each.next());
+			if (talent != null && talent.needsSlot() && ++used > slots()) {
+				each.remove();
+			}
+		}
+	}
+
+	private static List<String> normalised(List<String> ids) {
+		return new ArrayList<>(new LinkedHashSet<>(ids.stream().map(Ids::full).toList()));
+	}
+
+	private void setLevel(String id, int level) {
+		Upgrade upgrade = Upgrade.byId(id);
+		// An upgrade this game does not know keeps its number, for when it is back.
+		int value = Math.max(0, upgrade == null ? level : Math.min(level, upgrade.steps()));
+		if (value > 0) {
+			upgrades.put(id, value);
+		}
+	}
+
+	/** Steps done of every upgrade that has one, by id, including upgrades this game does not know. */
+	public Map<String, Integer> upgradeLevels() {
+		return Map.copyOf(upgrades);
 	}
 
 	public boolean gotHandbook() {
@@ -54,7 +109,7 @@ public final class PlayerTalents {
 	}
 
 	public int level(Upgrade upgrade) {
-		return upgrades[upgrade.ordinal()];
+		return upgrades.getOrDefault(upgrade.id(), 0);
 	}
 
 	public boolean knows(Talent talent) {
@@ -89,7 +144,7 @@ public final class PlayerTalents {
 		if (upgrade.needs() != null && !knows(upgrade.needs())) {
 			return Result.NEEDS_OTHER;
 		}
-		upgrades[upgrade.ordinal()]++;
+		upgrades.merge(upgrade.id(), 1, Integer::sum);
 		if (upgrade == Upgrade.TALENT_SLOT) {
 			fillFreeSlot();
 		}
@@ -161,7 +216,7 @@ public final class PlayerTalents {
 	public void forgetAll() {
 		learned.clear();
 		active.clear();
-		java.util.Arrays.fill(upgrades, 0);
+		upgrades.clear();
 	}
 
 	private Set<Talent> active() {
@@ -169,7 +224,7 @@ public final class PlayerTalents {
 	}
 
 	public Limits limits() {
-		Set<Talent> usable = EnumSet.noneOf(Talent.class);
+		Set<Talent> usable = new LinkedHashSet<>();
 		Set<Talent> chosen = active();
 		for (Talent talent : Talent.fromIds(learned)) {
 			if (!talent.needsSlot()) {

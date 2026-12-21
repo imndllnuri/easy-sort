@@ -46,6 +46,7 @@ public final class EasySortNeoForgeClient {
 	// All unbound by default, so the mod never takes a key the player already
 	// uses. Players pick their own under Controls > Key Binds > Easy Sort.
 	private static final Map<EasySortAction, KeyMapping> KEYS = new EnumMap<>(EasySortAction.class);
+	private static final Map<com.easysort.core.action.AddonAction, KeyMapping> ADDON_KEYS = new java.util.LinkedHashMap<>();
 
 	private EasySortNeoForgeClient() {
 	}
@@ -87,6 +88,13 @@ public final class EasySortNeoForgeClient {
 			KEYS.put(action, key);
 			event.register(key);
 		}
+		// Loads the add-ons now if nothing did yet; it does nothing the second time.
+		com.easysort.platform.common.AddonLoader.load();
+		for (com.easysort.core.action.AddonAction action : com.easysort.core.action.AddonAction.all()) {
+			KeyMapping key = new KeyMapping(action.keyTranslationKey(), InputConstants.UNKNOWN.getValue(), CATEGORY);
+			ADDON_KEYS.put(action, key);
+			event.register(key);
+		}
 	}
 
 	// These only fire while a container-type screen is open, matching where the
@@ -108,6 +116,11 @@ public final class EasySortNeoForgeClient {
 		KEYS.forEach((action, key) -> {
 			if (key.isActiveAndMatches(pressed) && ClientActions.isAvailable(action, containerScreen.getMenu())) {
 				ClientActions.perform(action, containerScreen, containerScreen.getMenu());
+			}
+		});
+		ADDON_KEYS.forEach((action, key) -> {
+			if (key.isActiveAndMatches(pressed) && ClientActions.isAvailable(action, containerScreen.getMenu())) {
+				ClientActions.performAddon(action, containerScreen.getMenu());
 			}
 		});
 	}

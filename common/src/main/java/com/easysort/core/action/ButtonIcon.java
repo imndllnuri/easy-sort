@@ -5,7 +5,7 @@ package com.easysort.core.action;
  * Drawn by each platform's MiniButton. Patterns instead of font characters, so
  * they look the same with every language, font and resource pack.
  */
-public enum ButtonIcon {
+public enum ButtonIcon implements PixelIcon {
 	EQUALS(
 			"........",
 			"........",
@@ -129,6 +129,7 @@ public enum ButtonIcon {
 		return values()[DIGIT_1.ordinal() + number - 1];
 	}
 
+	@Override
 	public boolean isFilled(int x, int y) {
 		return rows[y].charAt(x) == '#';
 	}

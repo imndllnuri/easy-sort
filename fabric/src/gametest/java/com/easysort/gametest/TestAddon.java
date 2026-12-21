@@ -1,0 +1,49 @@
+package com.easysort.gametest;
+
+import com.easysort.api.EasySortAddon;
+import com.easysort.api.EasySortRegistrar;
+import com.easysort.core.action.AddonAction;
+import com.easysort.core.talent.DeskLayout;
+import com.easysort.core.talent.Talent;
+import com.easysort.core.talent.Upgrade;
+
+/**
+ * An add-on that lives in the tests, loaded through the real {@code easysort} entrypoint like any
+ * other mod. Its mod id sorts before {@code easysort}, so the numbers that stand for the built-in talents
+ * between server and client are all different from what they would be without it.
+ */
+public class TestAddon implements EasySortAddon {
+
+	/** How many times the add-on's action handlers ran, on the server. */
+	public static final java.util.concurrent.atomic.AtomicInteger PULSES = new java.util.concurrent.atomic.AtomicInteger();
+	public static final java.util.concurrent.atomic.AtomicInteger CHEST_PULSES = new java.util.concurrent.atomic.AtomicInteger();
+	public static AddonAction PULSE;
+	public static AddonAction CHEST_PULSE;
+
+	public static DeskLayout.Tab TAB;
+	public static Talent FIRE;
+	public static Talent FIRE_TWO;
+	public static Talent QUICK_PLUS;
+	public static Upgrade POWER;
+
+	@Override
+	public void register(EasySortRegistrar registrar) {
+		TAB = registrar.tab("test");
+		FIRE = registrar.talent("fire").tier(1).xpLevels(5).material("minecraft:coal", 2)
+				.place(TAB, "test_branch", 0, 0).register();
+		FIRE_TWO = registrar.talent("fire_two").parent(FIRE).tier(2).xpLevels(8)
+				.place(TAB, "test_branch", 0, 1).register();
+		POWER = registrar.upgrade("power").needs(FIRE).steps(5, 10).material("minecraft:iron_ingot", 1)
+				.place(TAB, "test_branch", 1, 0).register();
+		// A talent under a talent of Easy Sort, on Easy Sort's own tab.
+		QUICK_PLUS = registrar.talent("quick_plus").parent(Talent.QUICK_STACK).tier(2).xpLevels(7)
+				.place(DeskLayout.Tab.INVENTORY, "packing", 1, 2).register();
+		// A button and key that needs the Fire talent, and one that needs a chest.
+		PULSE = registrar.action("pulse").talent(FIRE)
+				.icon("........", "...##...", "..####..", ".######.", ".######.", "..####..", "...##...", "........")
+				.handler((player, menu) -> PULSES.incrementAndGet()).register();
+		CHEST_PULSE = registrar.action("chest_pulse").needsContainer()
+				.icon("########", "#......#", "#.####.#", "#.#..#.#", "#.#..#.#", "#.####.#", "#......#", "########")
+				.handler((player, menu) -> CHEST_PULSES.incrementAndGet()).register();
+	}
+}

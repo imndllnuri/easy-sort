@@ -1,7 +1,7 @@
 package com.easysort.platform.neoforge.client.widget;
 
-import com.easysort.core.action.ButtonIcon;
-import com.easysort.core.action.EasySortAction;
+import com.easysort.core.action.ActionInfo;
+import com.easysort.core.action.PixelIcon;
 import com.easysort.platform.common.ClientTalents;
 import net.minecraft.client.gui.components.Tooltip;
 import com.mojang.blaze3d.platform.InputConstants;
@@ -30,14 +30,14 @@ public final class MiniButton extends AbstractButton {
 	private static final int COLOR_ICON = 0xFFFFFFFF;
 	private static final int COLOR_ICON_DISABLED = 0xFF707070;
 
-	private Supplier<ButtonIcon> icon;
+	private Supplier<? extends PixelIcon> icon;
 	private Runnable onRightClick;
 	private final Runnable onPress;
 	private BooleanSupplier selected = () -> false;
-	private EasySortAction action;
+	private ActionInfo action;
 	private Tooltip unlockedTooltip;
 
-	public MiniButton(int x, int y, int size, ButtonIcon icon, Component message, Runnable onPress) {
+	public MiniButton(int x, int y, int size, PixelIcon icon, Component message, Runnable onPress) {
 		super(x, y, size, size, message);
 		this.icon = () -> icon;
 		this.onPress = onPress;
@@ -49,7 +49,7 @@ public final class MiniButton extends AbstractButton {
 	}
 
 	/** For buttons whose icon shows a value that can change. */
-	public void showIcon(Supplier<ButtonIcon> currentIcon) {
+	public void showIcon(Supplier<? extends PixelIcon> currentIcon) {
 		this.icon = currentIcon;
 	}
 
@@ -57,7 +57,7 @@ public final class MiniButton extends AbstractButton {
 	 * Sets the tooltip and, for a button that needs a talent, greys it out while the
 	 * player does not have it.
 	 */
-	public void lockedBy(EasySortAction lockedAction) {
+	public void lockedBy(ActionInfo lockedAction) {
 		this.action = lockedAction;
 		this.unlockedTooltip = Tooltip.create(getMessage());
 		updateLock();
@@ -105,12 +105,12 @@ public final class MiniButton extends AbstractButton {
 		graphics.fill(getX(), getY(), getX() + getWidth(), getY() + getHeight(), COLOR_BORDER);
 		graphics.fill(getX() + 1, getY() + 1, getX() + getWidth() - 1, getY() + getHeight() - 1, background);
 
-		ButtonIcon currentIcon = this.icon.get();
+		PixelIcon currentIcon = this.icon.get();
 		int color = this.active ? COLOR_ICON : COLOR_ICON_DISABLED;
-		int left = getX() + (getWidth() - ButtonIcon.SIZE) / 2;
-		int top = getY() + (getHeight() - ButtonIcon.SIZE) / 2;
-		for (int y = 0; y < ButtonIcon.SIZE; y++) {
-			for (int x = 0; x < ButtonIcon.SIZE; x++) {
+		int left = getX() + (getWidth() - PixelIcon.SIZE) / 2;
+		int top = getY() + (getHeight() - PixelIcon.SIZE) / 2;
+		for (int y = 0; y < PixelIcon.SIZE; y++) {
+			for (int x = 0; x < PixelIcon.SIZE; x++) {
 				if (currentIcon.isFilled(x, y)) {
 					graphics.fill(left + x, top + y, left + x + 1, top + y + 1, color);
 				}

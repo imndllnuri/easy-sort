@@ -253,13 +253,13 @@ public final class HandbookScreen extends Screen {
 				for (Talent talent : Talent.values()) {
 					List<Block> body = new ArrayList<>();
 					Component name = Component.translatable(talent.translationKey());
-					body.add(heading(new ItemStack(DeskMenu.scrollItem(talent.ordinal())), name));
+					body.add(heading(new ItemStack(DeskMenu.scrollItem(talent.wireIndex())), name));
 					if (ClientTalents.has(talent)) {
 						body.add(new Text(Component.translatable("easy-sort.book.yours")
 								.withStyle(ChatFormatting.DARK_GREEN).getVisualOrderText(), 0, false));
 					}
-					body.addAll(paragraph(Component.translatable("easy-sort.desk.about." + talent.id())));
-					String words = name.getString() + " " + Component.translatable("easy-sort.desk.about." + talent.id()).getString();
+					body.addAll(paragraph(Component.translatable(talent.aboutKey())));
+					String words = name.getString() + " " + Component.translatable(talent.aboutKey()).getString();
 					if (talent.parent() != null) {
 						Component needs = Component.translatable("easy-sort.book.needs",
 								Component.translatable(talent.parent().translationKey()));
@@ -271,8 +271,8 @@ public final class HandbookScreen extends Screen {
 			}
 			case "slots" -> {
 				for (Upgrade upgrade : Upgrade.values()) {
-					ItemStack scrollItem = new ItemStack(DeskMenu.scrollItem(Talent.values().length + upgrade.ordinal()));
-					Component about = Component.translatable("easy-sort.desk.about." + upgrade.id());
+					ItemStack scrollItem = new ItemStack(DeskMenu.scrollItem(Talent.wireCount() + upgrade.wireIndex()));
+					Component about = Component.translatable(upgrade.aboutKey());
 					List<Block> body = new ArrayList<>();
 					body.add(heading(scrollItem, scrollItem.getHoverName()));
 					body.addAll(paragraph(about));
@@ -343,7 +343,7 @@ public final class HandbookScreen extends Screen {
 				result.add(atDesk(false, stack("easysort:" + core.itemName(), 1), null,
 						new ScrollCost(core.xpLevels(), core.materials(), 1)));
 			}
-			result.add(atDesk(first, new ItemStack(DeskMenu.scrollItem(talent.ordinal())), null, ScrollCost.of(talent)));
+			result.add(atDesk(first, new ItemStack(DeskMenu.scrollItem(talent.wireIndex())), null, ScrollCost.of(talent)));
 			first = false;
 		}
 		for (Upgrade upgrade : Upgrade.values()) {
@@ -352,7 +352,7 @@ public final class HandbookScreen extends Screen {
 				if (part != null) {
 					result.add(atDesk(false, stack("easysort:" + part.itemName(), 1), null, new ScrollCost(part.xpLevels(), part.materials(), 1)));
 				}
-				result.add(atDesk(false, new ItemStack(DeskMenu.scrollItem(Talent.values().length + upgrade.ordinal())),
+				result.add(atDesk(false, new ItemStack(DeskMenu.scrollItem(Talent.wireCount() + upgrade.wireIndex())),
 						Component.translatable("easy-sort.desk.step", level + 1, upgrade.steps()), ScrollCost.of(upgrade, level)));
 			}
 		}

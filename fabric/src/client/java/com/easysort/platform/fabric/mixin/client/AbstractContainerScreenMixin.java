@@ -1,6 +1,7 @@
 package com.easysort.platform.fabric.mixin.client;
 
 import com.easysort.platform.common.desk.DeskMenu;
+import com.easysort.core.action.AddonAction;
 import com.easysort.core.action.ButtonIcon;
 import com.easysort.core.action.EasySortAction;
 import com.easysort.platform.common.FavoriteModeScreen;
@@ -10,6 +11,8 @@ import com.easysort.platform.fabric.client.screen.KeepFullScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.item.ItemStack;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import com.easysort.platform.fabric.client.ClientActions;
 import com.easysort.platform.fabric.client.ClientFavorites;
@@ -127,6 +130,17 @@ public abstract class AbstractContainerScreenMixin extends Screen implements Fav
 		easysort$profileButton.onRightClick(() -> ClientFavorites.switchProfile(-1));
 		this.addRenderableWidget(easysort$profileButton);
 
+		// Buttons of add-ons that work anywhere sit on the inventory row, after ours.
+		List<MiniButton> addonRow = new ArrayList<>();
+		int addonIndex = MenuContainers.isSupported(this.menu) ? 5 : 3;
+		for (AddonAction addon : AddonAction.all()) {
+			if (!addon.needsContainer()) {
+				MiniButton button = easysort$addonButton(addon, addonIndex++, inventoryButtonY);
+				addonRow.add(button);
+				this.addRenderableWidget(button);
+			}
+		}
+
 		// CreativeModeInventoryScreen reuses this same screen/widgets across all
 		// of its item-browsing tabs (switching tabs doesn't call init() again),
 		// so only the one "Inventory" tab that shows real player items should
@@ -137,6 +151,7 @@ public abstract class AbstractContainerScreenMixin extends Screen implements Fav
 					|| CreativeModeInventoryScreenAccessor.easysort$getSelectedTab().getType() == CreativeModeTab.Type.INVENTORY;
 			easysort$favoritesButton.visible = inventoryButton.visible;
 			easysort$profileButton.visible = inventoryButton.visible;
+			addonRow.forEach(button -> button.visible = inventoryButton.visible);
 		});
 
 		if (!MenuContainers.isSupported(this.menu)) {
@@ -158,6 +173,14 @@ public abstract class AbstractContainerScreenMixin extends Screen implements Fav
 		this.addRenderableWidget(easysort$button(EasySortAction.RESTOCK, 1, buttonY));
 		this.addRenderableWidget(easysort$button(EasySortAction.QUICK_STACK, 2, buttonY));
 		this.addRenderableWidget(easysort$button(EasySortAction.SORT_CONTAINER, 3, buttonY));
+
+		// Buttons of add-ons that need a chest go on the title row, left of ours.
+		int addonTitleIndex = 4;
+		for (AddonAction addon : AddonAction.all()) {
+			if (addon.needsContainer()) {
+				this.addRenderableWidget(easysort$addonButton(addon, addonTitleIndex++, buttonY));
+			}
+		}
 	}
 
 	// Only runs when the player closes the screen (Esc or the inventory key). The
@@ -241,6 +264,13 @@ public abstract class AbstractContainerScreenMixin extends Screen implements Fav
 		Component label = Component.translatable(action.buttonTranslationKey());
 		MiniButton button = new MiniButton(easysort$buttonX(indexFromRight), buttonY, BUTTON_SIZE, action.icon(), label,
 				() -> ClientActions.perform(action, this, this.menu));
+		button.lockedBy(action);
+		return button;
+	}
+
+	private MiniButton easysort$addonButton(AddonAction action, int indexFromRight, int buttonY) {
+		MiniButton button = new MiniButton(easysort$buttonX(indexFromRight), buttonY, BUTTON_SIZE, action.icon(),
+				Component.translatable(action.buttonTranslationKey()), () -> ClientActions.performAddon(action, this.menu));
 		button.lockedBy(action);
 		return button;
 	}

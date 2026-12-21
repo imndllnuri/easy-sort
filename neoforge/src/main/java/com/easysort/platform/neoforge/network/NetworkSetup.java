@@ -32,6 +32,8 @@ public final class NetworkSetup {
 		TagFavoritePayload.register(optional, FavoriteServerHandler::handleTag);
 		TaggedFavoritesPayload.register(optional, FavoriteServerHandler::handleAction);
 		KeepFullPayload.register(optional, FavoriteServerHandler::handleKeepFull);
+		AddonActionPayload.register(optional, (payload, context) ->
+				com.easysort.platform.common.AddonActions.handle((net.minecraft.server.level.ServerPlayer) context.player(), payload.id(), payload.containerId()));
 		HelpRequestPayload.register(optional, com.easysort.platform.neoforge.server.HelpServerHandler::handle);
 		HelpReplyPayload.register(optional, (payload, context) -> com.easysort.platform.common.ClientHelp.receive(
 				new com.easysort.platform.common.machine.InventoryHelp.Reply(payload.kind(), payload.positions(), payload.texts()),

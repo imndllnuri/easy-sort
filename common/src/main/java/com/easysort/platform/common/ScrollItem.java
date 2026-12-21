@@ -37,17 +37,20 @@ public final class ScrollItem extends Item {
 		CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.putInt(STEP, step));
 	}
 
-	/** One scroll each loader has to register. */
-	public record Entry(String name, Function<Properties, ScrollItem> factory) {
+	/**
+	 * One scroll each loader has to register, as {@code namespace:name}. The namespace is the one
+	 * of the talent, so a mod's scrolls, models and names are in the mod's own files.
+	 */
+	public record Entry(String namespace, String name, Function<Properties, ScrollItem> factory) {
 	}
 
 	public static List<Entry> all() {
 		List<Entry> entries = new ArrayList<>();
 		for (Talent talent : Talent.values()) {
-			entries.add(new Entry("scroll_" + talent.id(), properties -> new ScrollItem(properties.stacksTo(16), talent, null)));
+			entries.add(new Entry(talent.namespace(), talent.scrollName(), properties -> new ScrollItem(properties.stacksTo(16), talent, null)));
 		}
 		for (Upgrade upgrade : Upgrade.values()) {
-			entries.add(new Entry("scroll_" + upgrade.id(), properties -> new ScrollItem(properties.stacksTo(16), null, upgrade)));
+			entries.add(new Entry(upgrade.namespace(), upgrade.scrollName(), properties -> new ScrollItem(properties.stacksTo(16), null, upgrade)));
 		}
 		return entries;
 	}

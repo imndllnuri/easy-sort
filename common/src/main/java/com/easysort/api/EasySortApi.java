@@ -1,0 +1,57 @@
+package com.easysort.api;
+
+import com.easysort.core.talent.Talent;
+import com.easysort.core.talent.Upgrade;
+import com.easysort.platform.common.AddonLoader;
+import com.easysort.platform.common.ClientTalents;
+import com.easysort.platform.common.TalentRules;
+import net.minecraft.server.level.ServerPlayer;
+
+/**
+ * What other mods call. Everything in {@code com.easysort.api} follows the version rules in VERSIONING.md:
+ * it only changes in a breaking way with a new major version. The types it hands out
+ * ({@code Talent}, {@code Upgrade}, {@code DeskLayout.Tab}, {@code DeskLayout.Place}) are part of it.
+ */
+public final class EasySortApi {
+
+	private EasySortApi() {
+	}
+
+	/**
+	 * Tells Easy Sort about an add-on. On NeoForge call this in your mod constructor. On Fabric you do not
+	 * need it: use the {@code easysort} entrypoint.
+	 *
+	 * @param modId your mod id; every talent, upgrade and tab you add uses it as the start of its id
+	 * @throws IllegalStateException if it is too late, because Easy Sort already locked its lists
+	 */
+	public static void registerAddon(String modId, EasySortAddon addon) {
+		AddonLoader.add(modId, addon);
+	}
+
+	/**
+	 * Server side. True when the player can use the talent right now: it is learned and active, or the
+	 * world does not require scrolls, or the player is in creative mode. Use this to lock your own feature
+	 * behind a talent. It is safe to call every tick.
+	 */
+	public static boolean hasTalent(ServerPlayer player, Talent talent) {
+		return TalentRules.allows(player, talent);
+	}
+
+	/** Server side. True when the player has learned the talent, active or not. Creative mode does not count. */
+	public static boolean knowsTalent(ServerPlayer player, Talent talent) {
+		return TalentRules.learned(player).of(player.getUUID()).knows(talent);
+	}
+
+	/** Server side. Steps of an upgrade the player has done. */
+	public static int upgradeLevel(ServerPlayer player, Upgrade upgrade) {
+		return TalentRules.learned(player).of(player.getUUID()).level(upgrade);
+	}
+
+	/**
+	 * Client side. True when the server lets the player use the talent. Only for how things look (a grey
+	 * button): the server must check again with {@link #hasTalent}.
+	 */
+	public static boolean clientHasTalent(Talent talent) {
+		return ClientTalents.has(talent);
+	}
+}
