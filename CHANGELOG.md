@@ -9,7 +9,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- **Extension API (v1)**: other mods can add talents, upgrades, Scribing Desk tabs and buttons with keys, with the package `com.easysort.api`. Fabric: the `easysort` entrypoint. NeoForge: `EasySortApi.registerAddon` in the mod constructor. Add-ons can only add; they cannot change or remove Easy Sort's own talents. See the wiki page "Writing an add-on" and the example add-on repository.
 - **Gameplay config**: `config/easy-sort-gameplay.json` and a window (Mods list on NeoForge, Mod Menu on Fabric, or the Settings button on a chest) to change cable speeds and lengths, power cable limits, generator power and storage, organiser numbers, Find range and Auto-compact speed. Wrong values are fixed to a safe range.
+
+### Changed
+
+- Talents, upgrades and desk tabs are lists you can add to, not fixed enums. Ids are now `modid:name` (older saves and the `/easysort talent` command still work with bare names like `quick_stack`; our own ids are still written bare in saves, so an older version can read a new world).
+- Desk button numbers between the server and the player's game are wider (up to 1000 talents). A new version needs a new version on both sides.
+
+### Fixed
+
+- Cable upgrade levels (speed, stack size, tier) were never saved. They are now.
 
 ## [1.8.0-beta.1] - 2026-12-19
 

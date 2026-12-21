@@ -141,7 +141,7 @@ No talent: these are small helpers for everyone. Key H opens the window (changea
 - [ ] Custom sorting rule builder
 - [ ] In-container search
 - [ ] Additional sort keys: durability, enchantments, rarity, tags, custom comparator
-- [ ] Public extension API for other mods
+- [x] Public extension API for other mods (v1: talents, upgrades, desk tabs, buttons and keys; machines and cables come in v2)
 
 ## Milestones
 

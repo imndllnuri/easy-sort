@@ -34,6 +34,25 @@ GameTest is Fabric-only (`fabric-gametest-api-v1`) and hasn't been ported to
 NeoForge, which has its own separate test framework - NeoForge relies entirely
 on the shared `core/` unit tests plus the manual QA checklist below.
 
+## Client tests (real window, real clicks)
+
+A real Minecraft client runs inside a virtual screen (Xvfb). The tests move the mouse,
+click, press keys and take screenshots, like a player. They use Fabric's client GameTest
+API (`fabric-client-gametest-api-v1`), in `fabric/src/gametest/java/com/easysort/clienttest`.
+
+```
+scripts/client-tests.sh
+```
+
+- Needs `xvfb-run` (`sudo apt install xvfb`). On a desktop with a screen you can run
+  `./gradlew :fabric:runClientGameTest` directly.
+- It is **not** part of `./gradlew build`, because CI has no screen. Run it before a release
+  and after changes to talents, the desk or the network.
+- Screenshots: `fabric/build/run/clientGameTest/screenshots`. Look at them when a test fails.
+- Mouse buttons are the game's own numbers: left is `1` and right is `3` in this Minecraft
+  version, not `0` and `1`. Use `InputConstants.MOUSE_BUTTON_LEFT` / `_RIGHT` (see `Clicks`).
+- Fabric only. NeoForge has no client test API yet.
+
 ## Manual QA checklist (pre-release)
 
 Run before every tagged release, on every platform being released
@@ -72,3 +91,10 @@ Run before every tagged release, on every platform being released
       elsewhere. Reopen the inventory: no copies, nothing missing
 - [ ] Config: change sort order, restart client, verify it persisted
 - [ ] Config: corrupt/delete config file, verify the game doesn't crash on load
+
+## Add-on tests
+
+- `TestAddon` (in `fabric/src/gametest`) is a real add-on loaded through the `easysort` entrypoint.
+- `AddonGameTests`: registry rules, scrolls, desk, and the server checks of add-on actions.
+- `AddonActionClientTest`: a key bound in Controls and a click on the button, in the inventory and in a chest, with a counter that counts on the server.
+- The example add-on (separate repository) has its own client test.

@@ -6,4 +6,5 @@
 - [Auto-compact](Auto-compact)
 - [Inventory Help](Inventory-Help)
 - [Configuration](Configuration)
+- [Writing an Add-on](Writing-an-Add-on)
 - [FAQ](FAQ)

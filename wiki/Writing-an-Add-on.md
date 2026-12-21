@@ -1,0 +1,98 @@
+# Writing an add-on
+
+An add-on is a small mod that adds things to Easy Sort: talents, upgrades, pages (tabs) of the Scribing Desk, and buttons with keys.
+
+An add-on can only **add**. It cannot change or remove what Easy Sort already has.
+
+A full working example is in the example add-on repository. It is tested in a real game window.
+
+## What you can add
+
+| Thing | What it is | Like |
+|---|---|---|
+| Tab | A new page of the desk | "Inventory", "Machines" |
+| Talent | Something to learn with a scroll | Quick Stack |
+| Upgrade | A talent with steps | More stars |
+| Action | A button on inventory screens, and a key | Restock button |
+
+Machines, cables and power come in version 2 of the API.
+
+## Step 1: add Easy Sort to your project
+
+Put the Easy Sort jar of your loader in a `libs` folder:
+
+```gradle
+dependencies {
+    implementation files("libs/easy-sort-fabric-1.8.0-beta.1.jar")
+}
+```
+
+The API is the package `com.easysort.api`.
+
+## Step 2: write the add-on class
+
+```java
+public class MyAddon implements EasySortAddon {
+    @Override
+    public void register(EasySortRegistrar registrar) {
+        DeskLayout.Tab tab = registrar.tab("mytab");
+
+        Talent spark = registrar.talent("spark")
+                .tier(1).xpLevels(3)                    // costs 3 XP levels
+                .material("minecraft:gold_nugget", 1)   // and a gold nugget (paper is always added)
+                .place(tab, "shine", 0, 0)              // tab, branch name, column, row
+                .register();
+
+        registrar.action("spark").talent(spark)
+                .icon("...##...", "...##...", "..####..", "########",
+                      ".######.", "..####..", ".##..##.", "#......#")
+                .handler((player, menu) -> player.sendSystemMessage(Component.literal("Spark!")))
+                .register();
+    }
+}
+```
+
+- You write only the name. The registrar adds your mod id: the id is `yourmod:spark`.
+- Your mod id must **not** be `easysort`. That name is only for Easy Sort.
+- A talent can have a `parent(...)`. The parent must be on the same tab, in a row above.
+- You can put a talent under one of ours: `parent(Talent.QUICK_STACK)` and `place(DeskLayout.Tab.INVENTORY, ...)`.
+- The handler of an action runs on the **server**. Easy Sort checks the talent and the open screen first.
+- `needsContainer()` on an action makes it work only in chests, barrels and shulker boxes.
+
+## Step 3: tell Easy Sort
+
+| Loader | How |
+|---|---|
+| Fabric | In `fabric.mod.json`: `"entrypoints": { "easysort": ["com.you.MyAddon"] }` |
+| NeoForge | In your mod constructor: `EasySortApi.registerAddon("yourmod", new MyAddon());` |
+
+Your mod id on NeoForge can only use lower case letters, digits and `_`. Use the same id on Fabric if you share assets.
+
+Everything must be added while the game loads. After that the lists are locked. A late add fails with a clear message.
+
+## Step 4: assets and text
+
+For talent `spark` of mod `yourmod` you give:
+
+| File | What |
+|---|---|
+| `assets/yourmod/items/scroll_spark.json` and `models/item/scroll_spark.json` | The scroll item. Easy Sort registers it as `yourmod:scroll_spark`. |
+| `lang`: `item.yourmod.scroll_spark` | Name of the scroll |
+| `lang`: `yourmod.talent.spark` | Name of the talent |
+| `lang`: `yourmod.desk.about.spark` | Text on the desk |
+| `lang`: `yourmod.desk.tab.mytab` | Name of the tab |
+| `lang`: `yourmod.desk.shine` | Heading of the branch |
+| `lang`: `key.yourmod.spark` and `yourmod.button.spark` | Key name and button text of an action |
+
+## Ask a question from your own code
+
+```java
+EasySortApi.hasTalent(serverPlayer, Talent.RESTOCK);   // learned and active (or creative)
+EasySortApi.hasTalent(serverPlayer, spark);            // works for your talents too
+```
+
+## Rules to remember
+
+- Add-ons must be the same on the server and on the player's game. Different add-ons give different numbers and the desk will not match.
+- Your ids are saved in the world. If a player removes your add-on, the learned talents stay in the save and come back when it returns.
+- Mistakes (wrong parent, two talents on the same desk cell, a talent without a place) stop the game at start with a message that names your add-on.
