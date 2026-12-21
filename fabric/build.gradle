@@ -14,6 +14,9 @@ loom {
 	}
 }
 
+// The client part of the add-on API (screens, renderers) uses client classes, so each loader compiles it itself.
+sourceSets.client.java.srcDir("../client-api/java")
+
 fabricApi {
 	configureTests {
 		createSourceSet = true

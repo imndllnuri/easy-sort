@@ -73,9 +73,23 @@ public final class EasySortNeoForge {
 		// Scrolls are made when the first registry is filled, not here: add-ons call the API in their own
 		// constructors, which may run after this one. By then every add-on has been heard and the talent
 		// lists are locked, and each scroll goes in the namespace of its talent.
+		com.easysort.platform.common.AddonContent.menuMaker = new com.easysort.platform.common.AddonContent.MenuMaker() {
+			@Override
+			public <M extends net.minecraft.world.inventory.AbstractContainerMenu> MenuType<M> make(
+					com.easysort.api.ContentRegistrar.MenuFactory<M> factory) {
+				return new MenuType<>(factory::create, FeatureFlags.VANILLA_SET);
+			}
+		};
 		modEventBus.addListener((net.neoforged.neoforge.registries.RegisterEvent event) -> {
 			com.easysort.platform.common.AddonLoader.load();
+			// The add-ons' own things. RegisterEvent comes for each registry in turn: blocks first, so an item
+			// or a block entity type can use the blocks already made.
+			addContent(event, Registries.BLOCK, com.easysort.platform.common.AddonContent.Kind.BLOCK);
+			addContent(event, Registries.BLOCK_ENTITY_TYPE, com.easysort.platform.common.AddonContent.Kind.BLOCK_ENTITY);
+			addContent(event, Registries.MENU, com.easysort.platform.common.AddonContent.Kind.MENU);
 			event.register(Registries.ITEM, helper -> {
+				com.easysort.platform.common.AddonContent.registerAll(com.easysort.platform.common.AddonContent.Kind.ITEM,
+						(id, value) -> helper.register(id, (Item) value));
 				for (ScrollItem.Entry entry : ScrollItem.all()) {
 					Identifier id = Identifier.fromNamespaceAndPath(entry.namespace(), entry.name());
 					ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, id);
@@ -111,6 +125,7 @@ public final class EasySortNeoForge {
 					Talent.all().forEach(talent -> output.accept(DeskMenu.scrollOf(talent)));
 					Upgrade.all().forEach(upgrade -> output.accept(DeskMenu.scrollOf(upgrade)));
 					machines.forEach(machine -> output.accept(machine.get()));
+					com.easysort.platform.common.AddonContent.creativeItems().forEach(output::accept);
 				})
 				.build());
 		tabs.register(modEventBus);
@@ -123,9 +138,17 @@ public final class EasySortNeoForge {
 		// so it never loads on a dedicated server.
 		if (FMLEnvironment.getDist() == Dist.CLIENT) {
 			EasySortNeoForgeClient.init(modEventBus);
-			modContainer.registerExtensionPoint(net.neoforged.neoforge.client.gui.IConfigScreenFactory.class,
-					(container, parent) -> new com.easysort.platform.neoforge.client.screen.EasySortConfigScreen(parent));
+			// Kept in the client class: a lambda here would make the game check client classes while loading a server.
+			EasySortNeoForgeClient.registerConfigScreen(modContainer);
 		}
+	}
+
+	/** Registers the add-ons' things of one kind when the game fills that registry. */
+	@SuppressWarnings("unchecked")
+	private static <T> void addContent(net.neoforged.neoforge.registries.RegisterEvent event,
+			ResourceKey<? extends net.minecraft.core.Registry<T>> registry, com.easysort.platform.common.AddonContent.Kind kind) {
+		event.register(registry, helper -> com.easysort.platform.common.AddonContent.registerAll(kind,
+				(id, value) -> helper.register(id, (T) value)));
 	}
 
 	/** True once sent. Servers hear nothing from a game that does not have Easy Sort. */

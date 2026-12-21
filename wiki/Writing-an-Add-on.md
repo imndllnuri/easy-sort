@@ -119,6 +119,52 @@ player.getInventory().add(EasySortApi.issueKey(spark));
 - Right-click uses it up. The parent talent rules still apply: if the player lacks the parent, the key is kept.
 - Anyone can use any key, so keys can be traded.
 
+## Add blocks, items, block entities and menus
+
+Easy Sort can register these for you, the same way on Fabric and NeoForge, so your code is shared. You ask in `register`, and you get a ticket (`Registered<T>`). The real thing exists a bit later: call `ticket.get()` when the game runs, never inside `register`.
+
+```java
+var content = registrar.content();
+PEDESTAL = content.blockWithItem("pedestal", PedestalBlock::new, p -> p.strength(2).sound(SoundType.METAL));
+PEDESTAL_ENTITY = content.blockEntity("pedestal", PedestalBlockEntity::new, PEDESTAL);
+PEDESTAL_MENU = content.menu("pedestal", PedestalMenu::new);   // (window id, player inventory)
+```
+
+- `block`, `blockWithItem`, `item`, `blockEntity`, `menu`. Ids are `yourmod:name`. Items show in the Easy Sort creative tab.
+- Easy Sort registers them in this order: blocks, items, block entity types, menu types. A block entity can use the blocks, an item can use a block.
+- In your block entity, call `SparkleAddon.PEDESTAL_ENTITY.get()` (the ticket) when you make it.
+- You still write blockstates, models and language entries in your own `assets/yourmod/`.
+
+### Screens and renderers (client only)
+
+These use client classes, so they live in a separate class that a server never loads.
+
+```java
+public class MyClient implements EasySortClientAddon {
+	public void registerClient(ClientRegistrar registrar) {
+		registrar.screen(MyAddon.PEDESTAL_MENU, PedestalScreen::new);   // (menu, inventory, title)
+		registrar.blockEntityRenderer(MyAddon.PEDESTAL_ENTITY, MyRenderer::new);
+	}
+}
+```
+
+- **Fabric:** list it under the entrypoint `easysort-client` in `fabric.mod.json`.
+- **NeoForge:** in your mod constructor, only on the client: `EasySortClientApi.registerClientAddon(MOD_ID, new MyClient())`. Put the call behind `FMLEnvironment.getDist() == Dist.CLIENT`, in your own constructor, so a dedicated server does not load client classes.
+
+### What the API does not do for you
+
+Energy, item storage of other mods, ticking and events are different on each loader. Do them in the loader part of your add-on with the loader's own API (Fabric: Transfer API and events; NeoForge: capabilities and the event bus). A block that opens a menu, saves data and counts is plain Minecraft code and works in the shared part.
+
+### Taking over a part of Easy Sort (old worlds)
+
+Cables, power and machines used to be inside Easy Sort. When they move to add-ons, their blocks must keep the ids `easysort:...`, or old worlds lose them (neither Fabric nor vanilla can rename a block id). `registrar.legacyContent()` gives ids that start with `easysort:`. Only the add-ons `easy_sort_cables`, `easy_sort_power` and `easy_sort_machines` may use it; any other add-on gets an error.
+
+## Test your add-on
+
+- Run the client test in a virtual window and click for real (see the example add-on: `scripts/fabric-client-test.sh`, `scripts/neoforge-client-test.sh`).
+- Start a dedicated server once per loader: `scripts/server-boot-test.sh fabric` and `neoforge`. It catches client classes that leak into the server.
+- To try a build of Easy Sort that is not published: `EASY_SORT_LOCAL=/path/to/easy-sort/build/api-maven scripts/neoforge-client-test.sh`.
+
 ## Rules to remember
 
 - Add-ons must be the same on the server and on the player's game. Easy Sort checks this when a player joins: the server sends its list of talents, upgrades, tabs and actions, and the game leaves with a message that names the mod that is missing or extra. A game or server without the new check (an older Easy Sort) is let in without a check.

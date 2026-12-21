@@ -47,6 +47,28 @@ public final class EasySortRegistrar {
 	}
 
 	/**
+	 * Blocks, items, block entity types and menu types, with ids {@code modid:name}. See {@link ContentRegistrar}.
+	 */
+	public ContentRegistrar content() {
+		requireOpen();
+		return new ContentRegistrar(modId);
+	}
+
+	/**
+	 * Like {@link #content()}, but the ids start with {@code easysort:}. Only for add-ons that take over a
+	 * part Easy Sort used to have (cables, power, machines), so worlds saved before the part moved out still
+	 * load: a saved block is found by its id. Other add-ons get an error.
+	 */
+	public ContentRegistrar legacyContent() {
+		requireOpen();
+		if (!com.easysort.core.talent.Ids.mayUseBuiltIn(modId)) {
+			throw new IllegalStateException("The add-on '" + modId + "' may not use the 'easysort' namespace. "
+					+ "Only the add-ons that took over a part of Easy Sort may; use content() instead.");
+		}
+		return new ContentRegistrar(com.easysort.core.talent.Ids.BUILT_IN);
+	}
+
+	/**
 	 * A new page of the desk. Its heading is the language key {@code modid.desk.tab.name}.
 	 * Tabs are shown in the order they were added, after the ones of Easy Sort.
 	 */

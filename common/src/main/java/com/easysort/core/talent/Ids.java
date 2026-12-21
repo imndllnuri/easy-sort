@@ -18,7 +18,19 @@ public final class Ids {
 	private static final Pattern NAMESPACE = Pattern.compile("[a-z0-9_.-]+");
 	private static final Pattern PATH = Pattern.compile("[a-z0-9_./-]+");
 
+	/**
+	 * The add-ons that took over a part Easy Sort used to have. Their blocks and items keep the old
+	 * {@code easysort:} ids, because that is how old worlds saved them.
+	 */
+	private static final java.util.Set<String> TAKEN_OVER = java.util.Set.of(
+			"easy_sort_cables", "easy_sort_power", "easy_sort_machines");
+
 	private Ids() {
+	}
+
+	/** True for the add-ons that took over a part of Easy Sort (see {@code EasySortRegistrar#legacyContent}). */
+	public static boolean mayUseBuiltIn(String modId) {
+		return TAKEN_OVER.contains(modId);
 	}
 
 	/** Adds {@code easysort:} to an id that has no mod id. Ids that have one are kept as they are. */

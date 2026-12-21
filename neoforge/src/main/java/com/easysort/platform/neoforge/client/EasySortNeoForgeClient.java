@@ -45,6 +45,11 @@ public final class EasySortNeoForgeClient {
 
 	// All unbound by default, so the mod never takes a key the player already
 	// uses. Players pick their own under Controls > Key Binds > Easy Sort.
+	public static void registerConfigScreen(net.neoforged.fml.ModContainer modContainer) {
+		modContainer.registerExtensionPoint(net.neoforged.neoforge.client.gui.IConfigScreenFactory.class,
+				(container, parent) -> new com.easysort.platform.neoforge.client.screen.EasySortConfigScreen(parent));
+	}
+
 	private static final Map<EasySortAction, KeyMapping> KEYS = new EnumMap<>(EasySortAction.class);
 	private static final Map<com.easysort.core.action.AddonAction, KeyMapping> ADDON_KEYS = new java.util.LinkedHashMap<>();
 
@@ -63,6 +68,19 @@ public final class EasySortNeoForgeClient {
 			event.register(MachineContent.compactMenu, CompactScreen::new);
 			event.register(MachineContent.magicChestSmallMenu, MagicChestScreen::new);
 			event.register(MachineContent.magicChestMenu, MagicChestScreen::new);
+			com.easysort.platform.client.ClientContent.applyScreens(new com.easysort.platform.client.ClientContent.Sink() {
+				@Override
+				public <M extends net.minecraft.world.inventory.AbstractContainerMenu, U extends net.minecraft.client.gui.screens.Screen & net.minecraft.client.gui.screens.inventory.MenuAccess<M>> void screen(
+						net.minecraft.world.inventory.MenuType<M> menu, com.easysort.api.client.ClientRegistrar.ScreenFactory<M, U> screen) {
+					event.register(menu, screen::create);
+				}
+
+				@Override
+				public <T extends net.minecraft.world.level.block.entity.BlockEntity, S extends net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState> void renderer(
+						net.minecraft.world.level.block.entity.BlockEntityType<T> type,
+						net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider<T, S> provider) {
+				}
+			});
 		});
 		NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> ClientFavorites.tick());
 		NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> ClientActions.autoSortTick());
@@ -72,8 +90,22 @@ public final class EasySortNeoForgeClient {
 		// Under the name of every Easy Sort item: "Hold Shift for details", and the details on Shift.
 		NeoForge.EVENT_BUS.addListener((ItemTooltipEvent event) ->
 				EasySortTooltips.add(event.getItemStack(), net.minecraft.client.Minecraft.getInstance().hasShiftDown(), event.getToolTip()));
-		modEventBus.addListener((EntityRenderersEvent.RegisterRenderers event) -> event.registerBlockEntityRenderer(
-				MachineContent.magicChestType, MagicChestRenderer::new));
+		modEventBus.addListener((EntityRenderersEvent.RegisterRenderers event) -> {
+			event.registerBlockEntityRenderer(MachineContent.magicChestType, MagicChestRenderer::new);
+			com.easysort.platform.client.ClientContent.applyRenderers(new com.easysort.platform.client.ClientContent.Sink() {
+				@Override
+				public <M extends net.minecraft.world.inventory.AbstractContainerMenu, U extends net.minecraft.client.gui.screens.Screen & net.minecraft.client.gui.screens.inventory.MenuAccess<M>> void screen(
+						net.minecraft.world.inventory.MenuType<M> menu, com.easysort.api.client.ClientRegistrar.ScreenFactory<M, U> screen) {
+				}
+
+				@Override
+				public <T extends net.minecraft.world.level.block.entity.BlockEntity, S extends net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState> void renderer(
+						net.minecraft.world.level.block.entity.BlockEntityType<T> type,
+						net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider<T, S> provider) {
+					event.registerBlockEntityRenderer(type, provider);
+				}
+			});
+		});
 		NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> {
 			ClientTalents.reset();
 			com.easysort.platform.common.ClientHelp.reset();

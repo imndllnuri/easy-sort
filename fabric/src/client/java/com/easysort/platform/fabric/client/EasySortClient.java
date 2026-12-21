@@ -62,6 +62,27 @@ public final class EasySortClient implements ClientModInitializer {
 		MenuScreens.register(MachineContent.magicChestSmallMenu, MagicChestScreen::new);
 		MenuScreens.register(MachineContent.magicChestMenu, MagicChestScreen::new);
 		BlockEntityRenderers.register(MachineContent.magicChestType, MagicChestRenderer::new);
+		// The screens and renderers of add-ons ("easysort-client" entrypoint).
+		for (var addon : net.fabricmc.loader.api.FabricLoader.getInstance().getEntrypointContainers("easysort-client",
+				com.easysort.api.client.EasySortClientAddon.class)) {
+			com.easysort.platform.client.ClientContent.add(addon.getEntrypoint());
+		}
+		com.easysort.platform.client.ClientContent.Sink sink = new com.easysort.platform.client.ClientContent.Sink() {
+			@Override
+			public <M extends net.minecraft.world.inventory.AbstractContainerMenu, U extends Screen & net.minecraft.client.gui.screens.inventory.MenuAccess<M>> void screen(
+					net.minecraft.world.inventory.MenuType<M> menu, com.easysort.api.client.ClientRegistrar.ScreenFactory<M, U> screen) {
+				MenuScreens.register(menu, screen::create);
+			}
+
+			@Override
+			public <T extends net.minecraft.world.level.block.entity.BlockEntity, S extends net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState> void renderer(
+					net.minecraft.world.level.block.entity.BlockEntityType<T> type,
+					net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider<T, S> provider) {
+				BlockEntityRenderers.register(type, provider);
+			}
+		};
+		com.easysort.platform.client.ClientContent.applyScreens(sink);
+		com.easysort.platform.client.ClientContent.applyRenderers(sink);
 		ClientTickEvents.END_CLIENT_TICK.register(minecraft -> MachineOutlines.tick());
 		// Under the name of every Easy Sort item: "Hold Shift for details", and the details on Shift.
 		ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> EasySortTooltips.add(stack, Minecraft.getInstance().hasShiftDown(), lines));

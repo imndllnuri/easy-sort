@@ -115,6 +115,7 @@ public final class EasySort implements ModInitializer {
 		PoiHelper.register(Scribe.JOB_SITE.identifier(), 1, 1, desk);
 		Registry.register(BuiltInRegistries.VILLAGER_PROFESSION, Scribe.JOB_SITE.identifier(), Scribe.profession());
 		List<Item> machines = FabricMachines.register();
+		registerAddonContent();
 		Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, Identifier.fromNamespaceAndPath("easysort", "easysort"),
 				FabricCreativeModeTab.builder()
 						.title(Component.translatable("itemGroup.easysort"))
@@ -124,12 +125,33 @@ public final class EasySort implements ModInitializer {
 							output.accept(handbook);
 							scrolls.forEach(output::accept);
 							machines.forEach(output::accept);
+							com.easysort.platform.common.AddonContent.creativeItems().forEach(output::accept);
 						})
 						.build());
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> TalentCommand.register(dispatcher));
 		ServerTickEvents.END_SERVER_TICK.register(server -> server.getPlayerList().getPlayers()
 				.forEach(player -> TalentRules.sync(player, EasySort::sendTalents, EasySort::sendRoster)));
 		FavoriteServerHandler.register();
+	}
+
+	/** The blocks, items, block entity types and menus of the add-ons, one kind after the other. */
+	@SuppressWarnings({"unchecked", "rawtypes"})
+	private static void registerAddonContent() {
+		com.easysort.platform.common.AddonContent.menuMaker = new com.easysort.platform.common.AddonContent.MenuMaker() {
+			@Override
+			public <M extends net.minecraft.world.inventory.AbstractContainerMenu> MenuType<M> make(
+					com.easysort.api.ContentRegistrar.MenuFactory<M> factory) {
+				return new MenuType<>(factory::create, FeatureFlags.VANILLA_SET);
+			}
+		};
+		com.easysort.platform.common.AddonContent.registerAll(com.easysort.platform.common.AddonContent.Kind.BLOCK,
+				(id, value) -> Registry.register((Registry) BuiltInRegistries.BLOCK, id, value));
+		com.easysort.platform.common.AddonContent.registerAll(com.easysort.platform.common.AddonContent.Kind.ITEM,
+				(id, value) -> Registry.register((Registry) BuiltInRegistries.ITEM, id, value));
+		com.easysort.platform.common.AddonContent.registerAll(com.easysort.platform.common.AddonContent.Kind.BLOCK_ENTITY,
+				(id, value) -> Registry.register((Registry) BuiltInRegistries.BLOCK_ENTITY_TYPE, id, value));
+		com.easysort.platform.common.AddonContent.registerAll(com.easysort.platform.common.AddonContent.Kind.MENU,
+				(id, value) -> Registry.register((Registry) BuiltInRegistries.MENU, id, value));
 	}
 
 	/** True once sent. Servers hear nothing from a game that does not have Easy Sort. */

@@ -4,6 +4,9 @@ plugins {
 }
 
 // A small mod that only exists for the click test: a test add-on and the code that plays the game.
+// The client part of the add-on API (screens, renderers) uses client classes, so each loader compiles it itself.
+sourceSets.main.java.srcDir("../client-api/java")
+
 sourceSets {
 	clienttest {
 		compileClasspath += sourceSets.main.output

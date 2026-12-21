@@ -55,6 +55,32 @@ public class AddonGameTests {
 	}
 
 	@GameTest
+	public void blocksItemsAndMenusOfAnAddonAreRegisteredInItsNamespace(GameTestHelper helper) {
+		Identifier block = Identifier.fromNamespaceAndPath("easy-sort-test", "test_block");
+		helper.assertTrue(BuiltInRegistries.BLOCK.containsKey(block), Component.literal("the block"));
+		helper.assertTrue(BuiltInRegistries.BLOCK.getValue(block) == TestAddon.BLOCK.get(), Component.literal("the ticket gives the same block"));
+		helper.assertTrue(BuiltInRegistries.ITEM.containsKey(block) && BuiltInRegistries.ITEM.getValue(block) instanceof net.minecraft.world.item.BlockItem,
+				Component.literal("blockWithItem makes the block item too"));
+		helper.assertTrue(BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath("easy-sort-test", "test_item")) == TestAddon.ITEM.get(), Component.literal("the item"));
+		helper.assertTrue(BuiltInRegistries.MENU.getValue(Identifier.fromNamespaceAndPath("easy-sort-test", "test_menu")) == TestAddon.MENU.get(), Component.literal("the menu"));
+		helper.assertTrue(com.easysort.platform.common.AddonContent.creativeItems().contains(TestAddon.ITEM.get()), Component.literal("the item is in the creative tab"));
+		helper.succeed();
+	}
+
+	@GameTest
+	public void onlyTheTakenOverAddonsMayUseTheOldNamespace(GameTestHelper helper) {
+		boolean refused = false;
+		try {
+			new com.easysort.api.EasySortRegistrar("easy-sort-test").legacyContent();
+		} catch (IllegalStateException expected) {
+			refused = expected.getMessage().contains("may not use");
+		}
+		helper.assertTrue(refused, Component.literal("an ordinary add-on must not claim 'easysort'"));
+		helper.assertTrue(com.easysort.core.talent.Ids.mayUseBuiltIn("easy_sort_machines"), Component.literal("the machines add-on may"));
+		helper.succeed();
+	}
+
+	@GameTest
 	public void thereAreNoProblemsAndEverythingIsLocked(GameTestHelper helper) {
 		helper.assertTrue(TalentRegistry.problems().isEmpty(), Component.literal("problems " + TalentRegistry.problems()));
 		helper.assertTrue(Talent.isFrozen() && Upgrade.isFrozen(), Component.literal("frozen"));
